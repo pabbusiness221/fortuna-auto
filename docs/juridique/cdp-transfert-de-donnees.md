@@ -12,13 +12,14 @@ d'importation et de vente) y seront stockées ou y transiteront.
 
 ## 2. Flux de données prévus
 
-| Prestataire                                        | Données concernées                         | Localisation                             | Phase |
-| -------------------------------------------------- | ------------------------------------------ | ---------------------------------------- | ----- |
-| Vercel (hébergement applicatif)                    | Requêtes, journaux techniques, adresses IP | États-Unis / réseau mondial              | 1     |
-| Supabase (base, authentification, fichiers)        | Toutes les données métier                  | Région à choisir à la création du projet | 1     |
-| Cloudflare Turnstile (anti-spam)                   | Signaux techniques du navigateur           | Réseau mondial                           | 1     |
-| Resend (e-mails transactionnels)                   | Nom, e-mail, contenu des notifications     | États-Unis                               | 2     |
-| Prestataire SMS ou WhatsApp (code de vérification) | Numéro de téléphone                        | À déterminer                             | 2     |
+| Prestataire                                                 | Données concernées                         | Localisation                             | Phase |
+| ----------------------------------------------------------- | ------------------------------------------ | ---------------------------------------- | ----- |
+| Vercel (hébergement applicatif)                             | Requêtes, journaux techniques, adresses IP | États-Unis / réseau mondial              | 1     |
+| Supabase (base, authentification, fichiers)                 | Toutes les données métier                  | Région à choisir à la création du projet | 1     |
+| Cloudflare Turnstile (anti-spam)                            | Signaux techniques du navigateur           | Réseau mondial                           | 1     |
+| Resend (e-mails transactionnels)                            | Nom, e-mail, contenu des notifications     | États-Unis                               | 2     |
+| Prestataire SMS ou WhatsApp (code de vérification)          | Numéro de téléphone                        | À déterminer                             | 2     |
+| GitHub (sauvegardes chiffrées AES-256, docs/sauvegardes.md) | Copie chiffrée de la base                  | États-Unis                               | 1     |
 
 ## 3. Choix techniques qui réduisent l'exposition
 

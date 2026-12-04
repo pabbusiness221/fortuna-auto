@@ -1,0 +1,65 @@
+# Sauvegarde logique hebdomadaire de la base (FA-170), en complément des sauvegardes
+# automatiques du plan payant Supabase. Le fichier est chiffré (AES-256) avant d'être stocké
+# comme artefact GitHub : sans la phrase secrète, il est illisible.
+#
+# Secrets requis (Settings > Secrets and variables > Actions) :
+#   SUPABASE_DB_URL     chaîne de connexion PostgreSQL (session pooler, port 5432)
+#   BACKUP_PASSPHRASE   phrase secrète de chiffrement, conservée hors de GitHub
+# Tant que ces secrets ne sont pas définis, le job s'arrête sans erreur.
+name: Sauvegarde de la base
+
+on:
+  schedule:
+    - cron: "0 2 * * 0" # dimanche 02:00 UTC (02:00 à Dakar)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Vérifier la configuration
+        id: config
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "Secrets absents : sauvegarde non configurée." >> "$GITHUB_STEP_SUMMARY"
+            echo "actif=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "actif=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Installer le client PostgreSQL 17
+        if: steps.config.outputs.actif == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -q && sudo apt-get install -yq postgresql-client-17
+
+      - name: Exporter et chiffrer
+        if: steps.config.outputs.actif == 'true'
+        run: |
+          set -euo pipefail
+          fichier="fortuna-auto-$(date -u +%Y%m%d-%H%M).dump"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --format=custom --no-owner --no-privileges \
+            --schema=public --schema=private --schema=auth --schema=storage \
+            --file="$fichier"
+          gpg --batch --yes --symmetric --cipher-algo AES256 \
+            --passphrase-fd 3 --output "$fichier.gpg" "$fichier" 3<<< "$BACKUP_PASSPHRASE"
+          rm "$fichier"
+          echo "FICHIER=$fichier.gpg" >> "$GITHUB_ENV"
+          echo "Sauvegarde : $fichier.gpg ($(du -h "$fichier.gpg" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.config.outputs.actif == 'true'
+        with:
+          name: sauvegarde-base
+          path: ${{ env.FICHIER }}
+          retention-days: 35
+          if-no-files-found: error

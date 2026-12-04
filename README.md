@@ -34,7 +34,9 @@ La référence fonctionnelle et technique est le **Cahier des charges v2.1** (ti
 - [Charte graphique](docs/charte-graphique.md) – page de validation : http://localhost:3000/charte
 - [Informations et décisions attendues du propriétaire](docs/informations-proprietaire.md)
 - [Projets de textes juridiques](docs/juridique/README.md)
+- [Base de données : schéma, sécurité, décisions](docs/base-de-donnees.md)
 - [Règles des migrations SQL](supabase/migrations/README.md)
+- [Sauvegardes et restauration](docs/sauvegardes.md)
 
 ## Installation (FA-172)
 
@@ -76,7 +78,7 @@ Puis ouvrir http://localhost:3000.
 | `npm run lint`                    | ESLint                                                               |
 | `npm run format` / `format:check` | Prettier (avec tri des classes Tailwind)                             |
 | `npm run typecheck`               | Vérification TypeScript                                              |
-| `npm run test`                    | Tests unitaires Vitest                                               |
+| `npm run test`                    | Vitest : tests unitaires et tests de la base (PGlite, sans Docker)   |
 | `npm run test:e2e`                | Tests Playwright (build de production puis serveur sur le port 3100) |
 | `npm run check`                   | Format, lint, typage et tests unitaires en une commande              |
 
