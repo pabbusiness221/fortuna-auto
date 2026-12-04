@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  formatSenegalDisplay,
-  isE164,
-  telLink,
-  toE164,
-  whatsappLink,
-} from "@/utils/phone";
+import { formatSenegalDisplay, isE164, telLink, toE164, whatsappLink } from "@/utils/phone";
 
 describe("toE164", () => {
   it.each([
@@ -21,12 +15,9 @@ describe("toE164", () => {
     expect(toE164(input)).toBe(expected);
   });
 
-  it.each(["", "   ", "12345", "681813043", "+0123456789", "abc"])(
-    "rejette %j",
-    (input) => {
-      expect(toE164(input)).toBeNull();
-    },
-  );
+  it.each(["", "   ", "12345", "681813043", "+0123456789", "abc"])("rejette %j", (input) => {
+    expect(toE164(input)).toBeNull();
+  });
 });
 
 describe("liens de contact", () => {

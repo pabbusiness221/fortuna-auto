@@ -1,0 +1,2 @@
+-- Données de démonstration (FA-044) : alimentées au Sprint 2.
+-- Exécuté par `npm run db:reset` après les migrations. Aucune donnée réelle ici.

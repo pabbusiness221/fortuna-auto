@@ -21,9 +21,9 @@ describe("parsePublicEnv", () => {
   });
 
   it("signale les variables manquantes sans révéler de valeur", () => {
-    expect(() =>
-      parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_ANON_KEY: "" }),
-    ).toThrow(/NEXT_PUBLIC_SUPABASE_ANON_KEY/);
+    expect(() => parsePublicEnv({ ...valid, NEXT_PUBLIC_SUPABASE_ANON_KEY: "" })).toThrow(
+      /NEXT_PUBLIC_SUPABASE_ANON_KEY/,
+    );
   });
 
   it("refuse un environnement inconnu", () => {
