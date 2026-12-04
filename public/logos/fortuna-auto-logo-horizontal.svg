@@ -1,0 +1,6 @@
+<!-- PROVISOIRE (FA-012) : logo horizontal temporaire, à remplacer par la déclinaison issue du fichier original. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 64" role="img" aria-label="FORTUNA AUTO">
+  <text x="0" y="40" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="900" font-style="italic" letter-spacing="1" fill="currentColor">FORTUNA</text>
+  <text x="186" y="40" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="900" font-style="italic" letter-spacing="1" fill="#C99A32">AUTO</text>
+  <rect x="0" y="50" width="300" height="2" fill="#C99A32"/>
+</svg>
