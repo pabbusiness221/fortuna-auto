@@ -26,8 +26,7 @@ export async function createSupabaseServerClient() {
           }
         } catch {
           // Appel depuis un Server Component : l'écriture de cookies y est
-          // interdite. Le rafraîchissement de session sera assuré par le proxy
-          // d'authentification (Sprint 3, FA-052).
+          // interdite. Le rafraîchissement de session est assuré par src/proxy.ts (FA-052).
         }
       },
     },

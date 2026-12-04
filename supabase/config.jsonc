@@ -190,7 +190,7 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": ["http://localhost:3000/**", "http://127.0.0.1:3000/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -203,16 +203,19 @@
     // Requires enable_refresh_token_rotation = true.
     "refresh_token_reuse_interval": 10,
     // Allow/disallow new user signups to your project. Existing users can still sign in.
-    "enable_signup": true,
+    // FORTUNA AUTO : inscription publique fermée jusqu'à l'espace client (Sprint 7, FA-199) ;
+    // les comptes du personnel sont créés par invitation (FA-053).
+    "enable_signup": false,
     // Allow/disallow anonymous sign-ins to your project.
     "enable_anonymous_sign_ins": false,
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    // Aligné sur PASSWORD_MIN_LENGTH (src/schemas/auth.ts).
+    "minimum_password_length": 10,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
-    "password_requirements": "",
+    "password_requirements": "letters_digits",
 
     // Configure passkey sign-ins.
     // "passkey": {
@@ -265,7 +268,7 @@
       // they signed in with a one-time password, magic link, or recovery link.
       // "require_current_password": true,
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-      "max_frequency": "1s",
+      "max_frequency": "60s",
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
@@ -282,13 +285,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Modèles en français (FA-047, FA-053) : liens vers /auth/confirm (jeton vérifié côté serveur).
+      // À reporter dans Supabase hébergé : Authentication > Email Templates.
+      "template": {
+        "invite": {
+          "subject": "Votre accès à l'administration FORTUNA AUTO",
+          "content_path": "./supabase/templates/invitation.html",
+        },
+        "recovery": {
+          "subject": "Réinitialisation de votre mot de passe FORTUNA AUTO",
+          "content_path": "./supabase/templates/recuperation.html",
+        },
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

@@ -35,6 +35,7 @@ La référence fonctionnelle et technique est le **Cahier des charges v2.1** (ti
 - [Informations et décisions attendues du propriétaire](docs/informations-proprietaire.md)
 - [Projets de textes juridiques](docs/juridique/README.md)
 - [Base de données : schéma, sécurité, décisions](docs/base-de-donnees.md)
+- [Authentification, sessions et permissions ; création du premier administrateur](docs/authentification.md)
 - [Règles des migrations SQL](supabase/migrations/README.md)
 - [Sauvegardes et restauration](docs/sauvegardes.md)
 
