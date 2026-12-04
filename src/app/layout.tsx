@@ -1,14 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Archivo, Great_Vibes, Manrope } from "next/font/google";
 
+import { brandColors } from "@/lib/brand";
 import { businessDefaults } from "@/lib/business-defaults";
 
 import "./globals.css";
 
-// Typographie provisoire : le choix définitif est traité au Sprint 1 (FA-014).
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+/*
+ * Typographies (FA-014) – voir docs/charte-graphique.md.
+ * - Archivo (axe de largeur) : titres et logotype, version étendue proche du lettrage du logo.
+ * - Manrope : textes courants, lisible sur mobile.
+ * - Great Vibes : réservée au slogan, en écho au lettrage manuscrit du logo.
+ */
+const display = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
+  axes: ["wdth"],
+  style: ["normal", "italic"],
+});
+
+const sans = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+});
+
+const script = Great_Vibes({
+  variable: "--font-great-vibes",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -22,12 +41,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#101010",
+  themeColor: brandColors.black,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${geistSans.variable} h-full antialiased`}>
+    <html
+      lang="fr"
+      className={`${display.variable} ${sans.variable} ${script.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

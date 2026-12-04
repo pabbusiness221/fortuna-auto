@@ -24,6 +24,18 @@ La référence fonctionnelle et technique est le **Cahier des charges v2.1** (ti
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/), nécessaire à Supabase en local
 - Git
 
+> **Windows / PowerShell** : si `npm` affiche « l'exécution de scripts est désactivée sur ce
+> système », utilisez `npm.cmd` à la place de `npm` (par exemple `npm.cmd run dev`), ou
+> autorisez les scripts locaux pour votre compte :
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+## Documentation
+
+- [Charte graphique](docs/charte-graphique.md) – page de validation : http://localhost:3000/charte
+- [Informations et décisions attendues du propriétaire](docs/informations-proprietaire.md)
+- [Projets de textes juridiques](docs/juridique/README.md)
+- [Règles des migrations SQL](supabase/migrations/README.md)
+
 ## Installation (FA-172)
 
 ```powershell

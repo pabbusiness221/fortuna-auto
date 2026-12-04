@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Photo du véhicule à venir">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#292929"/>
+      <stop offset="1" stop-color="#101010"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <path d="M150 380c10-40 40-62 90-70l70-48c26-18 56-26 88-26h96c34 0 64 12 88 34l52 48c60 6 96 26 110 62l6 30H146z" fill="#3a3a3a"/>
+  <circle cx="265" cy="410" r="44" fill="#101010" stroke="#4a4a4a" stroke-width="10"/>
+  <circle cx="545" cy="410" r="44" fill="#101010" stroke="#4a4a4a" stroke-width="10"/>
+  <path d="M120 470c140-40 400-48 560-10" fill="none" stroke="#C99A32" stroke-width="4" stroke-linecap="round"/>
+</svg>
