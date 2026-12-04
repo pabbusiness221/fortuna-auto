@@ -77,3 +77,28 @@ erDiagram
 | Témoignages               | Gérés par Super admin et Gestionnaire                                                                                 |
 | Commission en pourcentage | Points de base (1 % = 100) pour éviter les décimales                                                                  |
 | Statuts réservé / vendu   | Modifiables manuellement en Phase 1 ; réservés aux fonctions transactionnelles au Sprint 7 (réservation) et 9 (vente) |
+
+## 5. Administration des véhicules et stockage des fichiers (Sprint 4 – EPIC 06)
+
+Migration : `20261205091100_vehicules_administration.sql`.
+
+| Élément             | Mise en œuvre                                                                                                                                                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Photos              | Compartiment `vehicle-images` **public** (affichage rapide par CDN) ; chemins `<id véhicule>/<uuid>.webp`, non devinables. Réduites à 2 000 px dans le navigateur, puis réencodées en WebP par le serveur (`sharp`) : métadonnées EXIF, dont la position GPS, supprimées |
+| Documents           | Compartiment `vehicle-documents` **privé** ; ouverture par URL signée de 60 s (`/admin/vehicules/documents/[id]`), après contrôle de la permission ; type vérifié sur le contenu (PDF, JPEG, PNG), 4 Mo max.                                                             |
+| Droits Storage      | Envoi et suppression : Super admin et Gestionnaire, dans le dossier d'un véhicule existant et non archivé. Lecture d'un document : seulement si sa fiche est visible (RLS)                                                                                               |
+| Facture d'achat     | Type `purchase_invoice` : invisible du Commercial (fiche et fichier), jamais publiable (CHECK) – FA-185                                                                                                                                                                  |
+| Archivage           | Fiche, photos et documents d'un véhicule archivé figés (triggers) ; suppression réservée aux brouillons, par le Super admin                                                                                                                                              |
+| Couverture et ordre | Fonctions `set_vehicle_cover` et `reorder_vehicle_images` (transaction unique, droits de l'appelant)                                                                                                                                                                     |
+| Liste               | Vue `vehicles_admin_list` (`security_invoker` : la RLS s'applique ; interdite à l'anonyme)                                                                                                                                                                               |
+| Transitions         | Tables `PUBLICATION_TRANSITIONS` et `COMMERCIAL_TRANSITIONS` (TS) vérifiées par test contre le trigger, pour chaque couple d'états                                                                                                                                       |
+
+Décisions par défaut (à valider) :
+
+| Sujet                              | Défaut                                                                                                                    |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Photos publiques                   | Une photo n'est pas une donnée privée ; celles d'un brouillon ne sont accessibles qu'à qui connaît leur adresse aléatoire |
+| Limite de fichier                  | 4 Mo par envoi (limite de requête de l'hébergement Vercel : 4,5 Mo)                                                       |
+| Publication sans photo             | Autorisée, avec un avertissement dans l'interface                                                                         |
+| Kilométrage                        | Obligatoire pour un véhicule d'occasion                                                                                   |
+| Suppression des marques et modèles | Jamais : désactivation (ils restent affichés sur les véhicules existants)                                                 |

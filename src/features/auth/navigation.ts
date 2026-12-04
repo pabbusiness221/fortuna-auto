@@ -14,7 +14,7 @@ export type AdminNavItem = {
 
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/dashboard", label: "Tableau de bord", permission: null },
-  { href: "/admin/vehicules", label: "Véhicules", permission: "vehicles", sprint: 4 },
+  { href: "/admin/vehicules", label: "Véhicules", permission: "vehicles" },
   { href: "/admin/clients", label: "Clients", permission: "customers", sprint: 6 },
   { href: "/admin/paiements", label: "Paiements", permission: "payments_record", sprint: 6 },
   { href: "/admin/reservations", label: "Réservations", permission: "reservations", sprint: 7 },

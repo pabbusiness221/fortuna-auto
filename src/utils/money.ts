@@ -19,6 +19,15 @@ export const SALE_CURRENCIES = {
   EUR: { code: "EUR", decimals: 2 },
 } as const satisfies Record<string, CurrencyFormat>;
 
+/** Devises d'achat (importations, prix d'achat) : identiques à la table `currencies` (⚠ n° 2). */
+export const PURCHASE_CURRENCIES = {
+  XOF: { code: "XOF", decimals: 0 },
+  EUR: { code: "EUR", decimals: 2 },
+  USD: { code: "USD", decimals: 2 },
+  AED: { code: "AED", decimals: 2 },
+} as const satisfies Record<string, CurrencyFormat>;
+export type PurchaseCurrency = keyof typeof PURCHASE_CURRENCIES;
+
 /** Convertit un montant entier en chaîne décimale exacte : 1234567n, 2 → "12345.67". */
 export function minorToDecimalString(amountMinor: bigint | number, decimals: number): string {
   if (typeof amountMinor === "number" && !Number.isSafeInteger(amountMinor)) {
@@ -64,4 +73,20 @@ export function lineTotalMinor(unitMinor: bigint | number, quantity: number): bi
     throw new Error(`Quantité invalide : ${quantity}`);
   }
   return BigInt(unitMinor) * BigInt(quantity);
+}
+
+/**
+ * Convertit une saisie décimale (« 32 500 000 », « 89 500,50 ») en montant entier dans la plus
+ * petite unité, sans passer par un flottant. Retourne `null` si la saisie est invalide, négative
+ * ou comporte plus de décimales que la devise n'en admet.
+ */
+export function decimalStringToMinor(input: string, decimals: number): bigint | null {
+  if (!Number.isInteger(decimals) || decimals < 0) return null;
+  // \s couvre aussi les espaces insécables (U+00A0, U+202F) produits par Intl.
+  const normalized = input.replace(/\s/g, "").replace(",", ".");
+  const match = /^(\d+)(?:\.(\d*))?$/.exec(normalized);
+  if (!match) return null;
+  const [, whole, fraction = ""] = match;
+  if (fraction.length > decimals) return null;
+  return BigInt(whole + fraction.padEnd(decimals, "0"));
 }
