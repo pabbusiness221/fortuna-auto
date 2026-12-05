@@ -9,9 +9,10 @@ import { formatSenegalDisplay } from "@/utils/phone";
  * Modèle des documents commerciaux (FA-019, section 4.11) : confirmation de réservation,
  * reçu de paiement, facture de vente. Format A4, imprimable (voir `@media print`).
  *
- * Chaque document porte le logo, un numéro séquentiel continu (attribué en base, Sprint 9),
- * les montants dans la devise d'origine et les mentions légales de l'entreprise.
- * ⚠ Le régime de TVA et les mentions de facture sont à définir avec un comptable (FA-207).
+ * Chaque document porte le logo, un numéro séquentiel continu (attribué en base, FA-206),
+ * les montants dans la devise d'origine et les mentions légales de l'entreprise. Un document
+ * émis passe `company` et `taxMention` figés à l'émission ; sans eux (aperçu de la charte,
+ * récapitulatif), les valeurs provisoires sont affichées.
  */
 export type CommercialDocumentKind =
   "reservation_confirmation" | "payment_receipt" | "sales_invoice";
@@ -28,8 +29,22 @@ export interface CommercialDocumentLine {
   unitMinor: bigint | number;
 }
 
+export interface DocumentCompany {
+  name: string;
+  slogan: string;
+  legalName: string;
+  legalForm?: string | null;
+  ninea: string;
+  rccm: string;
+  address: string;
+  phoneE164: string;
+}
+
 export interface CommercialDocumentProps {
   kind: CommercialDocumentKind;
+  company?: DocumentCompany;
+  /** Mention fiscale des factures (FA-207), figée à l'émission. */
+  taxMention?: string;
   number: string;
   issuedAt: Date;
   customer: { name: string; phoneE164?: string; email?: string; address?: string };
@@ -49,6 +64,8 @@ const dateFormatter = new Intl.DateTimeFormat("fr-SN", {
 
 export function CommercialDocument({
   kind,
+  company: issuer,
+  taxMention,
   number,
   issuedAt,
   customer,
@@ -59,7 +76,7 @@ export function CommercialDocument({
   notes,
   className,
 }: CommercialDocumentProps) {
-  const company = businessDefaults;
+  const company: DocumentCompany = issuer ?? businessDefaults;
   const total = sumMinor(lines.map((l) => lineTotalMinor(l.unitMinor, l.quantity)));
   const paid = paidMinor === undefined ? undefined : BigInt(paidMinor);
   const money = (amount: bigint | number) => formatMoney(amount, currency);
@@ -97,7 +114,10 @@ export function CommercialDocument({
             Émetteur
           </h3>
           <p className="text-brand-black mt-2 font-semibold">{company.name}</p>
-          <p>{company.legalName}</p>
+          <p>
+            {company.legalName}
+            {company.legalForm ? ` (${company.legalForm})` : ""}
+          </p>
           <p>{company.address}</p>
           <p>Tél. {formatSenegalDisplay(company.phoneE164)}</p>
         </div>
@@ -166,8 +186,10 @@ export function CommercialDocument({
           {company.name} · {company.legalName} · NINEA : {company.ninea} · RCCM : {company.rccm}
         </p>
         <p className="mt-1">
-          Montants exprimés en {currency.code}. Régime de TVA : à définir avec le comptable
-          (FA-207).
+          Montants exprimés en {currency.code}.
+          {kind === "sales_invoice"
+            ? ` ${taxMention ?? "Régime de TVA : à définir avec le comptable (FA-207)."}`
+            : ""}
         </p>
         <p className="font-script text-brand-gold-deep mt-1 text-base">{company.slogan}</p>
       </footer>

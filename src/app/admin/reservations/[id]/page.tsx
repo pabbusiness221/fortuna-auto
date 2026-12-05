@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
+import { IssueDocumentButton } from "@/components/admin/documents/issue-document-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaymentStatusBadge } from "@/components/admin/payments/payment-status-badge";
 import { ReservationStatusActions } from "@/components/admin/reservations/status-actions";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { can } from "@/features/auth/permissions";
 import { requirePermission } from "@/features/auth/session";
+import { findDocumentFor } from "@/features/documents/queries";
 import { formatPaymentAmount } from "@/features/payments/format";
 import { paymentMethodLabels } from "@/features/payments/labels";
 import { reservationStatusLabels } from "@/features/reservations/labels";
@@ -36,6 +38,9 @@ export default async function ReservationPage({ params }: PageProps<"/admin/rese
   const canRecordPayment = can(user.role, "payments_record", "full");
   const hasConfirmation = reservation.status === "confirmed" || reservation.status === "completed";
   const customer = reservation.customer;
+  // FA-206 : confirmation numérotée, émise une fois la réservation confirmée.
+  const numbered = hasConfirmation ? await findDocumentFor("reservation_id", reservation.id) : null;
+  const canSell = reservation.status === "confirmed" && can(user.role, "sales", "create");
 
   return (
     <>
@@ -159,11 +164,35 @@ export default async function ReservationPage({ params }: PageProps<"/admin/rese
                 {hasConfirmation ? (
                   <Button variant="outline" asChild>
                     <Link href={`/admin/reservations/${reservation.id}/confirmation`}>
-                      Confirmation de réservation
+                      Récapitulatif imprimable
+                    </Link>
+                  </Button>
+                ) : null}
+                {numbered ? (
+                  <Button variant="outline" asChild>
+                    <Link href={`/admin/documents/${numbered.id}`}>
+                      Confirmation {numbered.number}
+                    </Link>
+                  </Button>
+                ) : null}
+                {canSell ? (
+                  <Button asChild>
+                    <Link
+                      href={`/admin/ventes/nouveau?${new URLSearchParams({
+                        reservation: reservation.reference,
+                        client: customer?.reference ?? "",
+                        vehicule: reservation.vehicle_reference ?? "",
+                        devise: reservation.currency_code,
+                      }).toString()}`}
+                    >
+                      Créer la vente
                     </Link>
                   </Button>
                 ) : null}
               </div>
+              {hasConfirmation && !numbered ? (
+                <IssueDocumentButton kind="reservation_confirmation" targetId={reservation.id} />
+              ) : null}
             </CardContent>
           </Card>
         </div>

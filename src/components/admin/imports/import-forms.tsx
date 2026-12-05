@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { RateSelect, type RateOption } from "@/components/admin/rate-select";
 import { TEXTAREA } from "@/components/brokerage/criteria-fields";
 import { FormField, FormMessage, fieldAria } from "@/components/forms/form-field";
 import { useActionFeedback } from "@/components/forms/use-action-feedback";
@@ -27,50 +28,12 @@ import {
   type ExpenseCategory,
   type ImportStatus,
 } from "@/features/imports/labels";
-import type {
-  Currency,
-  ExchangeRate,
-  OriginCountry,
-  Supplier,
-} from "@/features/imports/reference-queries";
+import type { Currency, OriginCountry, Supplier } from "@/features/imports/reference-queries";
 import type { ImportInput } from "@/schemas/import";
 
 /** Formulaires des dossiers d'importation (FA-096 à FA-106). La base revérifie tout. */
 
 const field = (data: FormData, key: string) => String(data.get(key) ?? "");
-
-/** Taux proposés pour une conversion (dans un sens ou dans l'autre). */
-export type RateOption = Pick<
-  ExchangeRate,
-  "id" | "base_currency" | "quote_currency" | "rate" | "rate_date"
->;
-
-function rateLabel(r: RateOption) {
-  return `1 ${r.base_currency} = ${r.rate} ${r.quote_currency} (${r.rate_date})`;
-}
-
-function RateSelect({
-  id,
-  name,
-  rates,
-  defaultValue,
-}: {
-  id: string;
-  name: string;
-  rates: RateOption[];
-  defaultValue?: string;
-}) {
-  return (
-    <NativeSelect id={id} name={name} defaultValue={defaultValue ?? ""}>
-      <option value="">Sans conversion</option>
-      {rates.map((r) => (
-        <option key={r.id} value={r.id}>
-          {rateLabel(r)}
-        </option>
-      ))}
-    </NativeSelect>
-  );
-}
 
 function CurrencySelect({
   id,

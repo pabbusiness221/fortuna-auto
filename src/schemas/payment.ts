@@ -19,6 +19,19 @@ export const recordPaymentSchema = z.object({
     .regex(OPERATION_REFERENCE, "Référence de réservation (RES-…) ou de vente (VTE-…) attendue."),
   amount,
   method: z.enum(PAYMENT_METHODS, "Moyen de paiement invalide."),
+  // FA-124 : paiement dans une autre devise, converti au taux figé choisi (facultatif).
+  currency: z
+    .string()
+    .optional()
+    .transform((v) => (v ?? "").trim().toUpperCase())
+    .refine((v) => v === "" || /^[A-Z]{3}$/.test(v), "Devise invalide.")
+    .transform((v) => (v === "" ? null : v)),
+  rateId: z
+    .string()
+    .optional()
+    .transform((v) => (v ?? "").trim())
+    .refine((v) => v === "" || z.uuid().safeParse(v).success, "Taux invalide.")
+    .transform((v) => (v === "" ? null : v)),
   paidAt: z.iso.date("Date invalide."),
   externalReference: z
     .string()

@@ -22,6 +22,7 @@ export type PaymentRow = {
   reference: string;
   amount_minor: number;
   currency_code: string;
+  converted_amount_minor: number | null;
   method: PaymentMethod;
   status: PaymentStatus;
   paid_at: string;
@@ -33,7 +34,7 @@ export type PaymentRow = {
 
 const OPERATION =
   "id, reference, currency_code, customer:customers(id, reference, first_name, last_name)";
-const LIST_COLUMNS = `id, reference, amount_minor, currency_code, method, status, paid_at, recorded_at, external_reference, reservation:reservations(${OPERATION}), sale:sales(${OPERATION})`;
+const LIST_COLUMNS = `id, reference, amount_minor, currency_code, converted_amount_minor, method, status, paid_at, recorded_at, external_reference, reservation:reservations(${OPERATION}), sale:sales(${OPERATION})`;
 
 export async function listPayments(
   filters: PaymentListFilters,

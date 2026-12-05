@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { z } from "zod";
 
+import { IssueDocumentButton } from "@/components/admin/documents/issue-document-button";
 import { PageHeader } from "@/components/admin/page-header";
 import { PaymentReview } from "@/components/admin/payments/payment-review";
 import { PaymentStatusBadge } from "@/components/admin/payments/payment-status-badge";
@@ -11,6 +12,7 @@ import { RefundForm } from "@/components/admin/payments/refund-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { can } from "@/features/auth/permissions";
 import { requirePermission } from "@/features/auth/session";
+import { findDocumentFor } from "@/features/documents/queries";
 import { formatPaymentAmount, refundableMinor } from "@/features/payments/format";
 import { paymentMethodLabels } from "@/features/payments/labels";
 import { getPayment } from "@/features/payments/queries";
@@ -27,6 +29,9 @@ export default async function PaymentPage({ params }: PageProps<"/admin/paiement
   if (!payment) notFound();
 
   const canReview = can(user.role, "payments_confirm", "full");
+  // FA-122 : reçu numéroté d'un paiement confirmé.
+  const receipt =
+    payment.status === "confirmed" ? await findDocumentFor("payment_id", payment.id) : null;
   const operation = payment.reservation ?? payment.sale;
   const left = refundableMinor(payment);
   const amount = (minor: number | bigint) => formatPaymentAmount(minor, payment.currency_code);
@@ -69,6 +74,11 @@ export default async function PaymentPage({ params }: PageProps<"/admin/paiement
                   "—"
                 )}
               </Item>
+              {payment.converted_amount_minor !== null && operation ? (
+                <Item label="Contre-valeur (taux figé)">
+                  {formatPaymentAmount(payment.converted_amount_minor, operation.currency_code)}
+                </Item>
+              ) : null}
               <Item label="Référence de transaction">{payment.external_reference ?? "—"}</Item>
               <Item label="Justificatif">
                 {payment.proof_path ? (
@@ -111,6 +121,26 @@ export default async function PaymentPage({ params }: PageProps<"/admin/paiement
                   paymentId={payment.id}
                   hasProof={payment.proof_path !== null || payment.external_reference !== null}
                 />
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {payment.status === "confirmed" && (receipt || canReview) ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Reçu</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {receipt ? (
+                  <Link
+                    href={`/admin/documents/${receipt.id}`}
+                    className="text-sm underline underline-offset-4"
+                  >
+                    Reçu {receipt.number}
+                  </Link>
+                ) : (
+                  <IssueDocumentButton kind="payment_receipt" targetId={payment.id} />
+                )}
               </CardContent>
             </Card>
           ) : null}

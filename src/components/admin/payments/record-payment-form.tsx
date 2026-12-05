@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
+import { RateSelect, type RateOption } from "@/components/admin/rate-select";
 import { FormField, FormMessage, fieldAria } from "@/components/forms/form-field";
 import { useActionFeedback } from "@/components/forms/use-action-feedback";
 import { Button } from "@/components/ui/button";
@@ -20,9 +21,14 @@ const TEXTAREA =
 export function RecordPaymentForm({
   operationReference,
   today,
+  currencies = [],
+  rates = [],
 }: {
   operationReference?: string;
   today: string;
+  /** FA-124 : devises et taux proposés aux rôles qui lisent les taux (sinon devise de l'opération). */
+  currencies?: string[];
+  rates?: RateOption[];
 }) {
   const router = useRouter();
   const { feedback, pending, run } = useActionFeedback();
@@ -42,11 +48,7 @@ export function RecordPaymentForm({
     >
       {feedback ? <FormMessage tone={feedback.tone}>{feedback.text}</FormMessage> : null}
       <fieldset disabled={pending} className="grid gap-5 sm:grid-cols-2">
-        <FormField
-          id="pay-operation"
-          label="Réservation ou vente"
-          hint="Référence RES-… ou VTE-… : le paiement est dans la devise de l'opération."
-        >
+        <FormField id="pay-operation" label="Réservation ou vente" hint="Référence RES-… ou VTE-….">
           <Input
             {...fieldAria("pay-operation", undefined, "hint")}
             name="operationReference"
@@ -64,6 +66,35 @@ export function RecordPaymentForm({
             required
           />
         </FormField>
+        {rates.length > 0 ? (
+          <>
+            <FormField
+              id="pay-currency"
+              label="Devise du paiement"
+              hint="Laissez « Devise de l'opération » pour un paiement sans conversion."
+            >
+              <NativeSelect
+                {...fieldAria("pay-currency", undefined, "hint")}
+                name="currency"
+                defaultValue=""
+              >
+                <option value="">Devise de l&apos;opération</option>
+                {currencies.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+            <FormField
+              id="pay-rate"
+              label="Taux de change figé"
+              hint="Obligatoire si la devise diffère de celle de l'opération."
+            >
+              <RateSelect id="pay-rate" name="rateId" rates={rates} describedBy="pay-rate-aide" />
+            </FormField>
+          </>
+        ) : null}
         <FormField id="pay-method" label="Moyen de paiement">
           <NativeSelect {...fieldAria("pay-method")} name="method" defaultValue="wave">
             {PAYMENT_METHODS.map((m) => (

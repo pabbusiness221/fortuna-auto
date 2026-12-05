@@ -35,7 +35,7 @@ function dbMessage(message: string | undefined): string {
   if (message.includes("row-level security"))
     return "Vous n'avez pas l'autorisation d'effectuer cette action.";
   // Messages métier des triggers, déjà rédigés pour l'utilisateur.
-  if (/justificatif|remboursement|Remboursement|devise|taux de change|Seul/.test(message))
+  if (/justificatif|remboursement|Remboursement|devise|taux|Taux|Vente annulée|Seul/.test(message))
     return `${message}.`;
   return REFUSED;
 }
@@ -69,6 +69,8 @@ export async function recordPayment(formData: FormData): Promise<ActionResult<{ 
     operationReference: formData.get("operationReference") ?? "",
     amount: formData.get("amount") ?? "",
     method: formData.get("method") ?? "",
+    currency: formData.get("currency") ?? "",
+    rateId: formData.get("rateId") ?? "",
     paidAt: formData.get("paidAt") ?? "",
     externalReference: formData.get("externalReference") ?? "",
     notes: formData.get("notes") ?? "",
@@ -78,9 +80,17 @@ export async function recordPayment(formData: FormData): Promise<ActionResult<{ 
 
   const operation = await findOperation(v.operationReference);
   if (!operation) return { ok: false, error: "Aucune réservation ni vente avec cette référence." };
-  // Paiement dans la devise de l'opération : la conversion à taux figé arrive avec les taux
-  // de change (Sprint 8).
-  const amountMinor = toMinor(v.amount, operation.currency_code);
+  // FA-124 : dans une autre devise, le taux figé est obligatoire ; la base calcule la
+  // contre-valeur dans la devise de l'opération.
+  const currency = v.currency ?? operation.currency_code;
+  const foreign = currency !== operation.currency_code;
+  if (foreign && !v.rateId) {
+    return {
+      ok: false,
+      error: "Choisissez le taux de change pour un paiement dans une autre devise.",
+    };
+  }
+  const amountMinor = toMinor(v.amount, currency);
   if (amountMinor === null) return { ok: false, error: "Montant invalide." };
 
   const supabase = await createSupabaseServerClient();
@@ -106,7 +116,8 @@ export async function recordPayment(formData: FormData): Promise<ActionResult<{ 
     sale_id: operation.kind === "sale" ? operation.id : null,
     // Chaîne : un bigint ne transite jamais par un nombre flottant.
     amount_minor: amountMinor.toString(),
-    currency_code: operation.currency_code,
+    currency_code: currency,
+    exchange_rate_id: foreign ? v.rateId : null,
     method: v.method,
     paid_at: new Date(`${v.paidAt}T12:00:00Z`).toISOString(),
     external_reference: v.externalReference,

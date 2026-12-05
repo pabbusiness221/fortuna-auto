@@ -5,6 +5,7 @@ import { ClaimRecordsButton } from "@/components/account/claim-records-button";
 import { BrokerageStatusBadge } from "@/components/brokerage/brokerage-status-badge";
 import { ImportStatusBadge } from "@/components/imports/import-status-badge";
 import { ReservationStatusBadge } from "@/components/reservations/reservation-status-badge";
+import { SalePaymentBadge } from "@/components/sales/sale-badges";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   getMyCustomer,
@@ -13,10 +14,14 @@ import {
   listMyReservations,
 } from "@/features/account/queries";
 import { requireCustomer } from "@/features/auth/session";
+import { documentKindLabels } from "@/features/documents/labels";
+import { listMyDocuments } from "@/features/documents/queries";
 import { formatPaymentAmount } from "@/features/payments/format";
+import { remainingMinor, salePaymentState } from "@/features/sales/labels";
+import { listMySales } from "@/features/sales/queries";
 import { formatDate } from "@/utils/dates";
 
-/** FA-199, FA-200 : réservations, importations et demandes de courtage du client. */
+/** FA-199, FA-200 : réservations, achats, documents, importations et courtage du client. */
 export default function AccountPage() {
   return (
     <Suspense fallback={<div className="bg-muted h-64 animate-pulse rounded-2xl" />}>
@@ -30,9 +35,11 @@ const ROW =
 
 async function AccountContent() {
   const user = await requireCustomer("/compte");
-  const [customer, reservations, imports, brokerage] = await Promise.all([
+  const [customer, reservations, sales, documents, imports, brokerage] = await Promise.all([
     getMyCustomer(user.id),
     listMyReservations(),
+    listMySales(),
+    listMyDocuments(),
     listMyImports(),
     listMyBrokerageRequests(),
   ]);
@@ -102,6 +109,59 @@ async function AccountContent() {
           </ul>
         )}
       </section>
+
+      {sales.length > 0 ? (
+        <section aria-labelledby="mes-achats" className="grid gap-4">
+          <h2 id="mes-achats" className="text-brand-black text-xl font-bold">
+            Mes achats
+          </h2>
+          <ul className="grid gap-3">
+            {sales.map((s) => {
+              const left = remainingMinor(s.sale_price_minor, s.paid_minor);
+              return (
+                <li
+                  key={s.id}
+                  className="grid gap-2 rounded-xl border bg-white p-4 sm:grid-cols-[1fr_auto] sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{s.vehicle_label ?? "Véhicule"}</p>
+                    <p className="text-brand-gray-dark/70 text-xs">
+                      {s.reference} · {formatDate(s.sale_date)} · prix{" "}
+                      {formatPaymentAmount(s.sale_price_minor, s.currency_code)} · réglé{" "}
+                      {formatPaymentAmount(s.paid_minor, s.currency_code)}
+                      {left > 0n ? ` · reste ${formatPaymentAmount(left, s.currency_code)}` : ""}
+                    </p>
+                  </div>
+                  <SalePaymentBadge state={salePaymentState(s.sale_price_minor, s.paid_minor)} />
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {documents.length > 0 ? (
+        <section aria-labelledby="mes-documents" className="grid gap-4">
+          <h2 id="mes-documents" className="text-brand-black text-xl font-bold">
+            Mes documents
+          </h2>
+          <ul className="grid gap-3">
+            {documents.map((d) => (
+              <li key={d.id}>
+                <Link href={`/compte/documents/${d.id}`} className={ROW}>
+                  <p className="font-semibold">
+                    {documentKindLabels[d.kind]} {d.number}
+                  </p>
+                  <p className="text-brand-gray-dark/70 text-xs tabular-nums">
+                    {formatPaymentAmount(d.total_minor, d.currency_code)} ·{" "}
+                    {formatDate(d.issued_at)}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="mes-importations" className="grid gap-4">
         <h2 id="mes-importations" className="text-brand-black text-xl font-bold">

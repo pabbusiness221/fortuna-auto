@@ -95,6 +95,8 @@ export type ReservationPayment = {
   reference: string;
   amount_minor: number;
   currency_code: string;
+  /** Contre-valeur dans la devise de la réservation (paiement en devise étrangère, FA-124). */
+  converted_amount_minor: number | null;
   method: PaymentMethod;
   status: PaymentStatus;
   paid_at: string;
@@ -117,7 +119,8 @@ export type ReservationDetail = ReservationRow & {
   history: (ReservationHistoryEntry & { author: string | null })[];
 };
 
-const PAYMENT_COLUMNS = "id, reference, amount_minor, currency_code, method, status, paid_at";
+const PAYMENT_COLUMNS =
+  "id, reference, amount_minor, currency_code, converted_amount_minor, method, status, paid_at";
 const HISTORY_COLUMNS = "id, old_status, new_status, comment, changed_by, changed_at";
 
 /**
@@ -176,13 +179,17 @@ export async function getReservation(
   };
 }
 
-/** Acompte encaissé : paiements confirmés (les remboursements sont déduits en base). */
+/**
+ * Acompte encaissé : paiements confirmés, dans la devise de la réservation (contre-valeur au
+ * taux figé pour un paiement en devise étrangère). Le contrôle définitif, remboursements
+ * déduits, est fait par la base.
+ */
 export function confirmedPaidMinor(
-  payments: Pick<ReservationPayment, "amount_minor" | "status">[],
+  payments: Pick<ReservationPayment, "amount_minor" | "converted_amount_minor" | "status">[],
 ) {
   return payments
     .filter((p) => p.status === "confirmed")
-    .reduce((sum, p) => sum + BigInt(p.amount_minor), 0n);
+    .reduce((sum, p) => sum + BigInt(p.converted_amount_minor ?? p.amount_minor), 0n);
 }
 
 export interface ReservationSettings {
