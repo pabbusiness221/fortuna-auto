@@ -25,13 +25,6 @@ export function SiteHeader({ phoneE164, companyName }: { phoneE164: string; comp
         </Link>
         <DesktopNav />
         <div className="flex items-center gap-2">
-          <a
-            href={telLink(phoneE164)}
-            className="hidden items-center gap-2 text-sm text-white/85 hover:text-white xl:inline-flex"
-          >
-            <Phone className="size-4" aria-hidden />
-            {formatSenegalDisplay(phoneE164)}
-          </a>
           <Link
             href={CUSTOMER_AREA.href}
             aria-label={CUSTOMER_AREA.label}
@@ -41,6 +34,13 @@ export function SiteHeader({ phoneE164, companyName }: { phoneE164: string; comp
             <UserRound className="size-4" aria-hidden />
             <span className="hidden xl:inline">{CUSTOMER_AREA.label}</span>
           </Link>
+          <a
+            href={telLink(phoneE164)}
+            className="hidden items-center gap-2 text-sm text-white/85 hover:text-white xl:inline-flex"
+          >
+            <Phone className="size-4" aria-hidden />
+            {formatSenegalDisplay(phoneE164)}
+          </a>
           <Button asChild size="sm" className="hidden sm:inline-flex">
             <a href={whatsapp} target="_blank" rel="noopener">
               <WhatsAppIcon />
