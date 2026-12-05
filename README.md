@@ -38,6 +38,9 @@ La référence fonctionnelle et technique est le **Cahier des charges v2.1** (ti
 - [Authentification, sessions et permissions ; création du premier administrateur](docs/authentification.md)
 - [Règles des migrations SQL](supabase/migrations/README.md)
 - [Sauvegardes et restauration](docs/sauvegardes.md)
+- [Qualité, audit de sécurité et performances](docs/qualite.md)
+- [Mise en production : Vercel, domaine, HTTPS, e-mails, vérification](docs/mise-en-production.md)
+- [Guide d'administration par rôle](docs/administration.md)
 
 ## Installation (FA-172)
 
@@ -115,20 +118,22 @@ les vues publiques (`vehicles_public`) ; la clé `service_role` n'est jamais imp
 
 `NEXT_PUBLIC_APP_ENV` indique l'environnement (`development`, `test`, `production`).
 
-## Déploiement Vercel (préparation, FA-166)
+## Déploiement (FA-166 à FA-175)
 
-1. Pousser le dépôt sur GitHub.
-2. Sur Vercel : _Add New Project_ → importer le dépôt (framework détecté : Next.js).
-3. Renseigner les variables de `.env.example` pour _Preview_ (Supabase de test) et
-   _Production_ (Supabase de production). `SUPABASE_SERVICE_ROLE_KEY` n'est jamais préfixée
-   `NEXT_PUBLIC_`.
-4. Passer l'équipe Vercel au plan **Pro** avant toute mise en ligne commerciale (le plan Hobby
-   est réservé à un usage personnel non commercial).
-5. Domaine et HTTPS : Sprint 12 (FA-167, FA-168).
+Procédure complète dans [docs/mise-en-production.md](docs/mise-en-production.md) : plans payants,
+variables par environnement, domaine et HTTPS, e-mails, sauvegardes, surveillance des erreurs.
+Avant l'ouverture au public :
+
+- `/admin/parametres/mise-en-ligne` ne doit afficher aucun point bloquant ;
+- `npm run verifier:lancement -- https://<domaine>` doit réussir.
 
 ## Informations provisoires
 
-Les informations non encore fournies par le propriétaire (raison sociale, NINEA, RCCM,
-adresse, horaires, comptes Wave et Orange Money, logo original) sont des valeurs marquées
-`PROVISOIRE` dans `src/lib/business-defaults.ts`, en attendant la table `business_settings`
-(Sprint 2). Les logos de `public/logos/` sont provisoires, sauf l'image du logo complet transmise.
+Les informations de l'entreprise se saisissent dans l'administration (`business_settings`) :
+coordonnées dans **Paramètres**, informations légales dans **Ventes → Paramètres**, acomptes et
+conditions dans **Réservations → Paramètres**. Tant qu'elles manquent :
+
+- les pages légales affichent « à compléter » ;
+- la page **Mise en ligne** les signale comme bloquantes.
+
+Les logos de `public/logos/` sont provisoires, sauf l'image du logo complet transmise.

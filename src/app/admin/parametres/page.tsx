@@ -13,6 +13,11 @@ export const metadata: Metadata = { title: "Paramètres" };
 /** Autres réglages, chacun sur la page de son module. */
 const SETTINGS_LINKS = [
   {
+    href: "/admin/parametres/mise-en-ligne",
+    label: "Mise en ligne",
+    hint: "Points bloquants et vérifications avant l'ouverture au public.",
+  },
+  {
     href: "/admin/ventes/parametres",
     label: "Facturation et mentions légales",
     hint: "Raison sociale, NINEA, RCCM, adresse, mention fiscale.",

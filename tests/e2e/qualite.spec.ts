@@ -82,3 +82,22 @@ test.describe("pages publiques : responsive et accessibilité (FA-162, FA-165)",
     });
   }
 });
+
+test.describe("mise en production (FA-174, FA-175)", () => {
+  test("le contrôle de mise en ligne est réservé au personnel connecté", async ({ page }) => {
+    await page.goto("/admin/parametres/mise-en-ligne");
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/connexion" &&
+        url.searchParams.get("suivant") === "/admin/parametres/mise-en-ligne",
+    );
+  });
+
+  test("une adresse inconnue renvoie une vraie page 404, sans détail technique", async ({
+    page,
+  }) => {
+    const response = await page.goto("/page-qui-n-existe-pas");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page introuvable");
+  });
+});

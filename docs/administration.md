@@ -1,0 +1,92 @@
+# Guide d'administration (FA-173)
+
+Guide d'utilisation quotidienne de l'administration (`/admin`), par rôle. Les droits détaillés
+sont dans la matrice de la section 10, appliquée telle quelle (voir [authentification](authentification.md)).
+Chaque écran n'affiche que ce que le rôle connecté a le droit de voir. La base de données
+revérifie chaque opération, même si un bouton apparaissait par erreur.
+
+## Les rôles
+
+| Rôle                     | Travail principal                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Super administrateur** | Tout, plus les comptes du personnel, les paramètres, le journal d'activité et la mise en ligne                                 |
+| **Gestionnaire**         | Catalogue, clients, réservations, importations, courtage, ventes, dépenses ; voit les coûts et les marges                      |
+| **Commercial**           | Demandes du site, clients, réservations, enregistrement des paiements (en attente) ; ne voit ni les prix d'achat ni les marges |
+| **Comptable**            | Confirmation des paiements, remboursements, dépenses, taux de change, exports                                                  |
+
+## Tâches courantes
+
+### Publier un véhicule (Gestionnaire)
+
+1. Aller dans **Véhicules → Nouveau**. Remplir la fiche : prix de vente, devise, état, origine.
+   Le prix d'achat est enregistré à part et reste invisible pour le public et le Commercial.
+2. Ajouter les photos, puis choisir la photo de couverture. Ajouter les documents publics si
+   besoin.
+3. **Publier**. Le véhicule apparaît aussitôt sur le site. Un véhicule ne se supprime pas : il se
+   dépublie ou s'archive. Seul un brouillon jamais publié peut être supprimé.
+
+### Traiter une demande du site (Commercial)
+
+**Demandes du site** regroupe les messages de contact et les demandes d'importation et de
+courtage. Pour chaque demande :
+
+1. Ouvrir la fiche client. Les doublons sont signalés : les fusionner plutôt que créer un
+   second client.
+2. Répondre par téléphone ou WhatsApp, puis noter l'échange dans la fiche.
+
+### Réservation avec acompte (Commercial, puis Comptable)
+
+1. Une demande arrive « En attente ». La passer **En attente de paiement** : le délai de
+   paiement démarre.
+2. Le client paie (Wave, Orange Money, espèces, virement). Le Commercial **enregistre** le
+   paiement, avec la référence de transaction et le justificatif.
+3. Le Comptable **confirme** le paiement. Un paiement confirmé ne se modifie plus.
+4. Le Commercial **confirme** la réservation. Le véhicule passe « Réservé » et le reçu est
+   émis.
+5. Sans suite à l'échéance, la réservation **expire** automatiquement et le véhicule redevient
+   disponible.
+6. Une annulation exige un motif. Le remboursement de l'acompte est réservé au Comptable : il
+   est plafonné au montant payé et se fait dans la même devise.
+
+### Vente (Gestionnaire)
+
+1. **Ventes → Nouvelle** : choisir le client et le véhicule. Un seul brouillon est possible par
+   véhicule.
+2. Enregistrer les paiements. Le Comptable les confirme.
+3. **Finaliser** une fois le prix encaissé en totalité (réglage par défaut). La facture est
+   émise avec une numérotation continue. Le véhicule passe « Vendu ».
+
+### Importation et courtage (Gestionnaire)
+
+- **Importations** : suivre les étapes (chaque changement est historisé) et saisir les dépenses
+  dans leur devise. Le taux de change est figé à la saisie, et le coût de revient est calculé.
+- **Courtage** : enregistrer les propositions faites au client. Une demande acceptée se
+  transforme en opération.
+
+### Fin de mois (Comptable, Super administrateur)
+
+- **Tableau de bord** : choisir la période. On y trouve le chiffre d'affaires par devise, les
+  acomptes, les paiements en attente, les dépenses et les marges (pour les rôles autorisés).
+- **Exports** (ventes, dépenses, paiements) : fichiers CSV pour Excel, en français (`;` et
+  virgule décimale).
+- **Taux de change** : saisis par le Comptable, datés.
+
+## Super administrateur
+
+| Écran                          | Usage                                                                                                                                                                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Utilisateurs**               | Inviter un membre du personnel (e-mail d'invitation), changer son rôle, désactiver un compte. Un compte désactivé est bloqué dès sa requête suivante. Le dernier super administrateur actif ne peut pas être désactivé. |
+| **Paramètres**                 | Coordonnées affichées sur le site. Liens vers les réglages de chaque module : facturation et mentions légales, réservations, importations.                                                                              |
+| **Paramètres → Mise en ligne** | Points bloquants avant l'ouverture au public.                                                                                                                                                                           |
+| **Témoignages**                | Saisir, publier ou archiver des avis réels. Ne jamais inventer d'avis.                                                                                                                                                  |
+| **Journal d'activité**         | Qui a fait quoi et quand, avec les champs modifiés. Personne ne peut le modifier ni le supprimer.                                                                                                                       |
+
+## Bonnes pratiques
+
+- **Un compte par personne**, jamais de compte partagé : le journal identifie l'auteur de
+  chaque opération.
+- Mot de passe propre à l'administration ; signaler toute connexion suspecte au super
+  administrateur.
+- Ne jamais transmettre une clé ou un mot de passe par WhatsApp ou par e-mail.
+- En cas d'erreur à l'écran, noter la **Référence** affichée et la transmettre : elle permet de
+  retrouver l'erreur dans les journaux (voir [mise en production](mise-en-production.md), étape 6).
