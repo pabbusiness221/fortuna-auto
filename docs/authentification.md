@@ -62,12 +62,19 @@ super administrateur, pour que la RLS, les triggers et le journal s'appliquent.
    - _Email Templates_ : copier `supabase/templates/recuperation.html` (Reset password) et
      `invitation.html` (Invite user) ;
    - _SMTP_ : brancher Resend (Sprint 6, FA-136). Sans SMTP personnalisé, Supabase limite
-     fortement le nombre d'e-mails.
+     fortement le nombre d'e-mails et, sur le plan gratuit, **refuse les modèles personnalisés** :
+     le modèle par défaut ne pointe pas vers `/auth/confirm`, donc les liens d'invitation et de
+     récupération ne fonctionnent qu'une fois le SMTP et les modèles en place.
+   - Réglages Auth (inscriptions fermées, mot de passe, URL) : `npx.cmd supabase config push`
+     après `supabase login` et `supabase link`.
 2. Créer le premier super administrateur :
 
    ```powershell
    node --env-file=.env.local scripts/create-admin.mjs --email prenom@exemple.com --nom "Prénom Nom"
    ```
+
+   Tant qu'aucun SMTP n'est configuré, ajouter `--sans-email` : le lien d'invitation (usage
+   unique, valable une heure) s'affiche dans le terminal au lieu d'être envoyé.
 
 3. Se connecter via le lien reçu, choisir un mot de passe, puis inviter les autres membres
    depuis `/admin/utilisateurs`.

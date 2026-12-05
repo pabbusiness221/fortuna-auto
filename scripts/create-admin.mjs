@@ -10,13 +10,22 @@
  *
  * Effet : envoie une invitation par e-mail (la personne choisit son mot de passe), puis attribue
  * le rôle super_admin. Si le compte existe déjà, seul le rôle est attribué.
+ *
+ * Option --sans-email : aucun e-mail n'est envoyé ; le lien d'invitation (usage unique, valable
+ * une heure) est affiché dans le terminal, à ouvrir soi-même. Utile tant qu'aucun SMTP n'est
+ * configuré : le plan gratuit de Supabase interdit alors les modèles d'e-mail personnalisés, et
+ * le modèle par défaut ne pointe pas vers /auth/confirm.
  */
 import { parseArgs } from "node:util";
 
 import { createClient } from "@supabase/supabase-js";
 
 const { values } = parseArgs({
-  options: { email: { type: "string" }, nom: { type: "string" } },
+  options: {
+    email: { type: "string" },
+    nom: { type: "string" },
+    "sans-email": { type: "boolean", default: false },
+  },
 });
 
 const email = values.email?.trim().toLowerCase();
@@ -55,6 +64,23 @@ async function findUserId(address) {
 let userId = await findUserId(email);
 if (userId) {
   console.log("Compte existant : attribution du rôle uniquement.");
+} else if (values["sans-email"]) {
+  const { data, error } = await admin.auth.admin.generateLink({
+    type: "invite",
+    email,
+    options: { data: { full_name: fullName } },
+  });
+  if (error) {
+    console.error(`Création du lien impossible : ${error.message}`);
+    process.exit(1);
+  }
+  userId = data.user.id;
+  const link = new URL("/auth/confirm", siteUrl);
+  link.searchParams.set("token_hash", data.properties.hashed_token);
+  link.searchParams.set("type", "invite");
+  link.searchParams.set("suivant", "/reinitialiser-mot-de-passe");
+  console.log(`Lien d'invitation (usage unique, valable une heure) :
+${link.href}`);
 } else {
   const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
     data: { full_name: fullName },

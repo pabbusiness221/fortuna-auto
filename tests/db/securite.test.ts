@@ -196,6 +196,39 @@ describe("matrice de permissions (section 10)", () => {
     });
   });
 
+  it("les vues publiques restent en lecture seule pour les connectés", async () => {
+    await as(db, user(f.users.superAdmin), async (tx) => {
+      expect(await failure(tx, "update public.testimonials_public set body = 'piraté'")).toMatch(
+        /permission denied/,
+      );
+      expect(
+        await failure(
+          tx,
+          "update public.business_settings_public set phone_e164 = '+221700000000'",
+        ),
+      ).toMatch(/permission denied/);
+    });
+    const { rows } = await db.query<{ writable: string[] }>(
+      `select array_agg(v order by v) as writable
+       from unnest(array['vehicles_public', 'vehicle_images_public', 'vehicle_documents_public',
+                         'testimonials_public', 'business_settings_public',
+                         'vehicles_admin_list']) v
+       where has_table_privilege('authenticated', 'public.' || v, 'INSERT,UPDATE,DELETE')`,
+    );
+    expect(rows[0]!.writable).toBeNull();
+  });
+
+  it("les tâches serveur (service_role) lisent et modifient les profils (FA-053)", async () => {
+    await as(db, { role: "service_role" }, async (tx) => {
+      expect(
+        await failure(tx, "update public.profiles set full_name = full_name where id = $1", [
+          f.users.manager,
+        ]),
+      ).toBeNull();
+      expect(await failure(tx, "select count(*) from public.vehicle_private")).toBeNull();
+    });
+  });
+
   it("seul le Super administrateur lit le journal ; personne ne le modifie", async () => {
     const read = (id: string) =>
       as(

@@ -8,10 +8,13 @@ create role service_role nologin noinherit bypassrls;
 
 grant usage on schema public to anon, authenticated, service_role;
 
--- Droits par défaut accordés par Supabase sur les objets créés dans public.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+-- Droits par défaut d'un projet Supabase récent sur les objets créés dans public, relevés sur
+-- fortuna-auto-dev (pg_default_acl, 05/12/2026) : ni lecture ni écriture pour les rôles de
+-- l'API, aucune séquence, et pas d'EXECUTE public sur les fonctions. Les migrations doivent
+-- donc tout accorder explicitement (20261205091200_privileges_api.sql).
+alter default privileges in schema public grant truncate, references, trigger on tables
+  to authenticated, service_role;
+alter default privileges in schema public revoke execute on functions from public;
 
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
