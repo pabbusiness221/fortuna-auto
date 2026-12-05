@@ -303,3 +303,35 @@ export async function listRecentVehicleUrls(
   cacheLife("hours");
   return data ?? [];
 }
+
+/** Plafond du plan du site : bien au-delà du stock d'un concessionnaire (limite Google : 50 000). */
+export const SITEMAP_MAX_VEHICLES = 5000;
+
+/** Fiches publiées pour le plan du site (FA-147). */
+export async function listSitemapVehicles(): Promise<
+  Pick<
+    PublicVehicle,
+    "reference" | "brand_name" | "model_name" | "version" | "year" | "published_at"
+  >[]
+> {
+  "use cache";
+  cacheTag(CACHE_TAGS.catalogue);
+
+  const { data, error } = await createSupabasePublicClient()
+    .from("vehicles_public")
+    .select("reference, brand_name, model_name, version, year, published_at")
+    .order("published_at", { ascending: false })
+    .limit(SITEMAP_MAX_VEHICLES)
+    .returns<
+      Pick<
+        PublicVehicle,
+        "reference" | "brand_name" | "model_name" | "version" | "year" | "published_at"
+      >[]
+    >();
+  if (error) {
+    cacheLife(UNAVAILABLE_CACHE_LIFE);
+    return [];
+  }
+  cacheLife("hours");
+  return data ?? [];
+}

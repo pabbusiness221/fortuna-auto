@@ -1,15 +1,15 @@
-import { can, type Permission, type Role } from "@/features/auth/permissions";
+import { can, type AccessLevel, type Permission, type Role } from "@/features/auth/permissions";
 
 /**
  * Menu de l'administration (FA-050) : chaque entrée est filtrée selon la matrice. Le filtrage
  * n'est qu'ergonomique ; chaque page vérifie elle-même la permission (requirePermission).
- * `sprint` : modules prévus mais pas encore livrés (affichés comme « à venir »).
+ * `level` : niveau exigé (lecture par défaut).
  */
 export type AdminNavItem = {
   href: string;
   label: string;
   permission: Permission | null;
-  sprint?: number;
+  level?: Exclude<AccessLevel, "none" | "own">;
 };
 
 export const ADMIN_NAV: readonly AdminNavItem[] = [
@@ -24,11 +24,15 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/ventes", label: "Ventes", permission: "sales" },
   { href: "/admin/depenses", label: "Dépenses", permission: "expenses" },
   { href: "/admin/documents", label: "Documents", permission: "sales" },
+  { href: "/admin/temoignages", label: "Témoignages", permission: "vehicles", level: "full" },
   { href: "/admin/utilisateurs", label: "Utilisateurs", permission: "administration" },
-  { href: "/admin/journal", label: "Journal d'activité", permission: "administration", sprint: 10 },
+  { href: "/admin/parametres", label: "Paramètres", permission: "administration" },
+  { href: "/admin/journal", label: "Journal d'activité", permission: "administration" },
   { href: "/admin/profil", label: "Mon profil", permission: null },
 ];
 
 export function navFor(role: Role): AdminNavItem[] {
-  return ADMIN_NAV.filter((item) => item.permission === null || can(role, item.permission));
+  return ADMIN_NAV.filter(
+    (item) => item.permission === null || can(role, item.permission, item.level),
+  );
 }

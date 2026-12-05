@@ -17,7 +17,9 @@ import { PURCHASE_CURRENCIES, SALE_CURRENCIES, decimalStringToMinor } from "@/ut
  * dans la plus petite unité, transmis sous forme de chaîne pour ne jamais passer par un float).
  */
 
-const CURRENT_YEAR = new Date().getFullYear();
+/** Année la plus récente acceptée, lue à la validation (jamais au chargement du module :
+ * Next interdit l'heure courante pendant le prérendu). */
+const maxModelYear = () => new Date().getFullYear() + 1;
 
 const optionalText = (max: number) =>
   z
@@ -49,7 +51,9 @@ export const vehicleSchema = z
       .trim()
       .regex(/^\d{4}$/, "Année sur quatre chiffres.")
       .transform(Number)
-      .refine((y) => y >= 1950 && y <= CURRENT_YEAR + 1, `Entre 1950 et ${CURRENT_YEAR + 1}.`),
+      .refine((y) => y >= 1950 && y <= maxModelYear(), {
+        error: () => `Entre 1950 et ${maxModelYear()}.`,
+      }),
     condition: z.enum(VEHICLE_CONDITIONS, "Précisez neuf ou occasion."),
     categoryId: z.union([z.uuid(), z.literal("")]).transform((v) => (v === "" ? null : v)),
     mileageKm: optionalInt("Kilométrage", 0, 2_000_000),

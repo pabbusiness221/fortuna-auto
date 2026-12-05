@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { JsonLd } from "@/components/seo/json-ld";
 import { VehicleGallery } from "@/components/catalogue/vehicle-gallery";
 import { VehicleGrid } from "@/components/catalogue/vehicle-grid";
 import { UnavailableNotice } from "@/components/catalogue/unavailable-notice";
@@ -18,6 +19,7 @@ import {
   type PublicVehicle,
 } from "@/features/catalogue/queries";
 import { referenceFromSlug, vehiclePath, vehicleSlug } from "@/features/catalogue/vehicle-url";
+import { breadcrumbJsonLd, vehicleJsonLd } from "@/features/seo/structured-data";
 import { getPublicSettings } from "@/features/site/settings";
 import { countryLabel } from "@/features/vehicles/countries";
 import { vehicleDocumentTypeLabels } from "@/features/vehicles/documents";
@@ -139,8 +141,26 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
     ["Référence", vehicle.reference],
   ];
 
+  const siteUrl = publicEnv().NEXT_PUBLIC_SITE_URL;
+  const photos = gallery
+    .filter((g) => g.url !== PLACEHOLDER_IMAGE)
+    .map((g) => new URL(g.url, siteUrl).toString());
+
   return (
     <>
+      <JsonLd
+        data={[
+          vehicleJsonLd(vehicle, { title, path: vehiclePath(vehicle), images: photos, siteUrl }),
+          breadcrumbJsonLd(
+            [
+              { name: "Accueil", path: "/" },
+              { name: "Véhicules", path: "/vehicules" },
+              { name: title, path: vehiclePath(vehicle) },
+            ],
+            siteUrl,
+          ),
+        ]}
+      />
       <nav aria-label="Fil d'Ariane" className="bg-brand-gray-light">
         <ol className="container-page text-brand-gray-dark/70 flex flex-wrap gap-1 py-3 text-sm">
           <li>

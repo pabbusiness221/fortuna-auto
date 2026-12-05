@@ -8,6 +8,7 @@ import {
   SearchCheck,
   Star,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ContactButtons } from "@/components/layout/contact-buttons";
@@ -22,6 +23,9 @@ import { getCatalogueFacets, listHomeVehicles } from "@/features/catalogue/queri
 import { getPublicSettings, listTestimonials } from "@/features/site/settings";
 import { conditionLabels } from "@/features/vehicles/status";
 import { formatSenegalDisplay, telLink } from "@/utils/phone";
+
+/** Page d'accueil : titre et description par défaut du site, adresse canonique (FA-145). */
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /** Avantages : uniquement des engagements décrits dans le cahier des charges. */
 const ADVANTAGES = [

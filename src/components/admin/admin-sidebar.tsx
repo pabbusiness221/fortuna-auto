@@ -16,25 +16,15 @@ export async function AdminSidebar() {
   const items = navFor(user.role);
   const nav = (
     <nav aria-label="Administration" className="grid gap-1">
-      {items.map((item) =>
-        item.sprint ? (
-          <span
-            key={item.href}
-            className="flex items-center justify-between rounded-md px-3 py-2 text-sm text-white/40"
-          >
-            {item.label}
-            <span className="text-[10px] tracking-wide uppercase">à venir</span>
-          </span>
-        ) : (
-          <Link
-            key={item.href}
-            href={item.href}
-            className="hover:text-brand-champagne rounded-md px-3 py-2 text-sm text-white/90 hover:bg-white/5"
-          >
-            {item.label}
-          </Link>
-        ),
-      )}
+      {items.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          className="hover:text-brand-champagne rounded-md px-3 py-2 text-sm text-white/90 hover:bg-white/5"
+        >
+          {item.label}
+        </Link>
+      ))}
     </nav>
   );
 

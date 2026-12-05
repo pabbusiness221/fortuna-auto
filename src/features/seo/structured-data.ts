@@ -1,0 +1,130 @@
+import type { PublicVehicle } from "@/features/catalogue/queries";
+import type { PublicSettings } from "@/features/site/settings";
+import { fuelLabels, transmissionLabels } from "@/features/vehicles/status";
+import { minorToDecimalString } from "@/utils/money";
+
+/**
+ * Données structurées schema.org (FA-150), en JSON-LD. Uniquement des informations réelles
+ * issues de la base : une donnée absente est omise, jamais inventée.
+ */
+
+type JsonLd = Record<string, unknown>;
+
+const compact = (o: JsonLd): JsonLd =>
+  Object.fromEntries(
+    Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== ""),
+  );
+
+/** Sérialisation sûre dans une balise <script> (aucune fermeture de balise possible). */
+export function serializeJsonLd(data: JsonLd | JsonLd[]): string {
+  return JSON.stringify(data)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+const absolute = (path: string, siteUrl: string) => new URL(path, siteUrl).toString();
+
+/** Le concessionnaire (AutoDealer), sur toutes les pages publiques. */
+export function dealerJsonLd(settings: PublicSettings, siteUrl: string): JsonLd {
+  return compact({
+    "@context": "https://schema.org",
+    "@type": "AutoDealer",
+    "@id": absolute("/#entreprise", siteUrl),
+    name: settings.companyName,
+    legalName: settings.legalName,
+    slogan: settings.slogan,
+    url: absolute("/", siteUrl),
+    logo: absolute("/logos/fortuna-auto-logo-complet.jpg", siteUrl),
+    image: absolute("/logos/fortuna-auto-logo-complet.jpg", siteUrl),
+    telephone: settings.phoneE164,
+    email: settings.contactEmail,
+    address: settings.address
+      ? { "@type": "PostalAddress", streetAddress: settings.address, addressCountry: "SN" }
+      : { "@type": "PostalAddress", addressCountry: "SN" },
+    areaServed: { "@type": "Country", name: "Sénégal" },
+  });
+}
+
+const AVAILABILITY: Record<PublicVehicle["commercial_status"], string> = {
+  available: "https://schema.org/InStock",
+  in_import: "https://schema.org/PreOrder",
+  reserved: "https://schema.org/LimitedAvailability",
+  sold: "https://schema.org/SoldOut",
+  unavailable: "https://schema.org/OutOfStock",
+};
+
+/** Un véhicule du catalogue (Car) avec son offre de prix. */
+export function vehicleJsonLd(
+  vehicle: PublicVehicle,
+  options: { title: string; path: string; images: string[]; siteUrl: string },
+): JsonLd {
+  const url = absolute(options.path, options.siteUrl);
+  return compact({
+    "@context": "https://schema.org",
+    "@type": "Car",
+    name: options.title,
+    sku: vehicle.reference,
+    url,
+    image: options.images.length > 0 ? options.images : undefined,
+    description: vehicle.description,
+    brand: { "@type": "Brand", name: vehicle.brand_name },
+    model: vehicle.model_name,
+    vehicleModelDate: String(vehicle.year),
+    itemCondition:
+      vehicle.condition === "new"
+        ? "https://schema.org/NewCondition"
+        : "https://schema.org/UsedCondition",
+    fuelType: fuelLabels[vehicle.fuel],
+    vehicleTransmission: transmissionLabels[vehicle.transmission],
+    mileageFromOdometer:
+      vehicle.mileage_km !== null
+        ? { "@type": "QuantitativeValue", value: vehicle.mileage_km, unitCode: "KMT" }
+        : undefined,
+    color: vehicle.color,
+    numberOfDoors: vehicle.doors ?? undefined,
+    seatingCapacity: vehicle.seats ?? undefined,
+    vehicleEngine:
+      vehicle.engine_displacement_cc !== null || vehicle.power_hp !== null
+        ? compact({
+            "@type": "EngineSpecification",
+            engineDisplacement:
+              vehicle.engine_displacement_cc !== null
+                ? {
+                    "@type": "QuantitativeValue",
+                    value: vehicle.engine_displacement_cc,
+                    unitCode: "CMQ",
+                  }
+                : undefined,
+            enginePower:
+              vehicle.power_hp !== null
+                ? { "@type": "QuantitativeValue", value: vehicle.power_hp, unitCode: "BHP" }
+                : undefined,
+          })
+        : undefined,
+    offers: {
+      "@type": "Offer",
+      url,
+      price: minorToDecimalString(BigInt(vehicle.price_minor), vehicle.currency_decimals),
+      priceCurrency: vehicle.currency_code,
+      availability: AVAILABILITY[vehicle.commercial_status],
+      seller: { "@id": absolute("/#entreprise", options.siteUrl) },
+    },
+  });
+}
+
+/** Fil d'Ariane (BreadcrumbList). */
+export function breadcrumbJsonLd(items: { name: string; path: string }[], siteUrl: string): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: absolute(item.path, siteUrl),
+    })),
+  };
+}

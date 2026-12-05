@@ -257,6 +257,5 @@ describe("menu de l'administration (FA-050)", () => {
     }
     expect(hrefs("manager")).toContain("/admin/depenses");
     expect(hrefs("sales")).not.toContain("/admin/depenses");
-    expect(navFor("accountant").find((i) => i.href === "/admin/ventes")?.sprint).toBeUndefined();
   });
 });
