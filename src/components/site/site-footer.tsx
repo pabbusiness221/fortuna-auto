@@ -21,9 +21,11 @@ export async function SiteFooter({ settings }: { settings: PublicSettings }) {
   return (
     <footer className="dark bg-brand-black border-t border-white/10 text-white">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Logo complet officiel : fond clair obligatoire, d'où la carte blanche. */}
         <div>
-          <Logo variant="wordmark" tone="light" tagline />
-          <p className="font-script text-brand-champagne mt-5 text-2xl">{settings.slogan}</p>
+          <div className="ring-brand-gold/30 w-full max-w-xs overflow-hidden rounded-2xl bg-white p-3 shadow-xl ring-1">
+            <Logo variant="full" />
+          </div>
         </div>
 
         <nav aria-label="Pages du site">
