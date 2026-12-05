@@ -11,7 +11,7 @@ test("la page d'accueil présente la marque, la recherche rapide et les contacts
   await expect(page).toHaveTitle(/FORTUNA AUTO/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Le véhicule");
   await expect(page.getByText("Roulez vers un avenir meilleur").first()).toBeVisible();
-  await expect(page.getByRole("search", { name: "Recherche rapide" })).toBeVisible();
+  await expect(page.getByRole("search", { name: "Trouvez votre véhicule" })).toBeVisible();
 
   // Numéro au format international, construit depuis les paramètres (FA-177).
   await expect(page.getByRole("link", { name: "Écrire sur WhatsApp" })).toHaveAttribute(

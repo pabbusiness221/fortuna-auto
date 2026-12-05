@@ -12,7 +12,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { ContactButtons } from "@/components/layout/contact-buttons";
-import { Logo } from "@/components/layout/logo";
 import { Section } from "@/components/layout/section";
 import { UnavailableNotice } from "@/components/catalogue/unavailable-notice";
 import { VehicleGrid } from "@/components/catalogue/vehicle-grid";
@@ -74,18 +73,18 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Bannière (section 4.1, points 3 à 5) – photographie premium à fournir par le propriétaire. */}
+      {/* Bannière (section 4.1, points 3 à 5) : message à gauche, recherche rapide à droite. */}
       <section className="dark bg-brand-black relative overflow-hidden text-white">
         <div
           aria-hidden
           className="from-brand-gold/20 pointer-events-none absolute inset-0 bg-radial-[at_80%_20%] via-transparent to-transparent"
         />
-        <div className="container-page relative grid items-center gap-10 pt-10 pb-16 md:pt-16 md:pb-24 lg:grid-cols-2">
+        <div className="container-page relative grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-20">
           <div>
             <p className="text-brand-gold text-xs font-bold tracking-[0.3em] uppercase">
               Vente · Courtage · Importation
             </p>
-            <h1 className="font-display-wide mt-4 text-4xl leading-[1.05] font-black tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="font-display-wide mt-4 text-4xl leading-[1.05] font-black tracking-tight sm:text-5xl xl:text-6xl">
               Le véhicule qui vous ressemble,{" "}
               <span className="text-brand-champagne">sans compromis.</span>
             </h1>
@@ -102,58 +101,101 @@ export default async function HomePage() {
               className="mt-8 max-w-md"
             />
           </div>
-          <div className="ring-brand-gold/30 mx-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white p-4 shadow-2xl ring-1">
-            <Logo variant="full" preload />
-          </div>
-        </div>
 
-        {/* Recherche rapide (point 5) : mène au catalogue filtré. */}
-        <div className="container-page relative pb-12">
+          {/* Recherche rapide (point 5) : mène au catalogue filtré. */}
           <form
             action="/vehicules"
             method="get"
             role="search"
-            aria-label="Recherche rapide"
-            className="text-brand-gray-dark grid gap-3 rounded-2xl bg-white p-4 shadow-xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]"
+            aria-labelledby="recherche-rapide"
+            className="ring-brand-gold/30 rounded-2xl bg-white/[0.04] p-6 shadow-2xl ring-1 backdrop-blur-sm sm:p-8"
           >
-            <label className="sr-only" htmlFor="q-marque">
-              Marque
-            </label>
-            <NativeSelect id="q-marque" name="marque" defaultValue="">
-              <option value="">Toutes les marques</option>
-              {facets.ok &&
-                facets.data.brands.map((b) => (
-                  <option key={b.slug} value={b.slug}>
-                    {b.name}
-                  </option>
-                ))}
-            </NativeSelect>
-            <label className="sr-only" htmlFor="q-etat">
-              État
-            </label>
-            <NativeSelect id="q-etat" name="etat" defaultValue="">
-              <option value="">Neuf et occasion</option>
-              {Object.entries(CONDITION_PARAMS).map(([param, value]) => (
-                <option key={param} value={param}>
-                  {conditionLabels[value]}
-                </option>
-              ))}
-            </NativeSelect>
-            <label className="sr-only" htmlFor="q-prix">
-              Budget maximum
-            </label>
-            <NativeSelect id="q-prix" name="prixMax" defaultValue="">
-              <option value="">Tous les budgets</option>
-              {[5_000_000, 10_000_000, 15_000_000, 25_000_000, 40_000_000].map((max) => (
-                <option key={max} value={max}>
-                  Jusqu&apos;à {new Intl.NumberFormat("fr-SN").format(max)} F CFA
-                </option>
-              ))}
-            </NativeSelect>
-            <Button type="submit" size="lg" className="h-11 sm:col-span-2 lg:col-span-1">
-              Rechercher
-            </Button>
+            <h2
+              id="recherche-rapide"
+              className="font-display-wide text-xl font-black tracking-tight sm:text-2xl"
+            >
+              Trouvez votre véhicule
+            </h2>
+            <p className="mt-1 text-sm text-white/65">
+              {counts && counts.total > 0
+                ? `${counts.total} véhicule${counts.total > 1 ? "s" : ""} disponible${counts.total > 1 ? "s" : ""} en ce moment.`
+                : "Choisissez vos critères, nous vous montrons les véhicules correspondants."}
+            </p>
+            <div className="mt-6 grid gap-4">
+              <div className="grid gap-1.5">
+                <label className="text-xs font-semibold text-white/80" htmlFor="q-marque">
+                  Marque
+                </label>
+                <NativeSelect id="q-marque" name="marque" defaultValue="">
+                  <option value="">Toutes les marques</option>
+                  {facets.ok &&
+                    facets.data.brands.map((b) => (
+                      <option key={b.slug} value={b.slug}>
+                        {b.name}
+                      </option>
+                    ))}
+                </NativeSelect>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <label className="text-xs font-semibold text-white/80" htmlFor="q-etat">
+                    État
+                  </label>
+                  <NativeSelect id="q-etat" name="etat" defaultValue="">
+                    <option value="">Neuf et occasion</option>
+                    {Object.entries(CONDITION_PARAMS).map(([param, value]) => (
+                      <option key={param} value={param}>
+                        {conditionLabels[value]}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+                <div className="grid gap-1.5">
+                  <label className="text-xs font-semibold text-white/80" htmlFor="q-prix">
+                    Budget maximum
+                  </label>
+                  <NativeSelect id="q-prix" name="prixMax" defaultValue="">
+                    <option value="">Tous les budgets</option>
+                    {[5_000_000, 10_000_000, 15_000_000, 25_000_000, 40_000_000].map((max) => (
+                      <option key={max} value={max}>
+                        Jusqu&apos;à {new Intl.NumberFormat("fr-SN").format(max)} F CFA
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+              </div>
+              <Button type="submit" size="lg" className="mt-2 h-12 w-full text-base">
+                Rechercher
+              </Button>
+            </div>
+            <Link
+              href="/vehicules"
+              className="text-brand-champagne mt-4 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
+            >
+              Voir tout le catalogue <ArrowRight aria-hidden className="size-4" />
+            </Link>
           </form>
+        </div>
+
+        {/* Repères : les trois métiers, en une ligne sous la bannière. */}
+        <div className="relative border-t border-white/10">
+          <ul className="container-page grid gap-4 py-6 text-sm sm:grid-cols-3">
+            {(
+              [
+                [BadgeCheck, "Neuf et occasion", "Fiches détaillées et référencées"],
+                [Globe2, "Importation sur mesure", "Europe, Asie, Amérique, Émirats"],
+                [SearchCheck, "Courtage", "Nous cherchons selon votre budget"],
+              ] as const
+            ).map(([Icon, title, text]) => (
+              <li key={title} className="flex items-center gap-3">
+                <Icon aria-hidden className="text-brand-gold size-6 shrink-0" />
+                <span>
+                  <span className="block font-semibold">{title}</span>
+                  <span className="block text-white/60">{text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
