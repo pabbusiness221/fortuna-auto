@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { AdminShell } from "@/components/admin/admin-shell";
 import { AdminSidebar, AdminSidebarSkeleton } from "@/components/admin/admin-sidebar";
 
 export const metadata: Metadata = {
@@ -11,14 +12,18 @@ export const metadata: Metadata = {
 /**
  * Gabarit de l'administration (FA-050). Le menu lit la session : il est rendu derrière une
  * frontière Suspense (cacheComponents). Les pages vérifient elles-mêmes l'accès.
+ * Sur grand écran, le menu peut être masqué (AdminShell).
  */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="bg-brand-gray-light min-h-dvh lg:grid lg:grid-cols-[16rem_1fr]">
-      <Suspense fallback={<AdminSidebarSkeleton />}>
-        <AdminSidebar />
-      </Suspense>
-      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-10">{children}</main>
-    </div>
+    <AdminShell
+      sidebar={
+        <Suspense fallback={<AdminSidebarSkeleton />}>
+          <AdminSidebar />
+        </Suspense>
+      }
+    >
+      {children}
+    </AdminShell>
   );
 }
