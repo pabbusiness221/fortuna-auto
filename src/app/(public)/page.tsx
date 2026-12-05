@@ -13,6 +13,7 @@ import Link from "next/link";
 
 import { ContactButtons } from "@/components/layout/contact-buttons";
 import { Section } from "@/components/layout/section";
+import { QuickSearchPanel } from "@/components/catalogue/quick-search-panel";
 import { UnavailableNotice } from "@/components/catalogue/unavailable-notice";
 import { VehicleGrid } from "@/components/catalogue/vehicle-grid";
 import { Button } from "@/components/ui/button";
@@ -108,72 +109,71 @@ export default async function HomePage() {
             method="get"
             role="search"
             aria-labelledby="recherche-rapide"
-            className="ring-brand-gold/30 rounded-2xl bg-white/[0.04] p-6 shadow-2xl ring-1 backdrop-blur-sm sm:p-8"
+            className="ring-brand-gold/30 rounded-2xl bg-white/[0.04] p-5 shadow-2xl ring-1 backdrop-blur-sm sm:p-8"
           >
-            <h2
-              id="recherche-rapide"
-              className="font-display-wide text-xl font-black tracking-tight sm:text-2xl"
+            <QuickSearchPanel
+              titleId="recherche-rapide"
+              title="Trouvez votre véhicule"
+              subtitle={
+                counts && counts.total > 0
+                  ? `${counts.total} véhicule${counts.total > 1 ? "s" : ""} disponible${counts.total > 1 ? "s" : ""} en ce moment.`
+                  : "Choisissez vos critères, nous vous montrons les véhicules correspondants."
+              }
             >
-              Trouvez votre véhicule
-            </h2>
-            <p className="mt-1 text-sm text-white/65">
-              {counts && counts.total > 0
-                ? `${counts.total} véhicule${counts.total > 1 ? "s" : ""} disponible${counts.total > 1 ? "s" : ""} en ce moment.`
-                : "Choisissez vos critères, nous vous montrons les véhicules correspondants."}
-            </p>
-            <div className="mt-6 grid gap-4">
-              <div className="grid gap-1.5">
-                <label className="text-xs font-semibold text-white/80" htmlFor="q-marque">
-                  Marque
-                </label>
-                <NativeSelect id="q-marque" name="marque" defaultValue="">
-                  <option value="">Toutes les marques</option>
-                  {facets.ok &&
-                    facets.data.brands.map((b) => (
-                      <option key={b.slug} value={b.slug}>
-                        {b.name}
-                      </option>
-                    ))}
-                </NativeSelect>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="mt-6 grid gap-4">
                 <div className="grid gap-1.5">
-                  <label className="text-xs font-semibold text-white/80" htmlFor="q-etat">
-                    État
+                  <label className="text-xs font-semibold text-white/80" htmlFor="q-marque">
+                    Marque
                   </label>
-                  <NativeSelect id="q-etat" name="etat" defaultValue="">
-                    <option value="">Neuf et occasion</option>
-                    {Object.entries(CONDITION_PARAMS).map(([param, value]) => (
-                      <option key={param} value={param}>
-                        {conditionLabels[value]}
-                      </option>
-                    ))}
+                  <NativeSelect id="q-marque" name="marque" defaultValue="">
+                    <option value="">Toutes les marques</option>
+                    {facets.ok &&
+                      facets.data.brands.map((b) => (
+                        <option key={b.slug} value={b.slug}>
+                          {b.name}
+                        </option>
+                      ))}
                   </NativeSelect>
                 </div>
-                <div className="grid gap-1.5">
-                  <label className="text-xs font-semibold text-white/80" htmlFor="q-prix">
-                    Budget maximum
-                  </label>
-                  <NativeSelect id="q-prix" name="prixMax" defaultValue="">
-                    <option value="">Tous les budgets</option>
-                    {[5_000_000, 10_000_000, 15_000_000, 25_000_000, 40_000_000].map((max) => (
-                      <option key={max} value={max}>
-                        Jusqu&apos;à {new Intl.NumberFormat("fr-SN").format(max)} F CFA
-                      </option>
-                    ))}
-                  </NativeSelect>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-1.5">
+                    <label className="text-xs font-semibold text-white/80" htmlFor="q-etat">
+                      État
+                    </label>
+                    <NativeSelect id="q-etat" name="etat" defaultValue="">
+                      <option value="">Neuf et occasion</option>
+                      {Object.entries(CONDITION_PARAMS).map(([param, value]) => (
+                        <option key={param} value={param}>
+                          {conditionLabels[value]}
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
+                  <div className="grid gap-1.5">
+                    <label className="text-xs font-semibold text-white/80" htmlFor="q-prix">
+                      Budget maximum
+                    </label>
+                    <NativeSelect id="q-prix" name="prixMax" defaultValue="">
+                      <option value="">Tous les budgets</option>
+                      {[5_000_000, 10_000_000, 15_000_000, 25_000_000, 40_000_000].map((max) => (
+                        <option key={max} value={max}>
+                          Jusqu&apos;à {new Intl.NumberFormat("fr-SN").format(max)} F CFA
+                        </option>
+                      ))}
+                    </NativeSelect>
+                  </div>
                 </div>
+                <Button type="submit" size="lg" className="mt-2 h-12 w-full text-base">
+                  Rechercher
+                </Button>
               </div>
-              <Button type="submit" size="lg" className="mt-2 h-12 w-full text-base">
-                Rechercher
-              </Button>
-            </div>
-            <Link
-              href="/vehicules"
-              className="text-brand-champagne mt-4 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
-            >
-              Voir tout le catalogue <ArrowRight aria-hidden className="size-4" />
-            </Link>
+              <Link
+                href="/vehicules"
+                className="text-brand-champagne mt-4 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
+              >
+                Voir tout le catalogue <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            </QuickSearchPanel>
           </form>
         </div>
 

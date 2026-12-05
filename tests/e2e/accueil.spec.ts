@@ -26,10 +26,35 @@ test("la page d'accueil présente la marque, la recherche rapide et les contacts
 
 test("la recherche rapide mène au catalogue filtré, avec une adresse propre", async ({ page }) => {
   await page.goto("/");
+  // Mobile : les critères sont repliés derrière le titre.
+  const toggle = page.getByRole("button", { name: "Trouvez votre véhicule" });
+  if (await toggle.isVisible()) await toggle.click();
   await page.getByRole("search").getByLabel("État").selectOption("occasion");
   await page.getByRole("search").getByRole("button", { name: "Rechercher" }).click();
   // Champs vides retirés de l'adresse (FA-146).
   await expect(page).toHaveURL(/\/vehicules\?etat=occasion$/);
+});
+
+test("sur mobile, la recherche rapide s'ouvre et se referme depuis son titre", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const search = page.getByRole("search", { name: "Trouvez votre véhicule" });
+  const toggle = search.getByRole("button", { name: "Trouvez votre véhicule" });
+  if (!isMobile) {
+    // Grand écran : critères toujours visibles, pas de bouton.
+    await expect(toggle).toBeHidden();
+    await expect(search.getByLabel("Marque")).toBeVisible();
+    return;
+  }
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(search.getByLabel("Marque")).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(search.getByLabel("Marque")).toBeVisible();
+  await toggle.click();
+  await expect(search.getByLabel("Marque")).toBeHidden();
 });
 
 test("le pied de page donne accès aux pages légales", async ({ page }) => {
