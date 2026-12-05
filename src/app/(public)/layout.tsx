@@ -1,0 +1,29 @@
+import { SiteFooter } from "@/components/site/site-footer";
+import { SiteHeader } from "@/components/site/site-header";
+import { WhatsAppFloat } from "@/components/site/whatsapp-float";
+import { getPublicSettings } from "@/features/site/settings";
+
+/** Mise en page du site public (EPIC 03) : en-tête, contenu, pied de page, WhatsApp flottant. */
+export default async function PublicLayout({ children }: LayoutProps<"/">) {
+  const settings = await getPublicSettings();
+
+  return (
+    <>
+      <a
+        href="#contenu"
+        className="focus:bg-brand-gold focus:text-brand-black sr-only z-50 focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:rounded-md focus:px-4 focus:py-2"
+      >
+        Aller au contenu
+      </a>
+      <SiteHeader phoneE164={settings.phoneE164} companyName={settings.companyName} />
+      <main id="contenu" className="flex-1">
+        {children}
+      </main>
+      <SiteFooter settings={settings} />
+      <WhatsAppFloat
+        phoneE164={settings.phoneE164}
+        message={`Bonjour ${settings.companyName}, je souhaite des informations.`}
+      />
+    </>
+  );
+}

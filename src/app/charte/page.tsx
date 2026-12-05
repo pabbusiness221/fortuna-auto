@@ -145,7 +145,7 @@ export default function CharteGraphiquePage() {
             <ContactButtons phoneE164={phoneE164} className="mt-8 max-w-md" />
           </div>
           <div className="ring-brand-gold/30 overflow-hidden rounded-2xl bg-white p-4 shadow-2xl ring-1">
-            <Logo variant="full" priority />
+            <Logo variant="full" preload />
           </div>
         </div>
       </div>

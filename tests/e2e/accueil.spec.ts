@@ -1,20 +1,41 @@
 import { expect, test } from "@playwright/test";
 
-// Test de fumée du Sprint 0 : la page provisoire s'affiche et les liens de
-// contact utilisent le numéro au format international (FA-177).
-test("la page d'accueil provisoire affiche la marque et les contacts", async ({ page }) => {
+// Sprint 5 (EPIC 03) : page d'accueil, en-tête, pied de page et contacts. Ces tests ne dépendent
+// pas des données : en CI, la base est absente et le catalogue affiche son état d'indisponibilité.
+
+test("la page d'accueil présente la marque, la recherche rapide et les contacts", async ({
+  page,
+}) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle(/FORTUNA AUTO/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("FORTUNA AUTO");
-  await expect(page.getByText("Roulez vers un avenir meilleur")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Le véhicule");
+  await expect(page.getByText("Roulez vers un avenir meilleur").first()).toBeVisible();
+  await expect(page.getByRole("search", { name: "Recherche rapide" })).toBeVisible();
 
-  await expect(page.getByRole("link", { name: /WhatsApp/i })).toHaveAttribute(
+  // Numéro au format international, construit depuis les paramètres (FA-177).
+  await expect(page.getByRole("link", { name: "Écrire sur WhatsApp" })).toHaveAttribute(
     "href",
     /^https:\/\/wa\.me\/221781813043/,
   );
-  await expect(page.getByRole("link", { name: /Appeler/i })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /Appeler le/ }).first()).toHaveAttribute(
     "href",
     "tel:+221781813043",
   );
+});
+
+test("la recherche rapide mène au catalogue filtré, avec une adresse propre", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("search").getByLabel("État").selectOption("occasion");
+  await page.getByRole("search").getByRole("button", { name: "Rechercher" }).click();
+  // Champs vides retirés de l'adresse (FA-146).
+  await expect(page).toHaveURL(/\/vehicules\?etat=occasion$/);
+});
+
+test("le pied de page donne accès aux pages légales", async ({ page }) => {
+  await page.goto("/");
+  const legal = page.getByRole("navigation", { name: "Informations légales" });
+  for (const name of ["Mentions légales", /Conditions générales/, /Confidentialité/]) {
+    await expect(legal.getByRole("link", { name })).toBeVisible();
+  }
 });

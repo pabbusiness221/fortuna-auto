@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * Le logotype et l'icône sont PROVISOIRES jusqu'à réception du fichier original.
  */
 type LogoProps =
-  | { variant: "full"; className?: string; priority?: boolean }
+  | { variant: "full"; className?: string; preload?: boolean }
   | { variant: "wordmark"; tone?: "light" | "dark"; tagline?: boolean; className?: string }
   | { variant: "icon"; size?: number; className?: string };
 
@@ -22,7 +22,7 @@ export function Logo(props: LogoProps) {
         alt="FORTUNA AUTO – Vente, courtage, importation"
         width={1080}
         height={700}
-        priority={props.priority}
+        preload={props.preload}
         sizes="(max-width: 640px) 90vw, 480px"
         className={cn("h-auto w-full", props.className)}
       />

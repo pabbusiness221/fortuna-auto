@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { Card } from "@/components/ui/card";
 import type { CommercialStatus } from "@/features/vehicles/status";
@@ -25,11 +26,20 @@ export interface VehicleCardData {
   currency: CurrencyFormat;
   commercialStatus: CommercialStatus;
   coverImageUrl?: string;
+  coverImageAlt?: string;
 }
 
 const kmFormatter = new Intl.NumberFormat("fr-SN");
 
-export function VehicleCard({ vehicle }: { vehicle: VehicleCardData }) {
+interface VehicleCardProps {
+  vehicle: VehicleCardData;
+  /** Adresse de la fiche (FA-146) : toute la carte devient cliquable. */
+  href?: string;
+  /** Première carte visible : photo chargée en priorité (FA-149). */
+  eager?: boolean;
+}
+
+export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) {
   const title = `${vehicle.brand} ${vehicle.model}`;
   const specs = [
     String(vehicle.year),
@@ -40,12 +50,14 @@ export function VehicleCard({ vehicle }: { vehicle: VehicleCardData }) {
   ].filter(Boolean);
 
   return (
-    <Card className="group gap-0 overflow-hidden rounded-xl border-black/5 py-0 shadow-sm transition-shadow hover:shadow-lg">
+    <Card className="group relative w-full gap-0 overflow-hidden rounded-xl border-black/5 py-0 shadow-sm transition-shadow hover:shadow-lg">
       <div className="bg-brand-black relative aspect-4/3 overflow-hidden">
         <Image
           src={vehicle.coverImageUrl ?? "/images/vehicule-placeholder.svg"}
-          alt={title}
+          alt={vehicle.coverImageAlt ?? title}
           fill
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "auto"}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
@@ -56,7 +68,19 @@ export function VehicleCard({ vehicle }: { vehicle: VehicleCardData }) {
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div>
-          <h3 className="font-display text-brand-black text-lg leading-tight font-bold">{title}</h3>
+          <h3 className="font-display text-brand-black text-lg leading-tight font-bold">
+            {href ? (
+              // Lien étiré sur toute la carte : une seule cible, un seul intitulé lu.
+              <Link
+                href={href}
+                className="after:focus-visible:ring-brand-gold after:absolute after:inset-0 focus-visible:outline-none after:focus-visible:rounded-xl after:focus-visible:ring-3"
+              >
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </h3>
           {vehicle.version && <p className="text-brand-gray-dark/70 text-sm">{vehicle.version}</p>}
           <p className="text-brand-gray-dark/60 mt-1 text-xs">Réf. {vehicle.reference}</p>
         </div>

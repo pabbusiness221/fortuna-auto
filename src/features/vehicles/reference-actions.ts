@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 
+import { CACHE_TAGS } from "@/features/catalogue/cache-tags";
 import { authorizeAction, type ActionResult } from "@/features/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { brandSchema, categorySchema, modelSchema } from "@/schemas/vehicle";
@@ -20,6 +21,8 @@ function duplicateOrRefused(code: string | undefined, what: string): string {
 }
 
 function done(message: string): ActionResult {
+  // Marques, modèles et catégories figurent dans le catalogue public et ses filtres.
+  updateTag(CACHE_TAGS.catalogue);
   revalidatePath(PATH);
   revalidatePath("/admin/vehicules", "layout");
   return { ok: true, message };

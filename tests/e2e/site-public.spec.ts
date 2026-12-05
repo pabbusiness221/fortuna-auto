@@ -1,0 +1,109 @@
+import { expect, test } from "@playwright/test";
+
+// Sprint 5 (EPIC 03, EPIC 07) : pages publiques, catalogue, fiches et formulaire de contact.
+// Indépendants des données : ils passent avec ou sans base.
+
+const PAGES = [
+  ["/vehicules", "Véhicules neufs et d'occasion"],
+  ["/importation", "Votre véhicule importé"],
+  ["/courtage", "Nous trouvons le véhicule"],
+  ["/services", "Vente, courtage et importation"],
+  ["/a-propos", "FORTUNA AUTO"],
+  ["/contact", "Parlons de votre projet"],
+  ["/mentions-legales", "Mentions légales"],
+  ["/conditions", "Conditions générales"],
+  ["/confidentialite", "Politique de confidentialité"],
+] as const;
+
+for (const [path, heading] of PAGES) {
+  test(`${path} s'affiche avec son titre et une adresse canonique`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(heading);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      new RegExp(`${path}$`),
+    );
+  });
+}
+
+test("la page Importation présente les 13 étapes de suivi", async ({ page }) => {
+  await page.goto("/importation");
+  await expect(page.getByRole("listitem").filter({ hasText: "Demande reçue" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Clôture du dossier" })).toBeVisible();
+});
+
+test("les mentions légales signalent les informations à compléter sans les inventer", async ({
+  page,
+}) => {
+  await page.goto("/mentions-legales");
+  await expect(page.getByText("NINEA", { exact: true })).toBeVisible();
+  await expect(page.getByText("Version provisoire")).toBeVisible();
+});
+
+test.describe("catalogue (FA-067 à FA-076)", () => {
+  test("retire les champs vides et les valeurs invalides de l'adresse", async ({ page }) => {
+    await page.goto("/vehicules?marque=&etat=occasion&carburant=kerosene&page=1");
+    await expect(page).toHaveURL(/\/vehicules\?etat=occasion$/);
+  });
+
+  test("propose les filtres de la section 4.3", async ({ page }) => {
+    await page.goto("/vehicules");
+    const panel = page.locator("details").filter({ hasText: "Filtrer et trier" });
+    if (!(await panel.evaluate((el) => (el as HTMLDetailsElement).open))) {
+      await panel.locator("summary").click();
+    }
+    for (const label of ["Marque", "Modèle", "Catégorie", "État", "Carburant", "Transmission"]) {
+      await expect(panel.getByLabel(label, { exact: true })).toBeVisible();
+    }
+    await expect(panel.getByLabel("Prix maximum")).toBeVisible();
+    await expect(panel.getByLabel("Trier par")).toBeVisible();
+  });
+});
+
+test.describe("fiches véhicules (FA-069, FA-146)", () => {
+  test("une adresse sans référence affiche la page introuvable", async ({ page }) => {
+    await page.goto("/vehicules/vehicule-inexistant");
+    await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  });
+
+  test("un document inconnu n'est pas servi", async ({ request }) => {
+    const response = await request.get("/vehicules/documents/pas-un-identifiant", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(404);
+  });
+});
+
+test.describe("formulaire de contact (FA-026, FA-188)", () => {
+  test("signale les champs invalides sans rien envoyer", async ({ page }) => {
+    await page.goto("/contact");
+    await page.getByRole("button", { name: "Envoyer le message" }).click();
+    await expect(page.getByText("Indiquez votre nom.")).toBeVisible();
+    await expect(page.getByText(/Numéro invalide/)).toBeVisible();
+    await expect(page.getByText(/au moins 10 caractères/)).toBeVisible();
+  });
+
+  test("préremplit l'objet depuis une fiche véhicule", async ({ page }) => {
+    await page.goto("/contact?vehicule=VEH-2026-00004");
+    await expect(page.getByLabel("Objet (facultatif)")).toHaveValue(
+      "Réservation du véhicule VEH-2026-00004",
+    );
+  });
+
+  test("présente le retrait au point de vente (section 4.10)", async ({ page }) => {
+    await page.goto("/contact");
+    await expect(page.getByRole("heading", { name: "Retrait au point de vente" })).toBeVisible();
+  });
+});
+
+test("le menu mobile ouvre la navigation principale", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "menu réservé aux petits écrans");
+  await page.goto("/");
+  await page.getByLabel("Menu").click();
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("link", { name: "Courtage" })
+    .click();
+  await expect(page).toHaveURL(/\/courtage$/);
+});

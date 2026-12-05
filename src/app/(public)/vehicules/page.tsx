@@ -1,0 +1,130 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+
+import { CatalogueFilters } from "@/components/catalogue/catalogue-filters";
+import { FilterPanel } from "@/components/catalogue/filter-panel";
+import { Pagination } from "@/components/catalogue/pagination";
+import { UnavailableNotice } from "@/components/catalogue/unavailable-notice";
+import { VehicleGrid } from "@/components/catalogue/vehicle-grid";
+import { PageHero } from "@/components/site/page-hero";
+import { Button } from "@/components/ui/button";
+import {
+  activeFilterCount,
+  catalogueHref,
+  pageCount,
+  parseCatalogueSearch,
+  rawSearchQuery,
+} from "@/features/catalogue/filters";
+import { getCatalogueFacets, searchCatalogue } from "@/features/catalogue/queries";
+import { getPublicSettings } from "@/features/site/settings";
+
+export const metadata: Metadata = {
+  title: "Véhicules neufs et d'occasion",
+  description:
+    "Catalogue FORTUNA AUTO : véhicules neufs et d'occasion disponibles au Sénégal ou en cours d'importation. Recherche par marque, prix, année, carburant et provenance.",
+  alternates: { canonical: "/vehicules" },
+};
+
+/** Catalogue public (FA-067 à FA-076). */
+export default function CataloguePage({ searchParams }: PageProps<"/vehicules">) {
+  return (
+    <>
+      <PageHero
+        eyebrow="Notre catalogue"
+        title="Véhicules neufs et d'occasion"
+        intro="Disponibles au point de vente ou en cours d'importation. Affinez votre recherche, puis contactez-nous sur WhatsApp ou par téléphone."
+      />
+      <div className="bg-brand-gray-light">
+        <div className="container-page py-10 md:py-14">
+          <Suspense fallback={<CatalogueSkeleton />}>
+            <CatalogueResults searchParams={searchParams} />
+          </Suspense>
+        </div>
+      </div>
+    </>
+  );
+}
+
+async function CatalogueResults({
+  searchParams,
+}: {
+  searchParams: PageProps<"/vehicules">["searchParams"];
+}) {
+  const params = await searchParams;
+  const search = parseCatalogueSearch(params);
+  // Une seule adresse par recherche (FA-146) : champs vides et valeurs invalides retirés.
+  const canonical = catalogueHref(search);
+  if (rawSearchQuery(params) !== canonical) redirect(canonical);
+
+  const [results, facets, settings] = await Promise.all([
+    searchCatalogue(search),
+    getCatalogueFacets(),
+    getPublicSettings(),
+  ]);
+  if (results.ok && search.page > pageCount(results.data.total)) {
+    redirect(catalogueHref({ ...search, page: pageCount(results.data.total) }));
+  }
+  const active = activeFilterCount(search);
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
+      <aside>
+        <FilterPanel activeCount={active}>
+          <CatalogueFilters search={search} facets={facets.ok ? facets.data : null} />
+        </FilterPanel>
+      </aside>
+      <section aria-labelledby="resultats">
+        <h2 id="resultats" className="sr-only">
+          Résultats
+        </h2>
+        {!results.ok ? (
+          <UnavailableNotice phoneE164={settings.phoneE164} />
+        ) : results.data.total === 0 ? (
+          <div role="status" className="rounded-xl bg-white p-8 text-center shadow-xs">
+            <p className="text-brand-black font-semibold">
+              Aucun véhicule ne correspond à votre recherche.
+            </p>
+            <p className="text-brand-gray-dark/80 mt-2 text-sm">
+              Élargissez vos critères, ou confiez-nous votre recherche : notre service de courtage
+              trouve le véhicule pour vous.
+            </p>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              {active > 0 && (
+                <Button asChild variant="outline">
+                  <Link href="/vehicules">Voir tous les véhicules</Link>
+                </Button>
+              )}
+              <Button asChild>
+                <Link href="/courtage">Confier ma recherche</Link>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="text-brand-gray-dark/80 mb-5 text-sm" aria-live="polite">
+              {results.data.total} véhicule{results.data.total > 1 ? "s" : ""}
+              {active > 0 ? " correspondant à votre recherche" : " au catalogue"}
+            </p>
+            <VehicleGrid vehicles={results.data.rows} eagerFirst />
+            <Pagination search={search} total={results.data.total} />
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function CatalogueSkeleton() {
+  return (
+    <div className="grid gap-8 lg:grid-cols-[18rem_1fr]" aria-busy="true">
+      <div className="h-14 animate-pulse rounded-xl bg-white" />
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="aspect-3/4 animate-pulse rounded-xl bg-white" />
+        ))}
+      </div>
+    </div>
+  );
+}

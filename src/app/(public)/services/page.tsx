@@ -1,0 +1,89 @@
+import { ArrowRight } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { Section } from "@/components/layout/section";
+import { ContactCta } from "@/components/site/contact-cta";
+import { PageHero } from "@/components/site/page-hero";
+
+export const metadata: Metadata = {
+  title: "Nos services",
+  description:
+    "Vente de véhicules neufs et d'occasion, courtage et importation automobile : les services de FORTUNA AUTO au Sénégal.",
+  alternates: { canonical: "/services" },
+};
+
+const SERVICES = [
+  {
+    href: "/vehicules",
+    title: "Vente",
+    text: "Des véhicules neufs et d'occasion, disponibles au point de vente ou en cours d'importation, chacun avec sa fiche détaillée.",
+    cta: "Voir le catalogue",
+  },
+  {
+    href: "/courtage",
+    title: "Courtage",
+    text: "Vous nous confiez vos critères et votre budget, nous recherchons le véhicule qui y répond.",
+    cta: "Découvrir le courtage",
+  },
+  {
+    href: "/importation",
+    title: "Importation",
+    text: "Nous importons votre véhicule depuis l'Europe, l'Asie, l'Amérique ou les Émirats arabes unis.",
+    cta: "Découvrir l'importation",
+  },
+] as const;
+
+/** Pages de services (FA-025, section 3.1). */
+export default function ServicesPage() {
+  return (
+    <>
+      <PageHero
+        eyebrow="Nos services"
+        title="Vente, courtage et importation"
+        intro="Trois façons de trouver votre véhicule, avec un même interlocuteur."
+      />
+
+      <Section>
+        <ul className="grid gap-6 md:grid-cols-3">
+          {SERVICES.map((s) => (
+            <li key={s.href}>
+              <Link
+                href={s.href}
+                className="group hover:border-brand-gold/60 flex h-full flex-col rounded-2xl border border-black/10 p-8 transition-colors"
+              >
+                <h2 className="font-display-wide text-brand-black text-2xl font-extrabold">
+                  {s.title}
+                </h2>
+                <p className="text-brand-gray-dark/80 mt-3 flex-1">{s.text}</p>
+                <p className="text-brand-gold-deep mt-6 inline-flex items-center gap-2 font-semibold">
+                  {s.cta}
+                  <ArrowRight
+                    className="size-4 transition-transform group-hover:translate-x-1"
+                    aria-hidden
+                  />
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section tone="muted" eyebrow="Remise du véhicule" title="Retrait au point de vente">
+        <p className="text-brand-gray-dark max-w-3xl">
+          Les véhicules sont remis au point de vente. Adresse, horaires, documents à fournir et
+          modalités de remise des clés :{" "}
+          <Link href="/contact#retrait" className="text-brand-gold-deep font-semibold underline">
+            consultez la page Contact
+          </Link>
+          .
+        </p>
+      </Section>
+
+      <ContactCta
+        title="Une question sur nos services ?"
+        whatsappMessage="j'ai une question sur vos services."
+      />
+    </>
+  );
+}

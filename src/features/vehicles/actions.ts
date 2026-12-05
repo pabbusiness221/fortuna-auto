@@ -2,10 +2,11 @@
 
 import { randomUUID } from "node:crypto";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { CACHE_TAGS } from "@/features/catalogue/cache-tags";
 import { authorizeAction, type ActionResult } from "@/features/auth/session";
 import { COST_DOCUMENT_TYPES } from "@/features/vehicles/documents";
 import { VEHICLE_DOCUMENTS_BUCKET, VEHICLE_IMAGES_BUCKET } from "@/features/vehicles/images";
@@ -77,7 +78,9 @@ function toVehicleRow(v: VehicleFormOutput) {
   };
 }
 
+/** Administration rafraîchie, et site public mis à jour dès la requête suivante (FA-067). */
 function revalidateVehicle(id?: string) {
+  updateTag(CACHE_TAGS.catalogue);
   revalidatePath("/admin/vehicules");
   if (id) revalidatePath(`/admin/vehicules/${id}`);
 }
