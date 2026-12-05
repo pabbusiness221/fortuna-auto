@@ -23,6 +23,9 @@ export interface PublicSettings {
   address: string | null;
   openingHours: string | null;
   publicationDirector: string | null;
+  /** Conditions d'annulation et de remboursement des réservations (section 4.5). */
+  cancellationTerms: string | null;
+  refundTerms: string | null;
 }
 
 const FALLBACK: PublicSettings = {
@@ -37,6 +40,8 @@ const FALLBACK: PublicSettings = {
   address: null,
   openingHours: null,
   publicationDirector: null,
+  cancellationTerms: null,
+  refundTerms: null,
 };
 
 type Row = {
@@ -51,6 +56,8 @@ type Row = {
   address: string | null;
   opening_hours: string | null;
   publication_director: string | null;
+  cancellation_terms: string | null;
+  refund_terms: string | null;
 };
 
 const blank = (v: string | null) => (v && v.trim() ? v.trim() : null);
@@ -62,7 +69,7 @@ export async function getPublicSettings(): Promise<PublicSettings> {
   const { data, error } = await createSupabasePublicClient()
     .from("business_settings_public")
     .select(
-      "company_name, slogan, phone_e164, contact_email, legal_name, legal_form, ninea, rccm, address, opening_hours, publication_director",
+      "company_name, slogan, phone_e164, contact_email, legal_name, legal_form, ninea, rccm, address, opening_hours, publication_director, cancellation_terms, refund_terms",
     )
     .maybeSingle<Row>();
   if (error || !data) {
@@ -82,6 +89,8 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     address: blank(data.address),
     openingHours: blank(data.opening_hours),
     publicationDirector: blank(data.publication_director),
+    cancellationTerms: blank(data.cancellation_terms),
+    refundTerms: blank(data.refund_terms),
   };
 }
 

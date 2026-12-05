@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { PaymentMethod, PaymentStatus } from "@/features/payments/labels";
+import type { ReservationStatus } from "@/features/reservations/labels";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { CustomerListFilters, CustomerSource } from "@/schemas/customer";
 
@@ -96,7 +97,7 @@ export async function findDuplicates(
 export type CustomerReservation = {
   id: string;
   reference: string;
-  status: string;
+  status: ReservationStatus;
   deposit_amount_minor: number;
   currency_code: "XOF" | "EUR";
   created_at: string;

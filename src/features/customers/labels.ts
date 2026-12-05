@@ -1,15 +1,6 @@
 /** Libellés de l'historique commercial d'une fiche client (FA-112, FA-113). */
 
-export const reservationStatusLabels: Record<string, string> = {
-  pending: "En attente",
-  under_review: "En vérification",
-  awaiting_payment: "En attente de paiement",
-  confirmed: "Confirmée",
-  refused: "Refusée",
-  cancelled: "Annulée",
-  expired: "Expirée",
-  completed: "Terminée",
-};
+export { reservationStatusLabels } from "@/features/reservations/labels";
 
 export const saleStatusLabels: Record<string, string> = {
   draft: "Brouillon",

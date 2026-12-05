@@ -72,6 +72,16 @@ export async function requireUser(from: string): Promise<CurrentUser> {
   return user;
 }
 
+/**
+ * Exige un compte client (espace client, EPIC 18) : un membre du personnel est renvoyé vers
+ * l'administration.
+ */
+export async function requireCustomer(from: string): Promise<CurrentUser> {
+  const user = await requireUser(from);
+  if (isStaffRole(user.role)) redirect("/admin/dashboard");
+  return user;
+}
+
 /** Exige un compte du personnel (FA-050) : un client connecté reçoit une erreur 403. */
 export async function requireStaff(from: string): Promise<StaffUser> {
   const user = await requireUser(from);

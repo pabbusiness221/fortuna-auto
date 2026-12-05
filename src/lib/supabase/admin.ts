@@ -14,9 +14,12 @@ import { publicEnv } from "@/lib/env";
  *   (invitation, liste des adresses e-mail, blocage de connexion d'un compte désactivé) ;
  * - FA-053 : amorçage du premier super administrateur (scripts/create-admin.mjs, hors Next.js) ;
  * - FA-136 : expéditeur de la file d'attente des e-mails (features/notifications/outbox.ts),
- *   limité aux fonctions `claim_email_batch` et `complete_email`, ouvertes au seul service_role.
+ *   limité aux fonctions `claim_email_batch` et `complete_email`, ouvertes au seul service_role ;
+ * - FA-187 : expiration planifiée des réservations (app/api/cron/reservations), limitée à la
+ *   fonction `expire_reservations`, ouverte au seul service_role, derrière CRON_SECRET.
  * Toute nouvelle utilisation doit être ajoutée à cette liste et justifiée.
- * Hors file d'attente des e-mails, l'appelant DOIT avoir vérifié la permission `administration`.
+ * Hors tâches planifiées (protégées par CRON_SECRET), l'appelant DOIT avoir vérifié la
+ * permission `administration`.
  */
 const serviceKeySchema = z.string().min(1);
 

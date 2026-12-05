@@ -189,8 +189,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
           <div className="flex flex-col gap-3">
             {vehicle.commercial_status === "available" && (
               <Button asChild size="lg" className="h-12 text-base">
-                {/* Réservation en ligne au Sprint 7 (EPIC 08) : demande via le formulaire de contact. */}
-                <Link href={`/contact?vehicule=${encodeURIComponent(vehicle.reference)}`}>
+                <Link href={`/reservation/${vehicleSlug(vehicle)}`}>
                   <CalendarCheck aria-hidden />
                   Réserver ce véhicule
                 </Link>

@@ -169,12 +169,14 @@ describe("réservations (section 4.5)", () => {
 
   it("refuse les transitions non prévues et historise les statuts", async () => {
     await as(db, { role: "authenticated", userId: f.users.sales }, async (tx) => {
-      expect(await failure(tx, confirm, ["confirmed", f.reservationA])).toMatch(
-        /Transition de réservation interdite/,
-      );
-      await tx.query("select set_config('fortuna.status_comment', 'Pièces vérifiées', true)");
-      await tx.query("update public.reservations set status = 'under_review' where id = $1", [
+      expect(
+        await failure(tx, "select public.change_reservation_status($1, 'confirmed')", [
+          f.reservationA,
+        ]),
+      ).toMatch(/Transition de réservation interdite/);
+      await tx.query("select public.change_reservation_status($1, 'under_review', $2)", [
         f.reservationA,
+        "Pièces vérifiées",
       ]);
       const { rows } = await tx.query<{
         old_status: string | null;

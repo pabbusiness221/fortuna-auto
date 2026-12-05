@@ -41,6 +41,8 @@ export default async function CustomerPage({ params }: PageProps<"/admin/clients
   const { customer: c } = file;
   const merged = c.merged_into_id !== null;
   const canEdit = can(user.role, "customers", "full") && !merged;
+  const canReadReservations = can(user.role, "reservations", "read");
+  const canCreateReservation = can(user.role, "reservations", "full") && !merged;
   const duplicates = canEdit
     ? await findDuplicates({ phone: c.phone_e164, email: c.email }, [c.id])
     : [];
@@ -103,11 +105,22 @@ export default async function CustomerPage({ params }: PageProps<"/admin/clients
               <Row
                 key={r.id}
                 title={`${r.reference} · ${vehicleLabel(r.vehicle)}`}
-                detail={`${reservationStatusLabels[r.status] ?? r.status} · ${formatDate(r.created_at)}`}
+                detail={`${reservationStatusLabels[r.status]} · ${formatDate(r.created_at)}`}
                 aside={`Acompte ${money(r.deposit_amount_minor, r.currency_code)}`}
+                href={canReadReservations ? `/admin/reservations/${r.id}` : undefined}
               />
             ))}
           </Section>
+          {canCreateReservation ? (
+            <p className="-mt-3 text-sm">
+              <Link
+                href={`/admin/reservations/nouveau?client=${c.reference}`}
+                className="underline underline-offset-4"
+              >
+                Nouvelle réservation pour ce client
+              </Link>
+            </p>
+          ) : null}
 
           <Section title="Ventes" empty="Aucune vente." count={file.sales.length}>
             {file.sales.map((s) => (
