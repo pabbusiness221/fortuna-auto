@@ -251,7 +251,7 @@ describe("matrice de permissions (section 10)", () => {
 
 describe("paiements : enregistrement et confirmation séparés (FA-192)", () => {
   const recordPayment =
-    "insert into public.payments (reservation_id, amount_minor, currency_code, method) values ($1, 500000, 'XOF', 'wave') returning id";
+    "insert into public.payments (reservation_id, amount_minor, currency_code, method, external_reference) values ($1, 500000, 'XOF', 'wave', 'WAVE-TEST') returning id";
 
   it("le Commercial enregistre en attente mais ne confirme pas", async () => {
     await as(db, user(f.users.sales), async (tx) => {

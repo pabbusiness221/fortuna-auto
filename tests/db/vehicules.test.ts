@@ -273,7 +273,7 @@ describe("stockage des fichiers (Supabase Storage)", () => {
 
   it("crée un compartiment public pour les photos et privé pour les documents", async () => {
     const { rows } = await db.query<{ id: string; public: boolean }>(
-      "select id, public from storage.buckets order by id",
+      "select id, public from storage.buckets where id like 'vehicle-%' order by id",
     );
     expect(rows).toEqual([
       { id: "vehicle-documents", public: false },

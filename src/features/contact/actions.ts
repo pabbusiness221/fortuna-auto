@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 
+import { dispatchEmailsAfterResponse } from "@/features/notifications/outbox";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { contactSchema, looksAutomated, type ContactInput } from "@/schemas/contact";
 
@@ -46,7 +47,11 @@ export async function submitContact(input: ContactInput): Promise<ContactResult>
     body: data.message,
     client_key: key,
   });
-  if (!error) return SENT;
+  if (!error) {
+    // Notification de l'équipe : inscrite en base par trigger, envoyée après la réponse.
+    dispatchEmailsAfterResponse();
+    return SENT;
+  }
   if (status === 429 || error.code === "PT429") {
     return {
       ok: false,

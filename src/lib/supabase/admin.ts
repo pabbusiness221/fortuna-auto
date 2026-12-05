@@ -12,9 +12,11 @@ import { publicEnv } from "@/lib/env";
  * Tâches identifiées autorisées à l'utiliser (règle 3 du prompt) :
  * - FA-053 : administration des comptes du personnel par le super administrateur
  *   (invitation, liste des adresses e-mail, blocage de connexion d'un compte désactivé) ;
- * - FA-053 : amorçage du premier super administrateur (scripts/create-admin.mjs, hors Next.js).
+ * - FA-053 : amorçage du premier super administrateur (scripts/create-admin.mjs, hors Next.js) ;
+ * - FA-136 : expéditeur de la file d'attente des e-mails (features/notifications/outbox.ts),
+ *   limité aux fonctions `claim_email_batch` et `complete_email`, ouvertes au seul service_role.
  * Toute nouvelle utilisation doit être ajoutée à cette liste et justifiée.
- * L'appelant DOIT avoir vérifié la permission `administration` avant tout appel.
+ * Hors file d'attente des e-mails, l'appelant DOIT avoir vérifié la permission `administration`.
  */
 const serviceKeySchema = z.string().min(1);
 

@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+
+import { EMAIL_TEMPLATES, renderEmail, type Audience } from "@/features/notifications/templates";
+
+// Sprint 6 : modèles des e-mails automatiques (FA-137, FA-138).
+
+const ctx = {
+  siteUrl: "https://fortuna-auto.example",
+  companyName: "FORTUNA AUTO",
+  phoneE164: "+221781813043",
+};
+const money = { amount_minor: "500000", currency: "XOF", decimals: 0 };
+const payment = {
+  ...money,
+  payment_id: "11111111-1111-4111-8111-111111111111",
+  reference: "PAY-2026-00001",
+  method: "wave",
+  operation: "RES-2026-00001",
+  customer_name: "Awa Ndiaye",
+};
+const reservation = {
+  ...money,
+  reservation_id: "22222222-2222-4222-8222-222222222222",
+  reference: "RES-2026-00001",
+  customer_name: "Awa Ndiaye",
+  customer_phone: "+221771234567",
+  vehicle: "Toyota Land Cruiser 2022",
+  vehicle_reference: "VEH-2026-00001",
+  expires_at: "2026-12-12T18:00:00Z",
+};
+const payloads: Record<string, unknown> = {
+  contact_received: {
+    message_id: "33333333-3333-4333-8333-333333333333",
+    name: "Moussa <script>",
+    phone: "+221771234567",
+    email: "moussa@exemple.sn",
+    subject: null,
+    body: "Bonjour & merci",
+  },
+  payment_recorded: payment,
+  payment_confirmed: payment,
+  refund_recorded: {
+    ...payment,
+    refund_reference: "REM-2026-00001",
+    reason: "Annulation",
+    refund: { amount_minor: "100000", currency: "XOF", decimals: 0 },
+  },
+};
+for (const t of EMAIL_TEMPLATES) if (t.startsWith("reservation_")) payloads[t] = reservation;
+
+/** Destinataires prévus par la base pour chaque modèle (triggers de la migration Sprint 6). */
+const audiences: Record<(typeof EMAIL_TEMPLATES)[number], Audience[]> = {
+  contact_received: ["internal"],
+  payment_recorded: ["internal"],
+  payment_confirmed: ["customer"],
+  refund_recorded: ["internal", "customer"],
+  reservation_received: ["internal", "customer"],
+  reservation_awaiting_payment: ["customer"],
+  reservation_confirmed: ["customer"],
+  reservation_refused: ["customer"],
+  reservation_cancelled: ["customer"],
+  reservation_expired: ["customer"],
+};
+
+describe("modèles d'e-mails", () => {
+  for (const template of EMAIL_TEMPLATES) {
+    for (const audience of ["internal", "customer"] as const) {
+      const expected = audiences[template].includes(audience);
+      it(`${template} → ${audience} : ${expected ? "rendu" : "ignoré"}`, () => {
+        const email = renderEmail(template, payloads[template], audience, ctx);
+        if (!expected) {
+          expect(email).toBeNull();
+          return;
+        }
+        expect(email).not.toBeNull();
+        expect(email!.subject.length).toBeGreaterThan(5);
+        expect(email!.html).toContain("<!DOCTYPE html>");
+        expect(email!.text).toContain("FORTUNA AUTO");
+      });
+    }
+  }
+
+  it("échappe le contenu saisi par les visiteurs et répond à leur adresse", () => {
+    const email = renderEmail("contact_received", payloads.contact_received, "internal", ctx)!;
+    expect(email.html).not.toContain("<script>");
+    expect(email.html).toContain("Moussa &lt;script&gt;");
+    expect(email.html).toContain("Bonjour &amp; merci");
+    expect(email.replyTo).toBe("moussa@exemple.sn");
+    expect(email.html).toContain("https://fortuna-auto.example/admin/demandes");
+  });
+
+  it("formate les montants sans flottant et lie le paiement dans l'administration", () => {
+    const email = renderEmail("payment_recorded", payment, "internal", ctx)!;
+    expect(email.text.replace(/\s/g, " ")).toContain("500 000 F CFA");
+    expect(email.text).toContain("Wave");
+    expect(email.html).toContain(`/admin/paiements/${payment.payment_id}`);
+  });
+
+  it("ne lie jamais l'administration dans un e-mail destiné au client", () => {
+    for (const template of EMAIL_TEMPLATES) {
+      const email = renderEmail(template, payloads[template], "customer", ctx);
+      if (email) expect(email.html).not.toContain("/admin/");
+    }
+  });
+
+  it("refuse un modèle inconnu ou un contenu invalide", () => {
+    expect(renderEmail("inconnu", {}, "internal", ctx)).toBeNull();
+    expect(
+      renderEmail("payment_recorded", { ...payment, amount_minor: 1.5 }, "internal", ctx),
+    ).toBeNull();
+    expect(renderEmail("reservation_confirmed", {}, "customer", ctx)).toBeNull();
+  });
+});

@@ -11,7 +11,7 @@ export function useActionFeedback() {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [pending, startTransition] = useTransition();
 
-  function run(action: () => Promise<ActionResult | undefined>, onSuccess?: () => void) {
+  function run<T>(action: () => Promise<ActionResult<T> | undefined>, onSuccess?: () => void) {
     setFeedback(null);
     startTransition(async () => {
       const res = await action();

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { ListPagination } from "@/components/admin/list-pagination";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,7 +22,7 @@ import {
   commercialStatusLabels,
   publicationStatusLabels,
 } from "@/features/vehicles/status";
-import { vehicleListFiltersSchema, type VehicleListFilters } from "@/schemas/vehicle";
+import { vehicleListFiltersSchema } from "@/schemas/vehicle";
 import { SALE_CURRENCIES } from "@/utils/money";
 
 export const metadata: Metadata = { title: "Véhicules" };
@@ -150,7 +151,12 @@ export default async function VehiclesPage({ searchParams }: PageProps<"/admin/v
         </ul>
       )}
 
-      {pages > 1 ? <Pagination filters={filters} pages={pages} /> : null}
+      <ListPagination
+        basePath="/admin/vehicules"
+        params={filters}
+        page={filters.page}
+        pages={pages}
+      />
     </>
   );
 }
@@ -176,39 +182,5 @@ function FilterSelect({
         {children}
       </NativeSelect>
     </>
-  );
-}
-
-function Pagination({ filters, pages }: { filters: VehicleListFilters; pages: number }) {
-  const href = (page: number) => {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries({ ...filters, page })) {
-      if (value !== undefined && value !== "" && !(key === "page" && value === 1)) {
-        params.set(key, String(value));
-      }
-    }
-    const query = params.toString();
-    return `/admin/vehicules${query ? `?${query}` : ""}`;
-  };
-  return (
-    <nav aria-label="Pagination" className="mt-6 flex items-center justify-between gap-4 text-sm">
-      {filters.page > 1 ? (
-        <Link href={href(filters.page - 1)} className="underline underline-offset-4">
-          Précédent
-        </Link>
-      ) : (
-        <span />
-      )}
-      <span className="text-muted-foreground">
-        Page {filters.page} sur {pages}
-      </span>
-      {filters.page < pages ? (
-        <Link href={href(filters.page + 1)} className="underline underline-offset-4">
-          Suivant
-        </Link>
-      ) : (
-        <span />
-      )}
-    </nav>
   );
 }
