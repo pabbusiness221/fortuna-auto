@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guide FORTUNA AUTO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800;112,900&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE work : guide interne, clair et sobre, à la charte du site
+   IDEA le guide se comporte comme l'administration elle-même : menu noir, zone de travail claire
+   PICTURE la coque de l'administration, chaque bouton du menu ouvre la rubrique correspondante
+   COLOUR noir #101010, or #C99A32, champagne #D8B66A, gris clair #F4F4F2
+   TYPE Archivo large 800 pour les titres, Manrope pour le texte
+   LAYOUT bureau : menu à gauche, rubrique à droite ; téléphone : rangée de boutons défilante puis rubrique */
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#f4f4f2, #0b0b0b);
+        --panel: light-dark(#fff, #171717);
+        --ink: light-dark(#292929, #ececea);
+        --strong: light-dark(#101010, #fff);
+        --muted: light-dark(#5f5f5b, #a8a8a2);
+        --line: light-dark(#e4e4e0, #2c2c2a);
+        --accent: light-dark(#7d5f1c, #d8b66a);
+        --gold: #c99a32;
+        --black: #101010;
+        --champ: #d8b66a;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 16px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.6 Manrope,
+          Arial,
+          Helvetica,
+          sans-serif;
+        overflow-x: clip;
+      }
+      a {
+        color: var(--accent);
+      }
+      code {
+        font:
+          600 0.9em/1 Manrope,
+          Arial,
+          sans-serif;
+        background: color-mix(in srgb, var(--gold) 14%, transparent);
+        color: var(--strong);
+        padding: 2px 6px;
+        border-radius: 5px;
+        overflow-wrap: anywhere;
+      }
+      .top {
+        background: var(--black);
+        color: #fff;
+        padding: 18px max(4vw, 16px);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #2a2a2a;
+      }
+      .mark {
+        font:
+          italic 900 clamp(22px, 3vw, 28px)/1 Archivo,
+          "Arial Black",
+          sans-serif;
+        font-stretch: 112%;
+        letter-spacing: -0.01em;
+      }
+      .mark span {
+        color: var(--gold);
+      }
+      .mark i {
+        display: block;
+        height: 1px;
+        margin-top: 6px;
+        background: linear-gradient(90deg, var(--gold), transparent);
+      }
+      .top p {
+        margin: 0;
+        color: #cfcfcf;
+        font-size: 14px;
+      }
+      .search {
+        flex: 1 1 240px;
+        max-width: 360px;
+        position: relative;
+      }
+      .search input {
+        width: 100%;
+        font:
+          16px Manrope,
+          sans-serif;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid #3a3a3a;
+        background: #1c1c1c;
+        color: #fff;
+      }
+      .search input:focus {
+        outline: 2px solid var(--gold);
+        outline-offset: 1px;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 270px minmax(0, 1fr);
+        min-height: calc(100vh - 74px);
+      }
+      nav {
+        background: var(--black);
+        padding: 20px 14px;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100vh;
+        overflow-y: auto;
+      }
+      nav button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 14px;
+        margin-bottom: 4px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #e8e8e6;
+        font:
+          600 15px/1.25 Manrope,
+          sans-serif;
+        text-align: left;
+        cursor: pointer;
+      }
+      nav button:hover {
+        background: #1f1f1f;
+        color: var(--champ);
+      }
+      nav button:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 1px;
+      }
+      nav button[aria-current="true"] {
+        background: var(--gold);
+        color: var(--black);
+      }
+      nav button svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+      }
+      nav button[hidden] {
+        display: none;
+      }
+      .empty {
+        color: #9a9a96;
+        font-size: 14px;
+        padding: 8px 14px;
+      }
+      main {
+        padding: clamp(20px, 4vw, 48px) max(4vw, 16px) 64px;
+        max-width: 1040px;
+        width: 100%;
+      }
+      .panel {
+        display: none;
+      }
+      .panel.on {
+        display: block;
+        animation: in 0.35s ease both;
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .panel.on {
+          animation: none;
+        }
+      }
+      h1 {
+        font:
+          800 clamp(30px, 4.4vw, 46px)/1.05 Archivo,
+          "Arial Black",
+          sans-serif;
+        font-stretch: 112%;
+        letter-spacing: -0.02em;
+        color: var(--strong);
+        margin: 0 0 12px;
+        text-wrap: balance;
+      }
+      h2 {
+        font:
+          800 22px/1.2 Archivo,
+          "Arial Black",
+          sans-serif;
+        font-stretch: 112%;
+        color: var(--strong);
+        margin: 36px 0 10px;
+      }
+      .lead {
+        font-size: 18px;
+        color: var(--ink);
+        max-width: 68ch;
+        margin: 0 0 24px;
+      }
+      p,
+      li {
+        max-width: 72ch;
+      }
+      ol,
+      ul {
+        padding-left: 22px;
+      }
+      li {
+        margin: 6px 0;
+      }
+      li::marker {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px 22px;
+        margin: 16px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+        gap: 14px;
+        margin: 16px 0;
+      }
+      .grid .card {
+        margin: 0;
+      }
+      .card b {
+        display: block;
+        color: var(--strong);
+        font-size: 16px;
+        margin-bottom: 4px;
+      }
+      .card small {
+        color: var(--muted);
+        font-size: 14px;
+        display: block;
+      }
+      .scroll {
+        overflow-x: auto;
+        margin: 16px 0;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 15px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--strong);
+        font-weight: 700;
+        background: color-mix(in srgb, var(--gold) 8%, var(--panel));
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .lv {
+        display: inline-block;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 99px;
+      }
+      .lv-total {
+        background: var(--gold);
+        color: var(--black);
+      }
+      .lv-lect {
+        background: color-mix(in srgb, var(--gold) 18%, transparent);
+        color: var(--strong);
+      }
+      .lv-crea {
+        background: color-mix(in srgb, var(--gold) 38%, transparent);
+        color: var(--strong);
+      }
+      .lv-none {
+        background: color-mix(in srgb, var(--muted) 16%, transparent);
+        color: var(--muted);
+      }
+      .roles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+      }
+      .roles button,
+      .pager button {
+        min-height: 44px;
+        padding: 10px 18px;
+        border-radius: 99px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        color: var(--strong);
+        font:
+          700 15px Manrope,
+          sans-serif;
+        cursor: pointer;
+      }
+      .roles button:hover,
+      .pager button:hover {
+        border-color: var(--gold);
+      }
+      .roles button[aria-pressed="true"] {
+        background: var(--black);
+        color: #fff;
+        border-color: var(--black);
+      }
+      :root[data-theme="dark"] .roles button[aria-pressed="true"] {
+        background: var(--gold);
+        color: var(--black);
+      }
+      .roles button:focus-visible,
+      .pager button:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .rights {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        gap: 8px 18px;
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .rights li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+        margin: 0;
+        max-width: none;
+      }
+      .flow {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 18px 0 6px;
+      }
+      .st {
+        padding: 10px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        font-weight: 700;
+        color: var(--strong);
+        white-space: nowrap;
+      }
+      .st.key {
+        background: var(--gold);
+        color: var(--black);
+        border-color: var(--gold);
+      }
+      .arr {
+        color: var(--accent);
+        font-weight: 800;
+      }
+      .ends {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 6px 0 4px;
+      }
+      .ends .st {
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .steps {
+        counter-reset: s;
+        list-style: none;
+        padding: 0;
+      }
+      .steps li {
+        position: relative;
+        padding: 14px 18px 14px 58px;
+        margin: 10px 0;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        max-width: none;
+      }
+      .steps li::before {
+        counter-increment: s;
+        content: counter(s);
+        position: absolute;
+        left: 16px;
+        top: 14px;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--black);
+        color: var(--champ);
+        font:
+          800 14px/28px Archivo,
+          sans-serif;
+        text-align: center;
+      }
+      :root[data-theme="dark"] .steps li::before {
+        background: var(--gold);
+        color: var(--black);
+      }
+      .who {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--accent);
+        margin-left: 4px;
+      }
+      .note {
+        border-left: 3px solid var(--gold);
+        background: var(--panel);
+        padding: 14px 18px;
+        border-radius: 0 12px 12px 0;
+        margin: 18px 0;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 10px 0;
+      }
+      .chip {
+        padding: 6px 12px;
+        border-radius: 99px;
+        background: color-mix(in srgb, var(--gold) 14%, transparent);
+        color: var(--strong);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .pager {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 44px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+      }
+      .pager button[hidden] {
+        visibility: hidden;
+        display: block;
+      }
+      @media (max-width: 860px) {
+        html {
+          scroll-padding-top: 72px;
+        }
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        nav {
+          position: sticky;
+          top: 0;
+          z-index: 5;
+          max-height: none;
+          display: flex;
+          gap: 6px;
+          overflow-x: auto;
+          padding: 10px 12px;
+          scroll-snap-type: x proximity;
+          border-bottom: 1px solid #2a2a2a;
+        }
+        nav button {
+          width: auto;
+          flex: none;
+          margin: 0;
+          white-space: nowrap;
+          scroll-snap-align: start;
+        }
+        nav button svg {
+          display: none;
+        }
+        .empty {
+          white-space: nowrap;
+        }
+      }
+      @media (max-width: 600px) {
+        table {
+          font-size: 13px;
+        }
+        th,
+        td {
+          padding: 8px 10px;
+        }
+        .stack thead {
+          display: none;
+        }
+        .stack tr {
+          display: grid;
+          padding: 10px 0;
+          border-bottom: 1px solid var(--line);
+        }
+        .stack td {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          border: 0;
+          padding: 4px 12px;
+          text-align: right;
+        }
+        .stack td::before {
+          content: attr(data-l);
+          font-weight: 700;
+          color: var(--strong);
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <div class="mark">FORTUNA <span>AUTO</span><i></i></div>
+      </div>
+      <p>Guide d'utilisation du site et de l'administration</p>
+      <label class="search"
+        ><span style="position: absolute; left: -9999px">Rechercher dans le guide</span
+        ><input
+          id="q"
+          type="search"
+          placeholder="Rechercher : acompte, facture, photo…"
+          autocomplete="off"
+      /></label>
+    </header>
+
+    <div class="shell">
+      <nav id="nav" aria-label="Rubriques du guide"></nav>
+      <main id="main">
+        <section class="panel" id="presentation" data-t="Présentation" data-i="home">
+          <h1>Tout le site FORTUNA AUTO, rubrique par rubrique</h1>
+          <p class="lead">
+            Le site réunit la vitrine publique, où les clients découvrent et réservent les
+            véhicules, et l'administration, où l'équipe gère tout le reste. Choisissez une rubrique
+            dans le menu.
+          </p>
+          <div class="grid">
+            <div class="card">
+              <b>Site public</b><small><code>/</code> · pour les clients et visiteurs</small>
+            </div>
+            <div class="card">
+              <b>Espace client</b><small><code>/compte</code> · pour les clients inscrits</small>
+            </div>
+            <div class="card">
+              <b>Administration</b><small><code>/admin</code> · pour le personnel</small>
+            </div>
+          </div>
+          <p>
+            L'administration couvre tout le cycle d'un véhicule : achat ou importation, publication,
+            demandes des clients, réservation avec acompte, vente, facture, suivi des dépenses et
+            des marges.
+          </p>
+          <p>
+            Chaque collaborateur a <strong>son propre compte</strong> et un <strong>rôle</strong>.
+            Le menu n'affiche que les écrans permis par ce rôle, et la base de données revérifie
+            chaque opération. Toute action est inscrite au journal d'activité avec son auteur.
+          </p>
+          <div class="note">
+            Sur ordinateur, le bouton carré en haut à gauche de la zone de travail masque ou
+            réaffiche le menu de l'administration. Sur téléphone, le menu se déplie depuis la barre
+            du haut.
+          </div>
+        </section>
+
+        <section class="panel" id="site-public" data-t="Le site public" data-i="globe">
+          <h1>Le site public</h1>
+          <p class="lead">
+            Il fait venir les clients et recueille leurs demandes. Tout ce qu'un client envoie
+            arrive dans l'administration : Demandes du site, Réservations ou Courtage.
+          </p>
+          <div class="scroll">
+            <table class="stack">
+              <thead>
+                <tr>
+                  <th>Page</th>
+                  <th>Adresse</th>
+                  <th>Ce que le visiteur y fait</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Accueil</td>
+                  <td><code>/</code></td>
+                  <td>
+                    Recherche rapide, véhicules recommandés et derniers arrivés (6 chacun), offre
+                    neuf ou occasion, services, témoignages, coordonnées
+                  </td>
+                </tr>
+                <tr>
+                  <td>Catalogue</td>
+                  <td><code>/vehicules</code></td>
+                  <td>Tous les véhicules publiés, 10 par page, avec filtres et tri</td>
+                </tr>
+                <tr>
+                  <td>Fiche véhicule</td>
+                  <td><code>/vehicules/…</code></td>
+                  <td>
+                    Photos, prix, caractéristiques, 3 véhicules similaires, WhatsApp, appel, bouton
+                    Réserver
+                  </td>
+                </tr>
+                <tr>
+                  <td>Réservation</td>
+                  <td><code>/reservation/…</code></td>
+                  <td>Demande de réservation contre un acompte</td>
+                </tr>
+                <tr>
+                  <td>Importation</td>
+                  <td><code>/importation</code></td>
+                  <td>Les 13 étapes d'une importation, les règles, une demande</td>
+                </tr>
+                <tr>
+                  <td>Courtage</td>
+                  <td><code>/courtage</code></td>
+                  <td>Formulaire de critères : marque, modèle, année, budget, carburant</td>
+                </tr>
+                <tr>
+                  <td>Services, À propos</td>
+                  <td><code>/services</code>, <code>/a-propos</code></td>
+                  <td>Présentation de l'offre et de l'entreprise</td>
+                </tr>
+                <tr>
+                  <td>Contact</td>
+                  <td><code>/contact</code></td>
+                  <td>Formulaire de message, adresse, horaires, WhatsApp, téléphone</td>
+                </tr>
+                <tr>
+                  <td>Pages légales</td>
+                  <td>
+                    <code>/mentions-legales</code>, <code>/conditions</code>,
+                    <code>/confidentialite</code>
+                  </td>
+                  <td>Mentions légales, conditions, confidentialité</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h2>Le catalogue</h2>
+          <p>Filtres :</p>
+          <div class="chips">
+            <span class="chip">Marque</span><span class="chip">Modèle</span
+            ><span class="chip">Catégorie</span><span class="chip">Neuf ou occasion</span
+            ><span class="chip">Disponibilité</span><span class="chip">Carburant</span
+            ><span class="chip">Transmission</span><span class="chip">Provenance</span
+            ><span class="chip">Année min. et max.</span
+            ><span class="chip">Prix min. et max., devise</span>
+          </div>
+          <p>
+            Tri : recommandés, nouveautés, prix croissant, prix décroissant, année. Seuls les
+            véhicules <strong>publiés</strong> apparaissent. Un véhicule réservé ou vendu reste
+            visible avec son badge, sans bouton Réserver.
+          </p>
+          <h2>La réservation en ligne</h2>
+          <ol class="steps">
+            <li>
+              Sur la fiche, le client clique sur <strong>Réserver</strong> : la page affiche
+              l'acompte et les conditions d'annulation et de remboursement.
+            </li>
+            <li>
+              Il saisit nom, prénom, téléphone et e-mail (préremplis s'il est connecté) et envoie.
+            </li>
+            <li>
+              La demande arrive « En attente » dans l'administration ; l'équipe communique les
+              modalités de paiement.
+            </li>
+            <li>Le véhicule n'est réservé qu'une fois l'acompte confirmé par le Comptable.</li>
+          </ol>
+          <div class="note">
+            Tant qu'aucun acompte n'est réglé dans les paramètres, la réservation en ligne reste
+            fermée et la page invite à appeler.
+          </div>
+          <h2>L'espace client</h2>
+          <p>
+            Le client crée un compte sur <code>/inscription</code> ou se connecte sur
+            <code>/connexion</code>. Dans <code>/compte</code>, il retrouve ses réservations, le
+            suivi de ses importations, ses demandes de courtage et les propositions reçues, ses
+            documents (reçus, factures) et son profil.
+          </p>
+          <h2>Protections automatiques</h2>
+          <p>
+            Les formulaires ont un champ piège invisible contre les robots, une limite d'envois par
+            personne et, si elle est configurée, la vérification Turnstile. Google n'indexe le site
+            qu'en production.
+          </p>
+        </section>
+
+        <section class="panel" id="connexion" data-t="Connexion" data-i="key">
+          <h1>Connexion et sécurité du compte</h1>
+          <p class="lead">
+            Chaque collaborateur reçoit une invitation par e-mail, choisit son mot de passe, puis se
+            connecte avec son e-mail. Personne ne transmet de mot de passe à un autre.
+          </p>
+          <ol class="steps">
+            <li>
+              <strong>Première connexion</strong> : ouvrir le lien d'invitation (usage unique,
+              valable une heure) et choisir un mot de passe de 10 caractères minimum, lettres et
+              chiffres.
+            </li>
+            <li>
+              <strong>Ensuite</strong> : aller sur <code>/admin</code>. Sans session, le site
+              redirige vers <code>/connexion</code> puis ramène à la page demandée.
+            </li>
+            <li>
+              <strong>Mot de passe oublié</strong> : sur <code>/connexion</code>, « Mot de passe
+              oublié », saisir son e-mail, ouvrir le lien et choisir un nouveau mot de passe.
+            </li>
+            <li>
+              <strong>Mon profil</strong> (<code>/admin/profil</code>) : nom, téléphone, mot de
+              passe.
+            </li>
+            <li>
+              <strong>Se déconnecter</strong> : bouton en bas du menu, pour l'appareil utilisé
+              seulement.
+            </li>
+          </ol>
+          <div class="grid">
+            <div class="card">
+              <b>Messages discrets</b
+              ><small>Le site ne dit jamais si une adresse possède un compte.</small>
+            </div>
+            <div class="card">
+              <b>Blocage immédiat</b
+              ><small>Un compte désactivé est bloqué dès sa requête suivante.</small>
+            </div>
+            <div class="card">
+              <b>Rien n'est effacé</b
+              ><small>Un compte est désactivé, jamais supprimé, pour garder l'historique.</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="roles" data-t="Rôles et droits" data-i="users">
+          <h1>Rôles et droits</h1>
+          <p class="lead">
+            Quatre rôles se partagent le travail. Seul le super administrateur attribue un rôle, et
+            personne ne peut modifier le sien. Choisissez un rôle pour voir ce qu'il peut faire.
+          </p>
+          <div class="roles" id="roleBtns" role="group" aria-label="Choisir un rôle"></div>
+          <div class="card">
+            <p id="roleDesc" style="margin-top: 0"></p>
+            <ul class="rights" id="roleRights"></ul>
+          </div>
+          <p style="color: var(--muted); font-size: 14px">
+            « Lecture » : consulter. « Création » : ajouter sans tout modifier. « Total » : tout
+            faire. Un écran sans droit n'apparaît pas dans le menu.
+          </p>
+        </section>
+
+        <section class="panel" id="tableau-de-bord" data-t="Tableau de bord" data-i="chart">
+          <h1>Tableau de bord et exports</h1>
+          <p class="lead">
+            La page d'accueil de l'administration résume le stock, l'activité et les finances sur la
+            période choisie.
+          </p>
+          <p>
+            <strong>Période</strong> : mois, trimestre ou année en cours, ou dates Du / Au, puis
+            <strong>Afficher</strong>. <strong>Réinitialiser</strong> revient au mois en cours.
+          </p>
+          <div class="grid">
+            <div class="card">
+              <b>Stock</b
+              ><small
+                >Hors archives, disponibles (dont publiés), réservés, vendus, en transit,
+                indisponibles</small
+              >
+            </div>
+            <div class="card">
+              <b>Activité commerciale</b
+              ><small
+                >Réservations à traiter et confirmées, importations en cours, courtages ouverts,
+                nouveaux clients, ventes finalisées</small
+              >
+            </div>
+            <div class="card">
+              <b>Finances</b
+              ><small
+                >Chiffre d'affaires, acomptes, encaissements, paiements en attente, dépenses,
+                marges, chiffre d'affaires mensuel</small
+              >
+            </div>
+          </div>
+          <div class="note">
+            Les montants sont toujours donnés par devise (F CFA, euro) et jamais additionnés entre
+            devises. Les marges n'apparaissent qu'aux rôles qui ont droit aux coûts.
+          </div>
+          <h2>Exports pour Excel</h2>
+          <p>
+            <strong>Exporter ventes</strong>, <strong>Exporter dépenses</strong> et
+            <strong>Exporter paiements</strong> téléchargent un fichier CSV de la période affichée,
+            prêt pour Excel en français (séparateur <code>;</code>, virgule décimale).
+          </p>
+        </section>
+
+        <section class="panel" id="vehicules" data-t="Véhicules" data-i="car">
+          <h1>Véhicules</h1>
+          <p class="lead">
+            Un véhicule se crée en brouillon, se complète, puis se publie : il apparaît aussitôt sur
+            le site. Gestionnaire et super administrateur ; les autres rôles consultent.
+          </p>
+          <h2>Créer un véhicule</h2>
+          <ol class="steps">
+            <li><strong>Véhicules → Nouveau véhicule</strong>.</li>
+            <li>
+              Fiche : marque, modèle, version, année, état, catégorie, kilométrage, carburant,
+              transmission, cylindrée, puissance, portes, places, couleur, provenance, description,
+              vidéo (lien https), prix et devise.
+            </li>
+            <li>
+              Facultatif : un <strong>acompte spécifique</strong>, sinon l'acompte par défaut
+              s'applique.
+            </li>
+            <li>
+              <strong>Enregistrer la fiche</strong> : le véhicule est créé en « Brouillon »,
+              invisible du public.
+            </li>
+          </ol>
+          <h2>Données internes</h2>
+          <p>
+            Jamais visibles du public ni du Commercial : prix et devise d'achat, fournisseur,
+            origine (stock propre, courtage, commandé par un client), notes internes.
+          </p>
+          <h2>Photos et documents</h2>
+          <ul>
+            <li>Photos JPEG, PNG ou WebP, redimensionnées automatiquement (2 000 px maximum).</li>
+            <li>Choisir la <strong>photo de couverture</strong>, celle du catalogue.</li>
+            <li>
+              Réordonner avec <strong>Monter</strong> / <strong>Descendre</strong> et décrire chaque
+              photo pour l'accessibilité et Google.
+            </li>
+            <li>
+              Documents PDF, JPEG ou PNG (4 Mo maximum), <strong>Interne</strong> ou
+              <strong>Publiable</strong>.
+            </li>
+          </ul>
+          <h2>Publication et statut commercial</h2>
+          <p>
+            Deux états indépendants, réglés dans le panneau « États » avec
+            <strong>Passer à…</strong>
+          </p>
+          <div class="scroll">
+            <table class="stack">
+              <thead>
+                <tr>
+                  <th>Publication</th>
+                  <th>Effet</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Brouillon</td>
+                  <td>Invisible ; supprimable avec ses photos</td>
+                </tr>
+                <tr>
+                  <td>Publié</td>
+                  <td>Visible sur le site</td>
+                </tr>
+                <tr>
+                  <td>Dépublié</td>
+                  <td>Retiré du site, republiable</td>
+                </tr>
+                <tr>
+                  <td>Archivé</td>
+                  <td>Définitif : la fiche n'est plus modifiable</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="flow">
+            <span class="st">En cours d'importation</span><span class="arr">→</span
+            ><span class="st">Disponible</span><span class="arr">→</span
+            ><span class="st key">Réservé</span><span class="arr">→</span
+            ><span class="st">Vendu</span>
+          </div>
+          <p style="color: var(--muted); font-size: 14px">
+            « Disponible » et « Indisponible » s'échangent ; « Réservé » peut redevenir « Disponible
+            » ; « Vendu » est final. Réservations et ventes mettent ce statut à jour d'elles-mêmes.
+          </p>
+          <p>
+            <strong>Mettre en vedette</strong> place le véhicule dans « Véhicules recommandés » sur
+            l'accueil. L'onglet <strong>Historique</strong> liste chaque changement avec son auteur.
+            Le bouton <strong>Marques et catégories</strong> gère les référentiels.
+          </p>
+        </section>
+
+        <section class="panel" id="clients" data-t="Demandes et clients" data-i="inbox">
+          <h1>Demandes du site et clients</h1>
+          <p class="lead">
+            Chaque message du site arrive dans Demandes du site ; chaque personne suivie a une fiche
+            client unique avec tout son historique. C'est le travail quotidien du Commercial.
+          </p>
+          <h2>Traiter une demande</h2>
+          <ol class="steps">
+            <li>Ouvrir <strong>Demandes du site</strong> (filtre : à traiter ou traitées).</li>
+            <li>
+              Sans fiche existante : <strong>Créer la fiche client</strong>, préremplie et rattachée
+              à la demande.
+            </li>
+            <li>Répondre par téléphone ou WhatsApp, puis noter l'échange dans la fiche.</li>
+            <li>
+              <strong>Marquer comme traitée</strong> (ou <strong>Remettre à traiter</strong>).
+            </li>
+          </ol>
+          <h2>La fiche client</h2>
+          <p>
+            Prénom, nom, téléphone au format international (+221…), e-mail, ville, adresse, pays,
+            origine du contact. Référence attribuée : <code>CLI-2026-00001</code>. Recherche par
+            nom, téléphone, e-mail ou référence. La fiche regroupe demandes, réservations,
+            paiements, ventes et <strong>notes internes</strong> (jamais visibles du client).
+          </p>
+          <div class="note">
+            <strong>Doublons</strong> : un encadré « Doublons possibles » signale une fiche au même
+            téléphone ou e-mail. Ouvrir la fiche à garder et <strong>Confirmer la fusion</strong> :
+            tout l'historique y est déplacé. Toujours fusionner plutôt que créer une seconde fiche.
+          </div>
+        </section>
+
+        <section class="panel" id="reservations" data-t="Réservations et paiements" data-i="wallet">
+          <h1>Réservations et paiements</h1>
+          <p class="lead">
+            Une réservation bloque un véhicule contre un acompte. Le Commercial la fait avancer, le
+            Comptable confirme l'argent : aucun véhicule n'est réservé sur une simple promesse.
+          </p>
+          <div class="flow">
+            <span class="st">En attente</span><span class="arr">→</span
+            ><span class="st">En vérification</span><span class="arr">→</span
+            ><span class="st">En attente de paiement</span><span class="arr">→</span
+            ><span class="st key">Confirmée</span><span class="arr">→</span
+            ><span class="st">Terminée</span>
+          </div>
+          <div class="ends">
+            <span class="st">Refusée : avant paiement</span
+            ><span class="st">Expirée : délai dépassé, automatique</span
+            ><span class="st">Annulée : à toute étape, avec motif</span>
+          </div>
+          <h2>Le parcours</h2>
+          <ol class="steps">
+            <li>
+              <strong>Réception</strong> : du site, ou par
+              <strong>Nouvelle réservation</strong> (référence client et véhicule disponible).
+              Référence <code>RES-2026-00001</code>.
+            </li>
+            <li>
+              <strong>Passer en vérification</strong> pendant le contact, ou
+              <strong>Refuser</strong> avec un motif. <span class="who">Commercial</span>
+            </li>
+            <li>
+              <strong>Accepter : demander l'acompte</strong>. Le délai de paiement démarre.
+              <span class="who">Commercial</span>
+            </li>
+            <li>
+              <strong>Enregistrer le paiement</strong> : montant, date, moyen (Wave, Orange Money,
+              espèces, virement, autre), référence de transaction, justificatif. Statut « En attente
+              ». <span class="who">Commercial</span>
+            </li>
+            <li>
+              Dans <strong>Paiements</strong>, vérifier puis confirmer, ou rejeter avec un motif. Un
+              paiement confirmé ne se modifie plus. <span class="who">Comptable</span>
+            </li>
+            <li>
+              <strong>Confirmer la réservation</strong> : le véhicule passe « Réservé », le reçu est
+              émis. <span class="who">Commercial</span>
+            </li>
+            <li>
+              <strong>Marquer comme terminée</strong>, ou <strong>Annuler</strong> avec un motif.
+            </li>
+          </ol>
+          <h2>L'écran Paiements</h2>
+          <p>
+            Tous les paiements (<code>PAY-…</code>), filtrables par statut, rattachés à une
+            réservation <code>RES-…</code> ou une vente <code>VTE-…</code>. Un paiement dans une
+            autre devise exige un taux de change figé. Le <strong>remboursement</strong> (Comptable
+            seulement) exige un motif, est plafonné au montant payé et se fait dans la même devise.
+          </p>
+          <h2>Paramètres des réservations</h2>
+          <p>
+            Acompte par défaut en F CFA et en euros, paliers selon le prix, délai pour verser
+            l'acompte, validité d'une réservation confirmée, conditions d'annulation et de
+            remboursement. Sans acompte ni validité, la réservation en ligne reste fermée.
+          </p>
+        </section>
+
+        <section class="panel" id="importations" data-t="Importations et courtage" data-i="ship">
+          <h1>Importations et courtage</h1>
+          <p class="lead">
+            Une importation suit un véhicule acheté à l'étranger jusqu'à sa remise, en 13 étapes. Un
+            courtage est une recherche selon les critères d'un client. Le client suit les deux dans
+            son espace.
+          </p>
+          <h2>Dossier d'importation</h2>
+          <p>
+            <strong>Nouveau dossier d'importation</strong> crée un dossier <code>IMP-…</code> ;
+            client et fiche véhicule peuvent venir plus tard (la fiche devient obligatoire après
+            l'achat).
+          </p>
+          <div class="chips" id="impSteps"></div>
+          <p>
+            Choisir la nouvelle étape puis <strong>Valider l'étape</strong>, avec un commentaire
+            visible du client. Chaque changement est historisé ; une annulation exige un motif.
+          </p>
+          <ul>
+            <li>Pays d'achat, fournisseur, prix d'achat, devise de référence.</li>
+            <li>
+              <strong>Prix proposé au client</strong>, d'où la <strong>marge estimée</strong>.
+            </li>
+            <li>
+              <strong>Dépenses</strong> : transport, assurance, douane, transit, autres, chacune
+              dans sa devise avec un taux figé.
+            </li>
+            <li>
+              Documents avec <strong>Montrer au client</strong> /
+              <strong>Masquer au client</strong> ; notes du client et notes internes.
+            </li>
+          </ul>
+          <h2>Demande de courtage</h2>
+          <p>
+            Du formulaire <code>/courtage</code> ou par
+            <strong>Nouvelle demande de courtage</strong> (<code>CRT-…</code>) : client, marque,
+            modèle, catégorie, années, budget, recherche libre.
+          </p>
+          <div class="flow">
+            <span class="st">Nouvelle</span><span class="arr">→</span
+            ><span class="st">Recherche en cours</span><span class="arr">→</span
+            ><span class="st">Proposition envoyée</span><span class="arr">→</span
+            ><span class="st">En négociation</span><span class="arr">→</span
+            ><span class="st key">Acceptée</span><span class="arr">→</span
+            ><span class="st">Transformée</span>
+          </div>
+          <ul>
+            <li>
+              <strong>Propositions</strong> : chaque véhicule proposé avec son prix, visible du
+              client, puis « Acceptée » ou « Écartée ».
+            </li>
+            <li>
+              <strong>Consigner l'échange</strong> après chaque contact, en précisant : reçu du
+              client, envoyé au client, note interne.
+            </li>
+            <li><strong>Commission</strong> : montant fixe ou pourcentage.</li>
+            <li>
+              <strong>Transformer la demande</strong> : en dossier d'importation, ou en réservant un
+              véhicule du stock.
+            </li>
+          </ul>
+        </section>
+
+        <section class="panel" id="ventes" data-t="Ventes et dépenses" data-i="receipt">
+          <h1>Ventes, factures et dépenses</h1>
+          <p class="lead">
+            Le Commercial crée la vente, le Comptable encaisse et la finalise : la facture est émise
+            et le véhicule passe « Vendu ».
+          </p>
+          <ol class="steps">
+            <li>
+              <strong>Nouvelle vente</strong> : client <code>CLI-…</code>, véhicule
+              <code>VEH-…</code>, prix, devise, date ; facultatif : réservation, importation ou
+              courtage d'origine.
+            </li>
+            <li>
+              Véhicule réservé : la réservation d'origine est <strong>obligatoire</strong>, son
+              acompte est déduit du reste à payer.
+            </li>
+            <li>
+              La vente <code>VTE-…</code> reste « En cours » ; un seul brouillon par véhicule.
+            </li>
+            <li>
+              <strong>Encaissements</strong> enregistrés puis confirmés : non payée, partiellement
+              payée, soldée, ou trop-perçu à rembourser.
+            </li>
+            <li>
+              <strong>Finalisation</strong> une fois soldée : facture à numérotation continue,
+              véhicule « Vendu ». <span class="who">Comptable</span>
+            </li>
+          </ol>
+          <div class="note">
+            Dans <strong>Ventes → Paramètres</strong> : raison sociale, forme juridique, NINEA,
+            RCCM, adresse, <strong>mention fiscale</strong>. Sans mention fiscale définie avec le
+            comptable, aucune facture ne peut être émise.
+          </div>
+          <h2>Dépenses</h2>
+          <p>
+            Les dépenses générales se saisissent ici ; celles d'une importation, dans son dossier.
+            <strong>Nouvelle dépense</strong> : date, catégorie, montant, devise, description,
+            justificatif. Facultatif : <strong>Convertir en</strong> une autre devise (taux figé) et
+            le <strong>véhicule concerné</strong>, qui ajoute la dépense à son coût de revient. Une
+            dépense s'annule, elle ne se supprime pas.
+          </p>
+        </section>
+
+        <section class="panel" id="documents" data-t="Documents et témoignages" data-i="file">
+          <h1>Documents et témoignages</h1>
+          <p class="lead">
+            Les documents émis sont numérotés en continu, par type et par année : un numéro est
+            définitif.
+          </p>
+          <div class="grid">
+            <div class="card">
+              <b>Confirmation de réservation</b><small>Depuis une réservation confirmée</small>
+            </div>
+            <div class="card">
+              <b>Reçu de paiement</b><small>Depuis un paiement confirmé</small>
+            </div>
+            <div class="card"><b>Facture</b><small>Depuis une vente finalisée</small></div>
+          </div>
+          <p>Le client retrouve ses documents dans son espace.</p>
+          <h2>Témoignages</h2>
+          <p>Des avis réels, publiés avec l'accord du client : ne jamais en inventer.</p>
+          <ol class="steps">
+            <li>
+              <strong>Nouveau témoignage</strong> : auteur (prénom et initiale), ville, texte, note
+              sur 5 facultative, ordre d'affichage.
+            </li>
+            <li>
+              <strong>Publier</strong> l'affiche sur l'accueil ; <strong>Retirer du site</strong> le
+              masque.
+            </li>
+            <li>
+              Jamais supprimé : archivé, consultable avec
+              <strong>Voir les témoignages archivés</strong>.
+            </li>
+          </ol>
+        </section>
+
+        <section class="panel" id="super-admin" data-t="Super administrateur" data-i="shield">
+          <h1>Super administrateur</h1>
+          <p class="lead">
+            Comptes du personnel, réglages du site, mise en ligne et journal d'activité. Deux
+            comptes de ce rôle sont recommandés pour ne jamais perdre l'accès.
+          </p>
+          <h2>Utilisateurs</h2>
+          <ol class="steps">
+            <li>
+              <strong>Inviter un membre</strong> : nom, e-mail, rôle, puis
+              <strong>Envoyer l'invitation</strong>.
+            </li>
+            <li>Changer un rôle dans la liste ; jamais le sien.</li>
+            <li>
+              <strong>Désactiver</strong> bloque la connexion aussitôt ;
+              <strong>Réactiver</strong> la rétablit. Le dernier super administrateur actif ne peut
+              pas être désactivé.
+            </li>
+          </ol>
+          <h2>Paramètres</h2>
+          <div class="scroll">
+            <table class="stack">
+              <thead>
+                <tr>
+                  <th>Réglage</th>
+                  <th>Contenu</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Coordonnées</td>
+                  <td>
+                    Nom commercial, slogan, téléphone et WhatsApp, e-mail, horaires, comptes Wave et
+                    Orange Money, directeur de la publication
+                  </td>
+                </tr>
+                <tr>
+                  <td>Facturation</td>
+                  <td>Raison sociale, NINEA, RCCM, adresse, mention fiscale</td>
+                </tr>
+                <tr>
+                  <td>Réservations</td>
+                  <td>Acomptes, délais, conditions</td>
+                </tr>
+                <tr>
+                  <td>Importations</td>
+                  <td>Règles datées, taux de change, fournisseurs, pays d'origine</td>
+                </tr>
+                <tr>
+                  <td>Catalogue</td>
+                  <td>Marques, modèles, catégories ; témoignages</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Les coordonnées modifiées s'affichent aussitôt sur tout le site public.</p>
+          <h2>Mise en ligne</h2>
+          <p>
+            <strong>Paramètres → Mise en ligne</strong> liste ce qui manque avant l'ouverture :
+            chaque point est OK, bloquant, recommandé ou à vérifier hors de l'application, avec un
+            lien vers l'écran où le corriger. Objectif : <strong>zéro point bloquant</strong>.
+          </p>
+          <h2>Journal d'activité</h2>
+          <p>
+            Qui a fait quoi et quand, avec les champs modifiés, filtrable par module. Personne ne
+            peut le modifier ni le supprimer.
+          </p>
+        </section>
+
+        <section class="panel" id="depannage" data-t="Bonnes pratiques" data-i="help">
+          <h1>Bonnes pratiques et dépannage</h1>
+          <p class="lead">Quelques règles simples gardent les données fiables et le site sûr.</p>
+          <div class="grid">
+            <div class="card">
+              <b>Un compte par personne</b
+              ><small>Jamais de compte partagé : le journal identifie chaque auteur.</small>
+            </div>
+            <div class="card">
+              <b>Aucun secret par message</b
+              ><small>Ni clé, ni mot de passe, ni code par WhatsApp ou e-mail.</small>
+            </div>
+            <div class="card">
+              <b>Toujours un justificatif</b
+              ><small>Avec la référence de transaction Wave ou Orange Money.</small>
+            </div>
+            <div class="card">
+              <b>Chercher avant de créer</b
+              ><small>Par téléphone ou par référence, pour éviter les doublons.</small>
+            </div>
+          </div>
+          <div class="scroll">
+            <table class="stack">
+              <thead>
+                <tr>
+                  <th>Situation</th>
+                  <th>Que faire</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Un écran ou un bouton n'apparaît pas</td>
+                  <td>Votre rôle n'y a pas droit ; voir le super administrateur.</td>
+                </tr>
+                <tr>
+                  <td>« Opération refusée »</td>
+                  <td>
+                    Droit manquant ou étape interdite : vérifier le statut actuel de la fiche.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Écran d'erreur avec une « Référence »</td>
+                  <td>Noter la référence et la transmettre.</td>
+                </tr>
+                <tr>
+                  <td>Pas de bouton Réserver sur le site</td>
+                  <td>Aucun acompte réglé, ou véhicule indisponible.</td>
+                </tr>
+                <tr>
+                  <td>Véhicule absent du site</td>
+                  <td>Brouillon, dépublié ou archivé : le publier.</td>
+                </tr>
+                <tr>
+                  <td>Facture impossible</td>
+                  <td>Mention fiscale manquante, ou vente non finalisée.</td>
+                </tr>
+                <tr>
+                  <td>Lien d'invitation ou de mot de passe refusé</td>
+                  <td>Usage unique, une heure : en demander un nouveau.</td>
+                </tr>
+                <tr>
+                  <td>Réservation disparue des « à traiter »</td>
+                  <td>Elle a peut-être expiré : filtrer par « Expirée ».</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="pager">
+          <button id="prev" type="button"></button><button id="next" type="button"></button>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      {
+        const ICONS = {
+          home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+          globe:
+            '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>',
+          key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+          users:
+            '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+          chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+          car: '<path d="M3 16v-4l2.5-5h13L21 12v4M3 16h18v3h-3v-3M6 16v3H3"/><circle cx="7.5" cy="13" r="1"/><circle cx="16.5" cy="13" r="1"/>',
+          inbox: '<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5"/>',
+          wallet:
+            '<path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M16 13.5h2"/>',
+          ship: '<path d="M3 17l2 4h14l2-4zM6 17V9h12v8M9 9V5h6v4"/>',
+          receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/>',
+          file: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>',
+          shield:
+            '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+          help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/>',
+        };
+        const panels = [...document.querySelectorAll(".panel")];
+        const nav = document.getElementById("nav");
+        const q = document.getElementById("q");
+        const prev = document.getElementById("prev");
+        const next = document.getElementById("next");
+        nav.innerHTML =
+          panels
+            .map(
+              (p) =>
+                `<button type="button" data-id="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[p.dataset.i] || ""}</svg>${p.dataset.t}</button>`,
+            )
+            .join("") + '<p class="empty" id="none" hidden>Aucune rubrique ne correspond.</p>';
+        const btns = [...nav.querySelectorAll("button")];
+        function show(id, scroll) {
+          const i = Math.max(
+            0,
+            panels.findIndex((p) => p.id === id),
+          );
+          panels.forEach((p, k) => p.classList.toggle("on", k === i));
+          btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+          const a = panels[i - 1],
+            b = panels[i + 1];
+          prev.hidden = !a;
+          next.hidden = !b;
+          if (a) prev.textContent = "← " + a.dataset.t;
+          if (b) next.textContent = b.dataset.t + " →";
+          prev.dataset.id = a ? a.id : "";
+          next.dataset.id = b ? b.id : "";
+          btns[i].scrollIntoView({ block: "nearest", inline: "nearest" });
+          if (scroll) document.getElementById("main").scrollIntoView({ block: "start" });
+        }
+        function go(id) {
+          if (location.hash.slice(1) !== id) location.hash = id;
+          else show(id, true);
+        }
+        btns.forEach((b) => b.addEventListener("click", () => go(b.dataset.id)));
+        prev.addEventListener("click", () => go(prev.dataset.id));
+        next.addEventListener("click", () => go(next.dataset.id));
+        addEventListener("hashchange", () => show(location.hash.slice(1), true));
+        q.addEventListener("input", () => {
+          const t = q.value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+          let n = 0,
+            first = null;
+          panels.forEach((p, k) => {
+            const hit =
+              !t || p.textContent.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(t);
+            btns[k].hidden = !hit;
+            if (hit) {
+              n++;
+              first = first || p.id;
+            }
+          });
+          document.getElementById("none").hidden = n > 0;
+          const cur = panels.find((p) => p.classList.contains("on"));
+          if (t && first && btns[panels.indexOf(cur)].hidden) go(first);
+        });
+        const ROLES = ["Super administrateur", "Gestionnaire", "Commercial", "Comptable"];
+        const DESC = [
+          "Tout, plus les comptes du personnel, les paramètres, la mise en ligne et le journal d’activité.",
+          "Catalogue des véhicules, réservations, importations ; consulte clients, courtage, ventes, dépenses et marges.",
+          "Clients, demandes du site, réservations, courtage, création des ventes, enregistrement des paiements ; ne voit ni prix d’achat ni marges.",
+          "Confirmation et remboursement des paiements, ventes et factures, dépenses, coûts et marges, exports.",
+        ];
+        const L = {
+          T: ["Total", "lv-total"],
+          L: ["Lecture", "lv-lect"],
+          C: ["Création", "lv-crea"],
+          N: ["Aucun", "lv-none"],
+        };
+        const RIGHTS = [
+          ["Véhicules, photos, publication", "TTLL"],
+          ["Prix d’achat, coûts, marges", "TLNT"],
+          ["Clients", "TLTL"],
+          ["Réservations", "TTTL"],
+          ["Courtage", "TLTL"],
+          ["Importations", "TTLL"],
+          ["Dépenses", "TLNT"],
+          ["Ventes", "TLCT"],
+          ["Paiements : enregistrer", "TNCT"],
+          ["Paiements : confirmer, rembourser", "TNNT"],
+          ["Utilisateurs, paramètres, journal", "TNNN"],
+        ];
+        const rb = document.getElementById("roleBtns");
+        rb.innerHTML = ROLES.map(
+          (r, i) => `<button type="button" data-r="${i}" aria-pressed="false">${r}</button>`,
+        ).join("");
+        function pick(i) {
+          rb.querySelectorAll("button").forEach((b, k) =>
+            b.setAttribute("aria-pressed", k === i ? "true" : "false"),
+          );
+          document.getElementById("roleDesc").innerHTML =
+            `<strong>${ROLES[i]}</strong> : ${DESC[i]}`;
+          document.getElementById("roleRights").innerHTML = RIGHTS.map(([d, s]) => {
+            const [w, c] = L[s[i]];
+            return `<li><span>${d}</span><span class="lv ${c}">${w}</span></li>`;
+          }).join("");
+          try {
+            localStorage.setItem("fa-guide-role", i);
+          } catch (e) {}
+        }
+        rb.addEventListener("click", (e) => {
+          const b = e.target.closest("button");
+          if (b) pick(+b.dataset.r);
+        });
+        let saved = 0;
+        try {
+          saved = +(localStorage.getItem("fa-guide-role") || 0);
+        } catch (e) {}
+        pick(saved >= 0 && saved < 4 ? saved : 0);
+        const STEPS = [
+          "Demande reçue",
+          "Recherche du véhicule",
+          "Proposition commerciale",
+          "Validation par le client",
+          "Achat du véhicule",
+          "Préparation à l’expédition",
+          "Transport international",
+          "Arrivée au Sénégal",
+          "Dédouanement",
+          "Préparation",
+          "Mise à disposition au point de vente",
+          "Remise au client",
+          "Dossier clôturé",
+        ];
+        document.getElementById("impSteps").innerHTML = STEPS.map(
+          (s) => `<span class="chip">${s}</span>`,
+        ).join('<span class="arr">→</span>');
+        show(location.hash.slice(1) || "presentation", false);
+      }
+    </script>
+  </body>
+</html>
