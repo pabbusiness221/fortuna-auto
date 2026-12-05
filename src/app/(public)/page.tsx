@@ -9,6 +9,7 @@ import {
   Star,
 } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { ContactButtons } from "@/components/layout/contact-buttons";
@@ -21,6 +22,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { CONDITION_PARAMS } from "@/features/catalogue/filters";
 import { getCatalogueFacets, listHomeVehicles } from "@/features/catalogue/queries";
 import { getPublicSettings, listTestimonials } from "@/features/site/settings";
+import heroBackground from "../../../public/images/accueil-fond.jpg";
 import { conditionLabels } from "@/features/vehicles/status";
 import { formatSenegalDisplay, telLink } from "@/utils/phone";
 
@@ -74,14 +76,28 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Bannière (section 4.1, points 3 à 5) : message à gauche, recherche rapide à droite. */}
+      {/* Bannière (section 4.1, points 3 à 5) : photo de fond, message à gauche, recherche rapide à droite. */}
       <section className="dark bg-brand-black relative overflow-hidden text-white">
+        {/* Photo de fond : décorative ; voiles sombres pour garder le texte lisible. */}
+        <Image
+          src={heroBackground}
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          placeholder="blur"
+          className="pointer-events-none object-cover object-[70%_center]"
+        />
         <div
           aria-hidden
-          className="from-brand-gold/20 pointer-events-none absolute inset-0 bg-radial-[at_80%_20%] via-transparent to-transparent"
+          className="from-brand-black/90 via-brand-black/55 max-lg:to-brand-black/50 pointer-events-none absolute inset-0 bg-linear-to-r to-transparent"
         />
-        <div className="container-page relative grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-20">
-          <div>
+        <div
+          aria-hidden
+          className="from-brand-black pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t to-transparent"
+        />
+        <div className="container-page relative py-12 md:py-16 lg:pt-24 lg:pb-16">
+          <div className="max-w-2xl">
             <p className="text-brand-gold text-xs font-bold tracking-[0.3em] uppercase">
               Vente · Courtage · Importation
             </p>
@@ -109,7 +125,7 @@ export default async function HomePage() {
             method="get"
             role="search"
             aria-labelledby="recherche-rapide"
-            className="ring-brand-gold/30 rounded-2xl bg-white/[0.04] p-5 shadow-2xl ring-1 backdrop-blur-sm sm:p-8"
+            className="ring-brand-gold/30 bg-brand-black/60 mt-10 rounded-2xl p-5 shadow-2xl ring-1 backdrop-blur-md sm:p-8 lg:mt-24 lg:p-6"
           >
             <QuickSearchPanel
               titleId="recherche-rapide"
@@ -120,8 +136,8 @@ export default async function HomePage() {
                   : "Choisissez vos critères, nous vous montrons les véhicules correspondants."
               }
             >
-              <div className="mt-6 grid gap-4">
-                <div className="grid gap-1.5">
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:mt-4 lg:grid-cols-[1.3fr_1fr_1fr_auto] lg:items-end">
+                <div className="grid gap-1.5 sm:col-span-2 lg:col-span-1">
                   <label className="text-xs font-semibold text-white/80" htmlFor="q-marque">
                     Marque
                   </label>
@@ -135,35 +151,37 @@ export default async function HomePage() {
                       ))}
                   </NativeSelect>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="grid gap-1.5">
-                    <label className="text-xs font-semibold text-white/80" htmlFor="q-etat">
-                      État
-                    </label>
-                    <NativeSelect id="q-etat" name="etat" defaultValue="">
-                      <option value="">Neuf et occasion</option>
-                      {Object.entries(CONDITION_PARAMS).map(([param, value]) => (
-                        <option key={param} value={param}>
-                          {conditionLabels[value]}
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
-                  <div className="grid gap-1.5">
-                    <label className="text-xs font-semibold text-white/80" htmlFor="q-prix">
-                      Budget maximum
-                    </label>
-                    <NativeSelect id="q-prix" name="prixMax" defaultValue="">
-                      <option value="">Tous les budgets</option>
-                      {[5_000_000, 10_000_000, 15_000_000, 25_000_000, 40_000_000].map((max) => (
-                        <option key={max} value={max}>
-                          Jusqu&apos;à {new Intl.NumberFormat("fr-SN").format(max)} F CFA
-                        </option>
-                      ))}
-                    </NativeSelect>
-                  </div>
+                <div className="grid gap-1.5">
+                  <label className="text-xs font-semibold text-white/80" htmlFor="q-etat">
+                    État
+                  </label>
+                  <NativeSelect id="q-etat" name="etat" defaultValue="">
+                    <option value="">Neuf et occasion</option>
+                    {Object.entries(CONDITION_PARAMS).map(([param, value]) => (
+                      <option key={param} value={param}>
+                        {conditionLabels[value]}
+                      </option>
+                    ))}
+                  </NativeSelect>
                 </div>
-                <Button type="submit" size="lg" className="mt-2 h-12 w-full text-base">
+                <div className="grid gap-1.5">
+                  <label className="text-xs font-semibold text-white/80" htmlFor="q-prix">
+                    Budget maximum
+                  </label>
+                  <NativeSelect id="q-prix" name="prixMax" defaultValue="">
+                    <option value="">Tous les budgets</option>
+                    {[5_000_000, 10_000_000, 15_000_000, 25_000_000, 40_000_000].map((max) => (
+                      <option key={max} value={max}>
+                        Jusqu&apos;à {new Intl.NumberFormat("fr-SN").format(max)} F CFA
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="mt-2 h-12 w-full text-base sm:col-span-2 lg:col-span-1 lg:mt-0 lg:h-11 lg:px-10"
+                >
                   Rechercher
                 </Button>
               </div>
