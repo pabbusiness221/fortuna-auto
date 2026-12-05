@@ -151,8 +151,8 @@ describe("adresses du catalogue (FA-146)", () => {
 describe("pagination (FA-076)", () => {
   it("calcule le nombre de pages", () => {
     expect(pageCount(0)).toBe(1);
-    expect(pageCount(12)).toBe(1);
-    expect(pageCount(13)).toBe(2);
+    expect(pageCount(10)).toBe(1);
+    expect(pageCount(11)).toBe(2);
   });
 
   it("affiche la première, la dernière et les voisines de la page courante", () => {

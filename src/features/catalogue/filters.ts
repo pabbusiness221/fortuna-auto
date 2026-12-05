@@ -14,7 +14,7 @@ import { decimalStringToMinor, SALE_CURRENCIES } from "@/utils/money";
  * Logique pure : aucun accès aux données, testée unitairement.
  */
 
-export const CATALOGUE_PAGE_SIZE = 12;
+export const CATALOGUE_PAGE_SIZE = 10;
 
 /** Valeurs d'URL → valeurs en base. */
 export const CONDITION_PARAMS = { neuf: "new", occasion: "used" } as const satisfies Record<
