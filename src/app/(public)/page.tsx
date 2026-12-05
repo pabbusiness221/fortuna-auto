@@ -86,8 +86,7 @@ export default async function HomePage() {
           {/* Grand écran : le texte occupe le premier écran ; seuls le titre et le nombre de
               véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau). */}
           <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-11rem)] lg:flex-col lg:justify-center">
-            <p className="text-brand-gold animate-rise flex items-center gap-3 text-xs font-bold tracking-[0.3em] uppercase">
-              <span aria-hidden className="h-px w-10 bg-current" />
+            <p className="text-brand-gold animate-rise text-xs font-bold tracking-[0.3em] uppercase">
               Vente · Courtage · Importation
             </p>
             <h1 className="font-display-wide animate-rise mt-4 text-4xl leading-[1.05] font-black tracking-tight [--step:1] sm:text-5xl xl:text-6xl">
@@ -213,14 +212,14 @@ export default async function HomePage() {
 
       {/* Sélection (point 6) : véhicules mis en avant depuis l'administration. */}
       {featured.ok && featured.data.length > 0 && (
-        <Section tone="muted" index="01" eyebrow="Notre sélection" title="Véhicules recommandés">
+        <Section tone="muted" eyebrow="Notre sélection" title="Véhicules recommandés">
           <VehicleGrid vehicles={featured.data} />
           <SeeAll />
         </Section>
       )}
 
       {/* Dernières nouveautés (point 7). */}
-      <Section index="02" eyebrow="Nouveautés" title="Derniers véhicules arrivés">
+      <Section eyebrow="Nouveautés" title="Derniers véhicules arrivés">
         {!latest.ok ? (
           <UnavailableNotice phoneE164={settings.phoneE164} />
         ) : latest.data.length === 0 ? (
@@ -236,13 +235,8 @@ export default async function HomePage() {
         )}
       </Section>
 
-      {/* Neuf et occasion (point 8) : deux grands panneaux, le nombre réel de véhicules en vedette. */}
-      <Section
-        tone="dark"
-        index="03"
-        eyebrow="Notre offre"
-        title="Neuf ou occasion, à vous de choisir"
-      >
+      {/* Neuf et occasion (point 8) : deux grands panneaux menant au catalogue filtré. */}
+      <Section tone="dark" eyebrow="Notre offre" title="Neuf ou occasion, à vous de choisir">
         <div className="grid gap-px overflow-hidden rounded-2xl bg-white/10 md:grid-cols-2">
           {(
             [
@@ -260,16 +254,13 @@ export default async function HomePage() {
               href={`/vehicules?etat=${param}`}
               data-reveal
               style={{ "--step": i } as CSSProperties}
-              className="group bg-brand-black relative isolate flex min-h-72 flex-col justify-between overflow-hidden p-8 sm:p-10"
+              className="group bg-brand-black relative isolate flex flex-col overflow-hidden p-8 sm:p-10"
             >
               {/* Fond doré qui monte au survol. */}
               <span
                 aria-hidden
                 className="bg-brand-gold absolute inset-0 -z-10 origin-bottom scale-y-0 transition-transform duration-500 ease-out group-hover:scale-y-100 motion-reduce:transition-none"
               />
-              <span className="font-display-wide group-hover:text-brand-black text-6xl leading-none font-black text-white/90 tabular-nums transition-colors duration-500 sm:text-7xl">
-                {counts ? String(counts[condition]).padStart(2, "0") : "—"}
-              </span>
               <span>
                 <span className="font-display-wide group-hover:text-brand-black block text-2xl font-extrabold transition-colors duration-500">
                   {title}
@@ -293,16 +284,16 @@ export default async function HomePage() {
       </Section>
 
       {/* Importation et courtage (points 9 et 10). */}
-      <Section tone="muted" index="04" eyebrow="Nos services" title="Importation et courtage">
+      <Section tone="muted" eyebrow="Nos services" title="Importation et courtage">
         <div className="grid gap-6 md:grid-cols-2">
           <ServiceTeaser
-            index="01"
+            step={0}
             href="/importation"
             title="Importation automobile"
             text="Europe, Asie, Amérique, Émirats arabes unis : nous recherchons, achetons, expédions et dédouanons votre véhicule, puis vous le remettons au Sénégal."
           />
           <ServiceTeaser
-            index="02"
+            step={1}
             href="/courtage"
             title="Courtage automobile"
             text="Marque, modèle, année, budget, carburant : confiez-nous vos critères, nous trouvons le véhicule qui y répond et vous le proposons."
@@ -310,9 +301,9 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* Avantages (point 11) : liste numérotée, sans grille d'icônes. */}
-      <Section index="05" eyebrow="Pourquoi FORTUNA AUTO" title="Un accompagnement de A à Z">
-        <ol className="grid border-t border-black/10 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Avantages (point 11) : liste sobre, sans grille d'icônes. */}
+      <Section eyebrow="Pourquoi FORTUNA AUTO" title="Un accompagnement de A à Z">
+        <ul className="grid border-t border-black/10 sm:grid-cols-2 lg:grid-cols-3">
           {ADVANTAGES.map(({ title, text }, i) => (
             <li
               key={title}
@@ -320,10 +311,7 @@ export default async function HomePage() {
               style={{ "--step": i % 3 } as CSSProperties}
               className="group border-b border-black/10 py-8 sm:pr-8 lg:[&:nth-child(3n+2)]:px-8 lg:[&:nth-child(3n+3)]:pl-8"
             >
-              <span className="font-display text-brand-gold-deep text-sm font-bold tabular-nums">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3 className="font-display text-brand-black mt-3 text-xl font-bold">
+              <h3 className="font-display text-brand-black text-xl font-bold">
                 <span className="from-brand-gold to-brand-gold bg-linear-to-r bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
                   {title}
                 </span>
@@ -331,12 +319,12 @@ export default async function HomePage() {
               <p className="text-brand-gray-dark/80 mt-2">{text}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </Section>
 
       {/* Témoignages (point 12) : affichés seulement s'il en existe de publiés. */}
       {testimonials.length > 0 && (
-        <Section tone="muted" index="06" eyebrow="Témoignages" title="Ils nous ont fait confiance">
+        <Section tone="muted" eyebrow="Témoignages" title="Ils nous ont fait confiance">
           <ul className="grid gap-6 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <li
@@ -375,18 +363,14 @@ export default async function HomePage() {
       )}
 
       {/* Coordonnées (point 14) : le numéro, en grand, est l'appel à l'action. */}
-      <Section tone="dark" index="07" eyebrow="Contact" title="Parlons de votre projet">
+      <Section tone="dark" eyebrow="Contact" title="Parlons de votre projet">
         <div data-reveal className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
           <div>
             <a
               href={telLink(settings.phoneE164)}
-              className="font-display-wide group hover:text-brand-gold inline-block text-4xl font-black tracking-tight text-white tabular-nums transition-colors sm:text-6xl"
+              className="font-display-wide hover:text-brand-gold inline-block text-4xl font-black tracking-tight text-white tabular-nums transition-colors sm:text-6xl"
             >
               {formatSenegalDisplay(settings.phoneE164)}
-              <span
-                aria-hidden
-                className="bg-brand-gold mt-2 block h-0.5 w-16 transition-[width] duration-500 group-hover:w-full"
-              />
             </a>
             <div className="mt-6 space-y-2 text-white/75">
               <p>Appelez-nous ou écrivez-nous sur WhatsApp : un interlocuteur vous répond.</p>
@@ -425,12 +409,12 @@ function SeeAll() {
 }
 
 function ServiceTeaser({
-  index,
+  step,
   href,
   title,
   text,
 }: {
-  index: string;
+  step: number;
   href: string;
   title: string;
   text: string;
@@ -439,13 +423,10 @@ function ServiceTeaser({
     <Link
       href={href}
       data-reveal
-      style={{ "--step": Number(index) - 1 } as CSSProperties}
+      style={{ "--step": step } as CSSProperties}
       className="group hover:border-brand-gold/60 flex flex-col rounded-2xl border border-black/10 bg-white p-8 transition-[border-color,box-shadow] duration-300 hover:shadow-xl sm:p-10"
     >
-      <span className="flex items-start justify-between gap-6">
-        <span className="font-display text-brand-gold-deep text-sm font-bold tabular-nums">
-          {index}
-        </span>
+      <span className="flex justify-end">
         <span
           aria-hidden
           className="group-hover:bg-brand-gold group-hover:border-brand-gold grid size-11 place-items-center rounded-full border border-black/10 transition-colors duration-300"
