@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parsePublicEnv } from "@/lib/env";
+import { parsePublicEnv, resolveSiteUrl } from "@/lib/env";
 
 const valid = {
   NEXT_PUBLIC_SITE_URL: "http://localhost:3000",
@@ -30,5 +30,24 @@ describe("parsePublicEnv", () => {
     expect(() => parsePublicEnv({ ...valid, NEXT_PUBLIC_APP_ENV: "staging" })).toThrow(
       /NEXT_PUBLIC_APP_ENV/,
     );
+  });
+});
+
+describe("resolveSiteUrl", () => {
+  it("garde l'adresse configurée", () => {
+    expect(resolveSiteUrl("https://fortuna.sn", "fortuna-auto.vercel.app")).toBe(
+      "https://fortuna.sn",
+    );
+  });
+
+  it("utilise l'adresse de production Vercel à défaut", () => {
+    expect(resolveSiteUrl(undefined, "fortuna-auto.vercel.app")).toBe(
+      "https://fortuna-auto.vercel.app",
+    );
+    expect(resolveSiteUrl("  ", "fortuna-auto.vercel.app")).toBe("https://fortuna-auto.vercel.app");
+  });
+
+  it("ne renvoie rien sans aucune adresse", () => {
+    expect(resolveSiteUrl(undefined, undefined)).toBeUndefined();
   });
 });

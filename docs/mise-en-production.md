@@ -36,7 +36,7 @@ de [`.env.example`](../.env.example) **séparément pour Preview et pour Product
 
 | Variable                                                    | Production                                                                           |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SITE_URL`                                      | `https://<domaine final>`, sans barre finale                                         |
+| `NEXT_PUBLIC_SITE_URL`                                      | `https://<domaine final>`, sans barre finale. Absente : adresse de production Vercel |
 | `NEXT_PUBLIC_APP_ENV`                                       | `production`. Seule cette valeur autorise l'indexation par les moteurs de recherche. |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Projet de production                                                                 |
 | `SUPABASE_SERVICE_ROLE_KEY`                                 | Projet de production (secret, jamais préfixé `NEXT_PUBLIC_`)                         |

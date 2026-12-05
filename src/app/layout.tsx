@@ -3,6 +3,7 @@ import { Archivo, Great_Vibes, Manrope } from "next/font/google";
 
 import { brandColors } from "@/lib/brand";
 import { businessDefaults } from "@/lib/business-defaults";
+import { siteUrlFromEnv } from "@/lib/env";
 
 import "./globals.css";
 
@@ -34,7 +35,7 @@ const SITE_DESCRIPTION =
   "FORTUNA AUTO : vente, courtage et importation de véhicules neufs et d'occasion au Sénégal.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrlFromEnv() ?? "http://localhost:3000"),
   title: {
     default: `${businessDefaults.name} – ${businessDefaults.slogan}`,
     template: `%s | ${businessDefaults.name}`,
