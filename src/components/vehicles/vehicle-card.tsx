@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -50,7 +51,7 @@ export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) 
   ].filter(Boolean);
 
   return (
-    <Card className="group relative w-full gap-0 overflow-hidden rounded-xl border-black/5 py-0 shadow-sm transition-shadow hover:shadow-lg">
+    <Card className="group relative w-full gap-0 overflow-hidden rounded-xl border-black/5 py-0 shadow-sm transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:hover:translate-y-0">
       <div className="bg-brand-black relative aspect-4/3 overflow-hidden">
         <Image
           src={vehicle.coverImageUrl ?? "/images/vehicule-placeholder.svg"}
@@ -59,7 +60,7 @@ export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) 
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "auto"}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:group-hover:scale-100"
         />
         <CommercialStatusBadge
           status={vehicle.commercialStatus}
@@ -85,14 +86,27 @@ export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) 
           <p className="text-brand-gray-dark/60 mt-1 text-xs">Réf. {vehicle.reference}</p>
         </div>
         <p className="text-brand-gray-dark/80 text-sm">{specs.join(" · ")}</p>
-        <div className="mt-auto border-t border-black/5 pt-4">
+        <div className="mt-auto flex items-end justify-between gap-3 border-t border-black/5 pt-4">
           <Price
             amountMinor={vehicle.priceMinor}
             currency={vehicle.currency}
             className="text-brand-black"
           />
+          {href ? (
+            <span
+              aria-hidden
+              className="group-hover:bg-brand-gold group-hover:border-brand-gold grid size-9 shrink-0 place-items-center rounded-full border border-black/10 transition-colors duration-300"
+            >
+              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:rotate-45" />
+            </span>
+          ) : null}
         </div>
       </div>
+      {/* Filet doré qui se déploie au survol. */}
+      <span
+        aria-hidden
+        className="bg-brand-gold absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
+      />
     </Card>
   );
 }

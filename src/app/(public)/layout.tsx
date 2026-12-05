@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/seo/json-ld";
+import { ScrollReveal } from "@/components/site/scroll-reveal";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { WhatsAppFloat } from "@/components/site/whatsapp-float";
@@ -24,6 +25,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter settings={settings} />
+      <ScrollReveal />
       <WhatsAppFloat
         phoneE164={settings.phoneE164}
         message={`Bonjour ${settings.companyName}, je souhaite des informations.`}

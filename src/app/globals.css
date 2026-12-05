@@ -166,6 +166,64 @@
   font-stretch: 125%;
 }
 
+/* Mouvement : sobre et court, jamais décoratif en boucle. Tout est coupé si l'utilisateur a
+   demandé à réduire les animations. Sans JavaScript, rien n'est masqué (classe posée par
+   ScrollReveal). */
+@keyframes rise {
+  from {
+    opacity: 0.01;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Apparition échelonnée : `[--step:N]` décale de N × 90 ms. */
+@utility animate-rise {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--step, 0) * 90ms);
+}
+
+/* Photo de bandeau : léger recul de caméra à l'arrivée. */
+@utility animate-settle {
+  animation: settle 12s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--step, 0) * 80ms);
+}
+.reveal-ready [data-reveal][data-revealed] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-settle {
+    animation: none;
+  }
+  .reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Impression des documents commerciaux (FA-019) : seul le document est imprimé. */
 @media print {
   @page {

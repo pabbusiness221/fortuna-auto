@@ -1,3 +1,5 @@
+import type * as React from "react";
+
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { toVehicleCard } from "@/features/catalogue/card";
 import type { PublicVehicleSummary } from "@/features/catalogue/queries";
@@ -16,7 +18,12 @@ export function VehicleGrid({
       {vehicles.map((v, i) => {
         const card = toVehicleCard(v);
         return (
-          <li key={v.id} className="flex">
+          <li
+            key={v.id}
+            data-reveal
+            style={{ "--step": i % 3 } as React.CSSProperties}
+            className="flex"
+          >
             <VehicleCard vehicle={card.data} href={card.href} eager={eagerFirst && i < 3} />
           </li>
         );
