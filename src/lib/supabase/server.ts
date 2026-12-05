@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 
 import { publicEnv } from "@/lib/env";
 
@@ -11,6 +12,9 @@ import { publicEnv } from "@/lib/env";
  * clé publique : la RLS s'applique. La clé service_role n'est PAS utilisée ici.
  */
 export async function createSupabaseServerClient() {
+  // Le client lit l'heure courante (expiration de la session) : chaque lecture est propre à la
+  // requête et à l'utilisateur, jamais préchargée ni mise en cache (partialPrefetching).
+  await io();
   const env = publicEnv();
   const cookieStore = await cookies();
 

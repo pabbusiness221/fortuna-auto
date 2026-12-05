@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: vehicleImagesPattern,
   },
+  logging: {
+    // En développement, Next journalise par défaut les arguments des Server Actions : mots de
+    // passe, téléphones et données clients apparaîtraient en clair dans le terminal.
+    serverFunctions: false,
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
