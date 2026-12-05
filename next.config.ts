@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { buildSecurityHeaders } from "./src/lib/security-headers";
+
 // Photos des véhicules : compartiment public `vehicle-images` du projet Supabase (FA-149).
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const vehicleImagesPattern = supabaseUrl
@@ -8,6 +10,18 @@ const vehicleImagesPattern = supabaseUrl
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // En-têtes de sécurité sur toutes les réponses (FA-164).
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: buildSecurityHeaders({
+          supabaseUrl,
+          isDev: process.env.NODE_ENV === "development",
+        }),
+      },
+    ];
+  },
   experimental: {
     // `forbidden()` (page 403 de l'administration, FA-050) est encore expérimental en Next 16.
     authInterrupts: true,
@@ -23,6 +37,8 @@ const nextConfig: NextConfig = {
     serverFunctions: false,
   },
   partialPrefetching: true,
+  // Ne pas annoncer la technologie du serveur.
+  poweredByHeader: false,
   turbopack: {
     rules: {
       "*.css": {

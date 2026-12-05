@@ -46,8 +46,10 @@ jobs:
         run: |
           set -euo pipefail
           fichier="fortuna-auto-$(date -u +%Y%m%d-%H%M).dump"
+          # Droits (GRANT/REVOKE) conservés : sans eux, une restauration rendrait aux rôles anon et
+          # authenticated les droits par défaut de Supabase (FA-164, FA-193).
           /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
-            --format=custom --no-owner --no-privileges \
+            --format=custom --no-owner \
             --schema=public --schema=private --schema=auth --schema=storage \
             --file="$fichier"
           gpg --batch --yes --symmetric --cipher-algo AES256 \
