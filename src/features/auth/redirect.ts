@@ -25,6 +25,16 @@ export function homePathFor(isStaff: boolean): string {
   return isStaff ? "/admin/dashboard" : "/compte";
 }
 
+/** Espace client : connexion par code e-mail (`/inscription`), distincte de celle du personnel. */
+export const CUSTOMER_ACCESS_PATH = "/inscription";
+
+function isCustomerArea(path: string): boolean {
+  return path === "/compte" || path.startsWith("/compte/") || path.startsWith("/compte?");
+}
+
+/** Page de connexion adaptée à la destination : code e-mail pour l'espace client, mot de passe sinon. */
 export function loginPath(next?: string): string {
-  return next ? `/connexion?suivant=${encodeURIComponent(next)}` : "/connexion";
+  if (!next) return "/connexion";
+  const page = isCustomerArea(next) ? CUSTOMER_ACCESS_PATH : "/connexion";
+  return `${page}?suivant=${encodeURIComponent(next)}`;
 }

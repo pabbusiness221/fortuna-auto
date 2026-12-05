@@ -1,13 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { loginPath } from "@/features/auth/redirect";
+
 /**
  * Proxy Next.js 16 (ex-middleware) – FA-050, FA-052.
  *
  * 1. Rafraîchit la session Supabase : les Server Components ne peuvent pas écrire de cookies,
  *    le renouvellement du jeton se fait donc ici, avant le rendu.
- * 2. Redirige de façon OPTIMISTE vers /connexion les visiteurs sans session qui demandent
- *    l'administration ou l'espace client. Ce n'est pas le contrôle d'accès : chaque page et
+ * 2. Redirige de façon OPTIMISTE les visiteurs sans session : l'administration vers /connexion,
+ *    l'espace client vers /inscription (code e-mail). Ce n'est pas le contrôle d'accès : chaque page et
  *    chaque Server Action revérifie la session et le rôle (src/features/auth/session.ts).
  */
 
@@ -55,10 +57,7 @@ export async function proxy(request: NextRequest) {
 
   const { pathname, search } = request.nextUrl;
   if (!hasSession && isProtected(pathname)) {
-    const login = request.nextUrl.clone();
-    login.pathname = "/connexion";
-    login.search = `?suivant=${encodeURIComponent(`${pathname}${search}`)}`;
-    const redirect = NextResponse.redirect(login);
+    const redirect = NextResponse.redirect(new URL(loginPath(`${pathname}${search}`), request.url));
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     return redirect;
   }

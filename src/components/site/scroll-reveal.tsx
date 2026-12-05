@@ -12,6 +12,8 @@ const SELECTOR = "[data-reveal]:not([data-revealed])";
  * - Ce qui est déjà à l'écran au chargement s'affiche sans animation.
  * - Le contenu arrivé plus tard (streaming, navigation) est pris en charge par un
  *   MutationObserver : aucun élément ne peut rester invisible.
+ * - `data-revealed` peut être posé avant l'hydratation d'un contenu en streaming : chaque
+ *   élément `data-reveal` porte donc `suppressHydrationWarning`.
  */
 export function ScrollReveal() {
   useEffect(() => {

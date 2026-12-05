@@ -57,7 +57,9 @@ Dans Supabase, ouvrir _Authentication → URL Configuration_ :
 - _Site URL_ : `https://<domaine>`.
 - _Redirect URLs_ : `https://<domaine>/auth/confirm`.
 
-Les modèles d'e-mails sont dans `supabase/templates/`.
+Les modèles d'e-mails sont dans `supabase/templates/` (voir [authentification](authentification.md),
+section 6). Pour l'espace client, activer « Allow new users to sign up » et coller
+`code-client.html` dans les modèles _Magic Link_ et _Confirm signup_.
 
 ## 3. Domaine et HTTPS (FA-167, FA-168) 👤
 

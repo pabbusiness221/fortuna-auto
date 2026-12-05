@@ -35,7 +35,7 @@ export function Section({
     <section id={id} className={cn("section-y", tones[tone], className)}>
       <div className="container-page">
         {(eyebrow ?? title ?? intro) && (
-          <header data-reveal className="mb-10 max-w-2xl md:mb-14">
+          <header data-reveal suppressHydrationWarning className="mb-10 max-w-2xl md:mb-14">
             {eyebrow && (
               <p
                 className={cn(

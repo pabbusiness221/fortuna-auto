@@ -21,6 +21,7 @@ export function VehicleGrid({
           <li
             key={v.id}
             data-reveal
+            suppressHydrationWarning
             style={{ "--step": i % 3 } as React.CSSProperties}
             className="flex"
           >

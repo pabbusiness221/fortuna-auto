@@ -15,8 +15,10 @@ test.describe("modules protégés des réservations (FA-050, FA-202)", () => {
   ]) {
     test(`redirige ${path} vers la connexion`, async ({ page }) => {
       await page.goto(path);
+      // Espace client : accès par code e-mail ; administration : connexion par mot de passe.
+      const login = path.startsWith("/compte") ? "/inscription" : "/connexion";
       await expect(page).toHaveURL(
-        (url) => url.pathname === "/connexion" && url.searchParams.get("suivant") === path,
+        (url) => url.pathname === login && url.searchParams.get("suivant") === path,
       );
     });
   }

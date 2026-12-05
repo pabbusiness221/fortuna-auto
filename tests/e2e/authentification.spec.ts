@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // Sprint 3 (EPIC 05) : protection des routes et formulaires d'authentification.
 test.describe("protection des routes (FA-050)", () => {
-  for (const path of ["/admin", "/admin/dashboard", "/admin/utilisateurs?filtre=1", "/compte"]) {
+  for (const path of ["/admin", "/admin/dashboard", "/admin/utilisateurs?filtre=1"]) {
     test(`redirige ${path} vers la connexion sans session`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveURL(
@@ -13,6 +13,15 @@ test.describe("protection des routes (FA-050)", () => {
       await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
     });
   }
+
+  test("redirige l'espace client vers l'accès par code e-mail", async ({ page }) => {
+    await page.goto("/compte/profil");
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === "/inscription" && url.searchParams.get("suivant") === "/compte/profil",
+    );
+    await expect(page.getByRole("heading", { name: "Espace client" })).toBeVisible();
+  });
 
   test("ignore un cookie de session falsifié", async ({ page, context, baseURL }) => {
     await context.addCookies([

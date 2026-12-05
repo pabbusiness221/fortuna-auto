@@ -39,7 +39,9 @@ Messages d'erreur génériques : on ne révèle jamais si une adresse possède u
 
 ## 4. Règles sur les comptes
 
-- Inscription publique **fermée** (`enable_signup: false`) jusqu'à l'espace client (Sprint 7).
+- Espace client : le compte est créé au premier code reçu par e-mail (`/inscription`). Il exige
+  « Allow new users to sign up » activé dans Supabase. Sans session, `/compte` mène à `/inscription`,
+  `/admin` à `/connexion`.
 - Tout compte est créé « client » ; seul un super administrateur attribue un rôle.
 - Il reste toujours au moins un super administrateur actif (trigger, même en `service_role`).
 - On ne modifie ni son propre rôle ni sa propre activation (contrôle serveur).
@@ -56,11 +58,13 @@ super administrateur, pour que la RLS, les triggers et le journal s'appliquent.
 ## 6. Mise en service
 
 1. Supabase hébergé → _Authentication_ :
-   - _Sign In / Providers_ : désactiver « Allow new users to sign up » ; mot de passe 10 caractères,
-     lettres et chiffres ;
+   - _Sign In / Providers_ : **activer** « Allow new users to sign up » (création des comptes
+     clients par code e-mail ; un compte créé ainsi est toujours « client ») ; mot de passe
+     10 caractères, lettres et chiffres ;
    - _URL Configuration_ : Site URL = URL du site ; Redirect URLs = `https://<domaine>/**` ;
-   - _Email Templates_ : copier `supabase/templates/recuperation.html` (Reset password) et
-     `invitation.html` (Invite user) ;
+   - _Email Templates_ : copier `supabase/templates/recuperation.html` (Reset password),
+     `invitation.html` (Invite user) et `code-client.html` dans **Magic Link** et **Confirm
+     signup** : il affiche le code `{{ .Token }}` que le client saisit dans l'espace client ;
    - _SMTP_ : brancher Resend (Sprint 6, FA-136). Sans SMTP personnalisé, Supabase limite
      fortement le nombre d'e-mails et, sur le plan gratuit, **refuse les modèles personnalisés** :
      le modèle par défaut ne pointe pas vers `/auth/confirm`, donc les liens d'invitation et de

@@ -41,6 +41,10 @@ describe("safeRedirectPath (redirections ouvertes)", () => {
     expect(loginPath("/admin/utilisateurs?x=1")).toBe(
       "/connexion?suivant=%2Fadmin%2Futilisateurs%3Fx%3D1",
     );
+    expect(loginPath("/compte/reservations/1")).toBe(
+      "/inscription?suivant=%2Fcompte%2Freservations%2F1",
+    );
+    expect(loginPath("/compteur")).toBe("/connexion?suivant=%2Fcompteur");
     expect(homePathFor(true)).toBe("/admin/dashboard");
     expect(homePathFor(false)).toBe("/compte");
   });

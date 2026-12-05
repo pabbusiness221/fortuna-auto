@@ -1,4 +1,4 @@
-import { Phone } from "lucide-react";
+import { Phone, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { Logo } from "@/components/layout/logo";
@@ -7,6 +7,7 @@ import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
 
 import { DesktopNav } from "./desktop-nav";
 import { MobileNav } from "./mobile-nav";
+import { CUSTOMER_AREA } from "./navigation";
 import { WhatsAppIcon } from "./whatsapp-icon";
 
 /**
@@ -31,6 +32,15 @@ export function SiteHeader({ phoneE164, companyName }: { phoneE164: string; comp
             <Phone className="size-4" aria-hidden />
             {formatSenegalDisplay(phoneE164)}
           </a>
+          <Link
+            href={CUSTOMER_AREA.href}
+            aria-label={CUSTOMER_AREA.label}
+            title={CUSTOMER_AREA.label}
+            className="hidden items-center gap-2 rounded-md px-2 py-2 text-sm whitespace-nowrap text-white/85 hover:text-white lg:inline-flex"
+          >
+            <UserRound className="size-4" aria-hidden />
+            <span className="hidden xl:inline">{CUSTOMER_AREA.label}</span>
+          </Link>
           <Button asChild size="sm" className="hidden sm:inline-flex">
             <a href={whatsapp} target="_blank" rel="noopener">
               <WhatsAppIcon />

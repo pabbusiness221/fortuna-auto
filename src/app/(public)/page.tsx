@@ -196,6 +196,7 @@ export default async function HomePage() {
               <li
                 key={title}
                 data-reveal
+                suppressHydrationWarning
                 style={{ "--step": i } as CSSProperties}
                 className="flex items-center gap-3"
               >
@@ -253,6 +254,7 @@ export default async function HomePage() {
               key={param}
               href={`/vehicules?etat=${param}`}
               data-reveal
+              suppressHydrationWarning
               style={{ "--step": i } as CSSProperties}
               className="group bg-brand-black relative isolate flex flex-col overflow-hidden p-8 sm:p-10"
             >
@@ -308,6 +310,7 @@ export default async function HomePage() {
             <li
               key={title}
               data-reveal
+              suppressHydrationWarning
               style={{ "--step": i % 3 } as CSSProperties}
               className="group border-b border-black/10 py-8 sm:pr-8 lg:[&:nth-child(3n+2)]:px-8 lg:[&:nth-child(3n+3)]:pl-8"
             >
@@ -330,6 +333,7 @@ export default async function HomePage() {
               <li
                 key={t.id}
                 data-reveal
+                suppressHydrationWarning
                 style={{ "--step": i } as CSSProperties}
                 className="relative flex flex-col rounded-2xl bg-white p-6 pt-10 shadow-xs"
               >
@@ -364,7 +368,11 @@ export default async function HomePage() {
 
       {/* Coordonnées (point 14) : le numéro, en grand, est l'appel à l'action. */}
       <Section tone="dark" eyebrow="Contact" title="Parlons de votre projet">
-        <div data-reveal className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end">
+        <div
+          data-reveal
+          suppressHydrationWarning
+          className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end"
+        >
           <div>
             <a
               href={telLink(settings.phoneE164)}
@@ -423,6 +431,7 @@ function ServiceTeaser({
     <Link
       href={href}
       data-reveal
+      suppressHydrationWarning
       style={{ "--step": step } as CSSProperties}
       className="group hover:border-brand-gold/60 flex flex-col rounded-2xl border border-black/10 bg-white p-8 transition-[border-color,box-shadow] duration-300 hover:shadow-xl sm:p-10"
     >

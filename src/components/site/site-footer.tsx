@@ -5,7 +5,7 @@ import { Logo } from "@/components/layout/logo";
 import type { PublicSettings } from "@/features/site/settings";
 import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
 
-import { LEGAL_NAV, MAIN_NAV } from "./navigation";
+import { CUSTOMER_AREA, LEGAL_NAV, MAIN_NAV } from "./navigation";
 
 /** Année du copyright : calculée une fois par jour, la page reste prérendue. */
 async function currentYear() {
@@ -31,7 +31,7 @@ export async function SiteFooter({ settings }: { settings: PublicSettings }) {
         <nav aria-label="Pages du site">
           <h2 className="text-brand-gold text-xs font-bold tracking-[0.25em] uppercase">Le site</h2>
           <ul className="mt-4 space-y-2 text-sm">
-            {MAIN_NAV.map((item) => (
+            {[...MAIN_NAV, CUSTOMER_AREA].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-white/75 hover:text-white">
                   {item.label}

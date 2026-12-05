@@ -8,6 +8,9 @@ export const MAIN_NAV = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
+/** Espace client (EPIC 18) : sans session, le visiteur est dirigé vers l'accès par code e-mail. */
+export const CUSTOMER_AREA = { href: "/compte", label: "Espace client" } as const;
+
 /** Pages légales (FA-029, section 4.11). */
 export const LEGAL_NAV = [
   { href: "/mentions-legales", label: "Mentions légales" },

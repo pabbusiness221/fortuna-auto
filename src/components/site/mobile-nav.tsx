@@ -1,13 +1,13 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { MAIN_NAV } from "./navigation";
+import { CUSTOMER_AREA, MAIN_NAV } from "./navigation";
 
 /**
  * Menu mobile (FA-021) : `<details>` natif, utilisable même avant le chargement du JavaScript.
@@ -50,6 +50,16 @@ export function MobileNav({ children }: { children?: React.ReactNode }) {
               </li>
             );
           })}
+          <li className="mt-2 border-t border-white/10 pt-2">
+            <Link
+              href={CUSTOMER_AREA.href}
+              onClick={close}
+              className="flex items-center gap-2 rounded-md px-3 py-3 text-base text-white/85 hover:bg-white/5 hover:text-white"
+            >
+              <UserRound className="size-5" aria-hidden />
+              {CUSTOMER_AREA.label}
+            </Link>
+          </li>
         </ul>
         {children && <div className="container-page border-t border-white/10 py-4">{children}</div>}
       </nav>
