@@ -96,8 +96,10 @@ export default async function HomePage() {
           aria-hidden
           className="from-brand-black pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t to-transparent"
         />
-        <div className="container-page relative py-12 md:py-16 lg:pt-24 lg:pb-16">
-          <div className="max-w-2xl">
+        <div className="container-page relative py-12 md:py-16 lg:pt-0 lg:pb-16">
+          {/* Grand écran : le texte occupe le premier écran ; seuls le titre et le nombre de
+              véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau). */}
+          <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-11rem)] lg:flex-col lg:justify-center">
             <p className="text-brand-gold text-xs font-bold tracking-[0.3em] uppercase">
               Vente · Courtage · Importation
             </p>
@@ -125,7 +127,7 @@ export default async function HomePage() {
             method="get"
             role="search"
             aria-labelledby="recherche-rapide"
-            className="ring-brand-gold/30 bg-brand-black/60 mt-10 rounded-2xl p-5 shadow-2xl ring-1 backdrop-blur-md sm:p-8 lg:mt-24 lg:p-6"
+            className="ring-brand-gold/30 bg-brand-black/60 mt-10 rounded-2xl p-5 shadow-2xl ring-1 backdrop-blur-md sm:p-8 lg:mt-0 lg:p-6"
           >
             <QuickSearchPanel
               titleId="recherche-rapide"
