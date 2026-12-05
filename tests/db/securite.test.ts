@@ -20,7 +20,13 @@ afterAll(async () => {
 const user = (id: string) => ({ role: "authenticated" as const, userId: id });
 
 describe("FA-194 : le rôle anonyme ne lit aucune donnée privée", () => {
-  const PUBLIC_REFERENCE_TABLES = ["brands", "currencies", "vehicle_categories", "vehicle_models"];
+  const PUBLIC_REFERENCE_TABLES = [
+    "brands",
+    "currencies",
+    "origin_countries",
+    "vehicle_categories",
+    "vehicle_models",
+  ];
 
   it("ne peut lire aucune table hors référentiels publics", async () => {
     const { rows } = await db.query<{ table_name: string }>(

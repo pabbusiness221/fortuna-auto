@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { BrokerageStatus } from "@/features/brokerage/labels";
+import type { ImportStatus } from "@/features/imports/labels";
 import type { ReservationRow } from "@/features/reservations/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -41,5 +43,45 @@ export async function listMyReservations(): Promise<MyReservation[]> {
     )
     .order("created_at", { ascending: false })
     .returns<MyReservation[]>();
+  return data ?? [];
+}
+
+export type MyBrokerageRequest = {
+  id: string;
+  reference: string;
+  status: BrokerageStatus;
+  brand: string | null;
+  model: string | null;
+  created_at: string;
+};
+
+/** FA-200 : demandes de courtage du client (RLS : les siennes et celles des fiches fusionnées). */
+export async function listMyBrokerageRequests(): Promise<MyBrokerageRequest[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("brokerage_requests")
+    .select("id, reference, status, brand, model, created_at")
+    .order("created_at", { ascending: false })
+    .returns<MyBrokerageRequest[]>();
+  return data ?? [];
+}
+
+export type MyImport = {
+  id: string;
+  reference: string;
+  status: ImportStatus;
+  requested_brand: string | null;
+  requested_model: string | null;
+  updated_at: string;
+};
+
+/** FA-200 : dossiers d'importation du client, sans aucun coût interne. */
+export async function listMyImports(): Promise<MyImport[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase
+    .from("imports")
+    .select("id, reference, status, requested_brand, requested_model, updated_at")
+    .order("updated_at", { ascending: false })
+    .returns<MyImport[]>();
   return data ?? [];
 }

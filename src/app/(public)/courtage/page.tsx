@@ -1,9 +1,14 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { Section } from "@/components/layout/section";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
+import { BrokerageRequestForm } from "@/components/brokerage/brokerage-request-form";
+import { getMyCustomer } from "@/features/account/queries";
+import { getCurrentUser } from "@/features/auth/session";
+import { listOriginCountries } from "@/features/imports/reference-queries";
 import { BROKERAGE_CRITERIA } from "@/features/site/content";
 
 export const metadata: Metadata = {
@@ -57,10 +62,37 @@ export default function CourtagePage() {
         </ol>
       </Section>
 
+      <Section id="demande" eyebrow="Formulaire" title="Envoyez votre demande de courtage">
+        <div className="max-w-3xl rounded-2xl border bg-white p-6">
+          <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
+            <BrokerageFormSection />
+          </Suspense>
+        </div>
+      </Section>
+
       <ContactCta
         title="Confiez-nous votre recherche"
         whatsappMessage="je souhaite confier une recherche de véhicule (courtage)."
       />
     </>
+  );
+}
+
+/** FA-089, FA-090 : formulaire prérempli pour un client connecté. */
+async function BrokerageFormSection() {
+  const [user, countries] = await Promise.all([getCurrentUser(), listOriginCountries()]);
+  const customer = user?.role === "customer" ? await getMyCustomer(user.id) : null;
+  return (
+    <BrokerageRequestForm
+      countries={countries}
+      defaults={{
+        firstName: customer?.first_name ?? "",
+        lastName: customer?.last_name ?? "",
+        phone: customer?.phone_e164 ?? "",
+        email: customer?.email ?? (user?.role === "customer" ? (user.email ?? "") : ""),
+      }}
+      signedIn={user?.role === "customer"}
+      turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
+    />
   );
 }

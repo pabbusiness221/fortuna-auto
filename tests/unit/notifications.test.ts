@@ -46,7 +46,26 @@ const payloads: Record<string, unknown> = {
     refund: { amount_minor: "100000", currency: "XOF", decimals: 0 },
   },
 };
-for (const t of EMAIL_TEMPLATES) if (t.startsWith("reservation_")) payloads[t] = reservation;
+const brokerage = {
+  request_id: "44444444-4444-4444-8444-444444444444",
+  reference: "CRT-2026-00001",
+  status: "new",
+  customer_name: "Awa Ndiaye",
+  customer_phone: "+221771234567",
+  search: "Toyota RAV4",
+};
+for (const t of EMAIL_TEMPLATES) {
+  if (t.startsWith("reservation_")) payloads[t] = reservation;
+  if (t.startsWith("brokerage_")) payloads[t] = brokerage;
+}
+payloads.import_status = {
+  import_id: "55555555-5555-4555-8555-555555555555",
+  reference: "IMP-2026-00001",
+  status: "arrived_senegal",
+  customer_name: "Awa Ndiaye",
+  search: "Lexus RX",
+  comment: "Débarqué au port de Dakar",
+};
 
 /** Destinataires prévus par la base pour chaque modèle (triggers de la migration Sprint 6). */
 const audiences: Record<(typeof EMAIL_TEMPLATES)[number], Audience[]> = {
@@ -60,6 +79,11 @@ const audiences: Record<(typeof EMAIL_TEMPLATES)[number], Audience[]> = {
   reservation_refused: ["customer"],
   reservation_cancelled: ["customer"],
   reservation_expired: ["customer"],
+  brokerage_received: ["internal", "customer"],
+  brokerage_proposal_sent: ["customer"],
+  brokerage_accepted: ["customer"],
+  brokerage_refused: ["customer"],
+  import_status: ["customer"],
 };
 
 describe("modèles d'e-mails", () => {
@@ -101,6 +125,27 @@ describe("modèles d'e-mails", () => {
       const email = renderEmail(template, payloads[template], "customer", ctx);
       if (email) expect(email.html).not.toContain("/admin/");
     }
+  });
+
+  it("annonce l'étape d'importation avec le commentaire, sans coût interne", () => {
+    const email = renderEmail("import_status", payloads.import_status, "customer", ctx)!;
+    expect(email.subject).toBe("Importation IMP-2026-00001 : Arrivée au Sénégal");
+    expect(email.text).toContain("Débarqué au port de Dakar");
+    expect(email.html).toContain("https://fortuna-auto.example/compte");
+    expect(
+      renderEmail(
+        "import_status",
+        { ...(payloads.import_status as object), status: "x" },
+        "customer",
+        ctx,
+      ),
+    ).toBeNull();
+  });
+
+  it("lie la demande de courtage dans l'administration pour l'équipe", () => {
+    const email = renderEmail("brokerage_received", brokerage, "internal", ctx)!;
+    expect(email.html).toContain(`/admin/courtage/${brokerage.request_id}`);
+    expect(email.text).toContain("Toyota RAV4");
   });
 
   it("refuse un modèle inconnu ou un contenu invalide", () => {

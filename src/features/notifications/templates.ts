@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { importStatusLabels, isImportStatus } from "@/features/imports/labels";
 import { isPaymentMethod, paymentMethodLabels } from "@/features/payments/labels";
 import { formatMoney } from "@/utils/money";
 import { formatSenegalDisplay } from "@/utils/phone";
@@ -69,6 +70,24 @@ const reservationPayload = money.extend({
   expires_at: z.string().nullable(),
 });
 
+const brokeragePayload = z.object({
+  request_id: z.string(),
+  reference: z.string(),
+  status: z.string(),
+  customer_name: z.string(),
+  customer_phone: z.string().nullable(),
+  search: z.string().nullable(),
+});
+
+const importPayload = z.object({
+  import_id: z.string(),
+  reference: z.string(),
+  status: z.string(),
+  customer_name: z.string(),
+  search: z.string().nullable(),
+  comment: z.string().nullable(),
+});
+
 export const EMAIL_TEMPLATES = [
   "contact_received",
   "payment_recorded",
@@ -80,6 +99,11 @@ export const EMAIL_TEMPLATES = [
   "reservation_refused",
   "reservation_cancelled",
   "reservation_expired",
+  "brokerage_received",
+  "brokerage_proposal_sent",
+  "brokerage_accepted",
+  "brokerage_refused",
+  "import_status",
 ] as const;
 export type EmailTemplate = (typeof EMAIL_TEMPLATES)[number];
 
@@ -186,7 +210,31 @@ function content(
           };
     }
 
+    case "import_status": {
+      const p = importPayload.safeParse(payload);
+      if (!p.success || audience !== "customer" || !isImportStatus(p.data.status)) return null;
+      const v = p.data;
+      const step = importStatusLabels[v.status as keyof typeof importStatusLabels];
+      return {
+        subject: `Importation ${v.reference} : ${step}`,
+        heading: "Votre dossier d'importation avance",
+        intro: `Bonjour ${v.customer_name}, votre dossier d'importation est à l'étape « ${step} ».`,
+        rows: [
+          ["Dossier", v.reference],
+          ["Véhicule recherché", v.search ?? "—"],
+          ["Étape", step],
+        ],
+        quote: v.comment ?? undefined,
+        cta: { label: "Suivre mon dossier", href: new URL("/compte", ctx.siteUrl).toString() },
+        outro: signOff,
+      };
+    }
+
     default: {
+      if (template.startsWith("brokerage_")) {
+        const p = brokeragePayload.safeParse(payload);
+        return p.success ? brokerageContent(template, p.data, audience, ctx, admin, signOff) : null;
+      }
       if (!template.startsWith("reservation_")) return null;
       const p = reservationPayload.safeParse(payload);
       if (!p.success) return null;
@@ -280,6 +328,61 @@ function reservationContent(
         outro: signOff,
       }
     : null;
+}
+
+function brokerageContent(
+  template: string,
+  v: z.infer<typeof brokeragePayload>,
+  audience: Audience,
+  ctx: EmailContext,
+  admin: (path: string) => string,
+  signOff: string,
+): Content | null {
+  const rows: [string, string][] = [
+    ["Demande", v.reference],
+    ["Recherche", v.search ?? "Voir le détail de la demande"],
+  ];
+  const hello = `Bonjour ${v.customer_name},`;
+  const follow = { label: "Suivre ma demande", href: new URL("/compte", ctx.siteUrl).toString() };
+
+  if (template === "brokerage_received") {
+    return audience === "internal"
+      ? {
+          subject: `Nouvelle demande de courtage ${v.reference}`,
+          heading: "Nouvelle demande de courtage",
+          intro: `${v.customer_name}${v.customer_phone ? ` (${v.customer_phone})` : ""} nous confie une recherche de véhicule.`,
+          rows,
+          cta: { label: "Traiter la demande", href: admin(`/admin/courtage/${v.request_id}`) },
+        }
+      : {
+          subject: `Demande de courtage ${v.reference} reçue`,
+          heading: "Nous avons bien reçu votre demande",
+          intro: `${hello} votre recherche est enregistrée. Un conseiller vous recontacte rapidement pour la préciser.`,
+          rows,
+          cta: follow,
+          outro: signOff,
+        };
+  }
+  if (audience !== "customer") return null;
+  const byStatus: Record<string, Pick<Content, "subject" | "heading" | "intro">> = {
+    brokerage_proposal_sent: {
+      subject: `Courtage ${v.reference} : nouvelle proposition`,
+      heading: "Nous avons une proposition pour vous",
+      intro: `${hello} nous avons trouvé un véhicule qui correspond à votre recherche. Votre conseiller vous en présente le détail.`,
+    },
+    brokerage_accepted: {
+      subject: `Courtage ${v.reference} : proposition acceptée`,
+      heading: "Votre accord est enregistré",
+      intro: `${hello} nous préparons la suite : importation ou réservation du véhicule retenu.`,
+    },
+    brokerage_refused: {
+      subject: `Courtage ${v.reference} : demande non retenue`,
+      heading: "Nous ne pouvons pas donner suite",
+      intro: `${hello} nous ne pouvons pas donner suite à cette recherche. Contactez-nous pour l'adapter.`,
+    },
+  };
+  const text = byStatus[template];
+  return text ? { ...text, rows, cta: follow, outro: signOff } : null;
 }
 
 const escapeHtml = (s: string) =>
