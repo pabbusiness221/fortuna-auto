@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/seo/json-ld";
+import { AudienceMeasurement } from "@/components/site/audience-measurement";
 import { ScrollReveal } from "@/components/site/scroll-reveal";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
@@ -27,6 +28,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
       </main>
       <SiteFooter settings={settings} brands={brands.ok ? brands.data : []} />
       <ScrollReveal />
+      <AudienceMeasurement />
       <WhatsAppFloat
         phoneE164={settings.phoneE164}
         message={`Bonjour ${settings.companyName}, je souhaite des informations.`}

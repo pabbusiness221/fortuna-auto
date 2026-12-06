@@ -66,6 +66,18 @@ export default async function ConfidentialitePage() {
       </section>
 
       <section>
+        <h2>Mesure d&apos;audience</h2>
+        <p>
+          Pour améliorer le site, nous utilisons Vercel Web Analytics et Vercel Speed Insights, des
+          outils de mesure d&apos;audience et de performance sans cookie : ils ne déposent aucun
+          traceur sur votre appareil et ne servent pas à vous identifier. Ils comptent les pages
+          consultées (adresse de la page, sans ses paramètres), le type d&apos;appareil, le
+          navigateur et le pays, et mesurent la vitesse d&apos;affichage. Aucune mesure n&apos;est
+          réalisée dans l&apos;espace client ni dans l&apos;administration.
+        </p>
+      </section>
+
+      <section>
         <h2>Cookies</h2>
         <p>
           Le site n&apos;utilise aucun cookie publicitaire ni de mesure d&apos;audience. Seuls des

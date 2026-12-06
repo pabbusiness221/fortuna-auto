@@ -52,5 +52,13 @@ sauvegardes régulières.
 
 - Cookies strictement nécessaires uniquement : session de connexion (espace client et
   administration), protection anti-spam. Aucun consentement préalable requis [à confirmer].
-- Aucun cookie publicitaire ni de mesure d'audience à ce stade. Si une mesure d'audience est
-  ajoutée (FA-151), un bandeau de consentement sera mis en place au préalable.
+- Aucun cookie publicitaire ni de mesure d'audience.
+
+## 6 bis. Mesure d'audience (FA-217) – texte à faire valider
+
+Vercel Web Analytics et Vercel Speed Insights mesurent l'audience et la performance du site
+**sans cookie** ni traceur déposé sur l'appareil, et sans identifier le visiteur : pages
+consultées (adresse sans ses paramètres), type d'appareil, navigateur, pays, vitesse
+d'affichage. Mesure active en production seulement, jamais dans l'espace client ni
+l'administration. [À confirmer par le juriste : absence de consentement préalable requise pour
+une mesure sans cookie, mention du transfert vers Vercel (hors du Sénégal) dans la note CDP.]

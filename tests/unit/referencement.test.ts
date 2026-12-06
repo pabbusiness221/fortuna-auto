@@ -33,6 +33,8 @@ import {
 import { dealerJsonLd, faqJsonLd, vehicleListJsonLd } from "@/features/seo/structured-data";
 import * as serviceContent from "@/features/site/service-content";
 import type { PublicSettings } from "@/features/site/settings";
+import { filterAudienceEvent, isPrivatePath, shouldMeasure } from "@/features/site/audience";
+import { buildContentSecurityPolicy } from "@/lib/security-headers";
 import { generalSettingsSchema } from "@/schemas/settings";
 
 // Référencement avant la mise en production (FA-209 à FA-219).
@@ -531,5 +533,38 @@ describe("rubrique Guides (FA-214)", () => {
       expect(links.length, g.file).toBeGreaterThan(0);
       for (const link of links) expect(pages.has(link.href), `${g.file} → ${link.href}`).toBe(true);
     }
+  });
+});
+
+describe("mesure d'audience (FA-217)", () => {
+  it("ne mesure qu'en production et jamais sous /admin ni /compte", () => {
+    expect(shouldMeasure("production", "/vehicules")).toBe(true);
+    for (const env of ["development", "test", undefined]) {
+      expect(shouldMeasure(env, "/")).toBe(false);
+    }
+    for (const path of ["/admin", "/admin/ventes", "/compte", "/compte/reservations/1"]) {
+      expect(shouldMeasure("production", path), path).toBe(false);
+    }
+    expect(isPrivatePath("/compteur")).toBe(false);
+  });
+
+  it("écarte les événements privés et retire les paramètres d'adresse", () => {
+    expect(
+      filterAudienceEvent({ type: "pageview", url: "https://www.fortuna-auto.sn/compte/profil" }),
+    ).toBeNull();
+    expect(
+      filterAudienceEvent({
+        type: "pageview",
+        url: "https://www.fortuna-auto.sn/vehicules?marque=toyota&page=2",
+      }),
+    ).toEqual({ type: "pageview", url: "https://www.fortuna-auto.sn/vehicules" });
+  });
+
+  it("n'ouvre la CSP à aucune origine tierce : les scripts Vercel sont servis par le site", () => {
+    const csp = buildContentSecurityPolicy({ isDev: false });
+    const scriptSrc = /script-src ([^;]+)/.exec(csp)![1]!;
+    const connectSrc = /connect-src ([^;]+)/.exec(csp)![1]!;
+    expect(scriptSrc).not.toMatch(/https?:/);
+    expect(connectSrc).not.toMatch(/vercel/);
   });
 });
