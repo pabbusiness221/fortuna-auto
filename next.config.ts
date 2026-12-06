@@ -36,6 +36,15 @@ const nextConfig: NextConfig = {
     // passe, téléphones et données clients apparaîtraient en clair dans le terminal.
     serverFunctions: false,
   },
+  // Articles de la rubrique Guides (FA-214), lus sur disque par le serveur.
+  outputFileTracingIncludes: {
+    "/guides": ["./content/guides/**/*"],
+    "/guides/**": ["./content/guides/**/*"],
+    "/sitemap.xml": ["./content/guides/**/*"],
+    // Images de partage (FA-216) : logo lu sur disque si l'image est générée à la demande.
+    "/**/opengraph-image*": ["./public/logos/fortuna-auto-logo-complet.jpg"],
+    "/**/twitter-image*": ["./public/logos/fortuna-auto-logo-complet.jpg"],
+  },
   partialPrefetching: true,
   // Ne pas annoncer la technologie du serveur.
   poweredByHeader: false,

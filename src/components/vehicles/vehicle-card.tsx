@@ -36,7 +36,7 @@ interface VehicleCardProps {
   vehicle: VehicleCardData;
   /** Adresse de la fiche (FA-146) : toute la carte devient cliquable. */
   href?: string;
-  /** Première carte visible : photo chargée en priorité (FA-149). */
+  /** Carte visible au chargement : photo non différée, en priorité normale (FA-149, FA-218). */
   eager?: boolean;
 }
 
@@ -58,8 +58,7 @@ export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) 
           alt={vehicle.coverImageAlt ?? title}
           fill
           loading={eager ? "eager" : "lazy"}
-          fetchPriority={eager ? "high" : "auto"}
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:group-hover:scale-100"
         />
         <CommercialStatusBadge

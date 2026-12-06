@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/site/legal-page";
+import { pageMetadata } from "@/features/seo/metadata";
 import { getPublicSettings } from "@/features/site/settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Conditions générales et conditions de réservation",
-  alternates: { canonical: "/conditions" },
-};
+  description:
+    "Conditions générales de FORTUNA AUTO : véhicules et prix affichés, réservation en ligne, acompte, retrait du véhicule au point de vente et contact.",
+  path: "/conditions",
+});
 
 /**
  * Conditions générales et conditions de réservation (FA-029, section 4.11). Ne reprend que les

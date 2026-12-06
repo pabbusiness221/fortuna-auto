@@ -2,10 +2,12 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 
 import { Logo } from "@/components/layout/logo";
+import { brandPath } from "@/features/catalogue/brands";
 import type { PublicSettings } from "@/features/site/settings";
 import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
 
-import { CUSTOMER_AREA, LEGAL_NAV, MAIN_NAV } from "./navigation";
+import { CUSTOMER_AREA, LEGAL_NAV, MAIN_NAV, SECONDARY_NAV } from "./navigation";
+import { SocialLinksList } from "./social-links";
 
 /** Année du copyright : calculée une fois par jour, la page reste prérendue. */
 async function currentYear() {
@@ -15,7 +17,14 @@ async function currentYear() {
 }
 
 /** Pied de page (FA-023) : coordonnées (section 4.1, point 14), navigation et pages légales. */
-export async function SiteFooter({ settings }: { settings: PublicSettings }) {
+export async function SiteFooter({
+  settings,
+  brands,
+}: {
+  settings: PublicSettings;
+  /** Marques ayant au moins un véhicule publié (FA-212). */
+  brands: { slug: string; name: string }[];
+}) {
   const year = await currentYear();
 
   return (
@@ -31,7 +40,7 @@ export async function SiteFooter({ settings }: { settings: PublicSettings }) {
         <nav aria-label="Pages du site">
           <h2 className="text-brand-gold text-xs font-bold tracking-[0.25em] uppercase">Le site</h2>
           <ul className="mt-4 space-y-2 text-sm">
-            {[...MAIN_NAV, CUSTOMER_AREA].map((item) => (
+            {[...MAIN_NAV, ...SECONDARY_NAV, CUSTOMER_AREA].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="text-white/75 hover:text-white">
                   {item.label}
@@ -73,6 +82,7 @@ export async function SiteFooter({ settings }: { settings: PublicSettings }) {
               <li className="whitespace-pre-line">{settings.openingHours}</li>
             )}
           </ul>
+          <SocialLinksList links={settings.social} companyName={settings.companyName} />
         </div>
 
         <nav aria-label="Informations légales">
@@ -90,6 +100,19 @@ export async function SiteFooter({ settings }: { settings: PublicSettings }) {
           </ul>
         </nav>
       </div>
+      {brands.length > 0 && (
+        <nav aria-label="Voitures par marque" className="border-t border-white/10">
+          <ul className="container-page flex flex-wrap gap-x-4 gap-y-2 py-5 text-sm">
+            {brands.map((b) => (
+              <li key={b.slug}>
+                <Link href={brandPath(b.slug)} className="text-white/60 hover:text-white">
+                  Voitures {b.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <div className="border-t border-white/10">
         <p className="container-page py-5 text-xs text-white/55">
           © {year} {settings.legalName ?? settings.companyName}. Vente · Courtage · Importation.

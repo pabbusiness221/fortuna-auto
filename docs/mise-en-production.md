@@ -1,4 +1,4 @@
-# Mise en production (EPIC 17 : FA-166 à FA-170, FA-174, FA-175)
+# Mise en production (EPIC 17 : FA-166 à FA-170, FA-174, FA-175, FA-219)
 
 À dérouler dans l'ordre, à chaque mise en ligne (section 16 du cahier des charges). Les étapes
 marquées 👤 se font dans les consoles Vercel, Supabase, Resend ou chez le registraire du domaine,
@@ -123,7 +123,9 @@ npm.cmd run verifier:lancement -- https://<domaine>
 Le script contrôle depuis l'extérieur :
 
 - la redirection HTTP vers HTTPS ;
-- l'accueil (disponibilité, temps de réponse, adresse canonique, indexation) ;
+- l'accueil (disponibilité, temps de réponse, adresse canonique, indexation : aucun `noindex`) ;
+- le référencement de l'accueil (FA-219) : données structurées JSON-LD valides, un seul titre
+  H1, image de partage `og:image` en HTTPS qui répond bien par une image ;
 - les en-têtes de sécurité ;
 - `robots.txt` et le plan du site ;
 - les pages publiques et légales ;
@@ -133,8 +135,7 @@ Il échoue si un contrôle bloquant ne passe pas.
 
 Ensuite, à la main :
 
-1. Soumettre `https://<domaine>/sitemap.xml` dans Google Search Console, avec
-   `GOOGLE_SITE_VERIFICATION`.
+1. Déclarer le site aux moteurs de recherche : voir la section 9.
 2. Parcours réel complet :
    1. une demande de contact, puis vérifier l'e-mail interne reçu ;
    2. une réservation : demande, paiement enregistré puis confirmé, et blocage du véhicule ;
@@ -147,3 +148,33 @@ Consigner chaque mise en ligne :
 | Date | Version (commit) | Vérification | Par |
 | ---- | ---------------- | ------------ | --- |
 |      |                  |              |     |
+
+## 9. SEO après lancement (FA-219) 👤
+
+Le site n'est indexable qu'avec `NEXT_PUBLIC_APP_ENV=production` : avant ce réglage, `robots.txt`
+refuse tout et chaque page porte `noindex, nofollow`. Ces démarches se font donc **après** la
+bascule en production et la vérification de la section 8.
+
+1. **Google Search Console** : ajouter la propriété du domaine, la valider (variable
+   `GOOGLE_SITE_VERIFICATION` ou enregistrement DNS), puis soumettre
+   `https://<domaine>/sitemap.xml`. Revenir quelques jours plus tard sur les rapports
+   « Pages » (pages indexées ou exclues) et « Améliorations » (fil d'Ariane, FAQ).
+2. **Bing Webmaster Tools** : importer la propriété depuis Search Console (ou la valider à part),
+   puis soumettre le même plan du site.
+3. **Google Business Profile** : créer ou revendiquer la fiche de l'entreprise. Le nom, l'adresse
+   et le téléphone doivent être **exactement** ceux du site, à la lettre près : nom commercial,
+   téléphone et ville dans **Paramètres → Coordonnées de l'entreprise**, adresse du point de
+   vente dans **Ventes → Paramètres de facturation**. Ajouter l'adresse du site, les horaires
+   (les mêmes que dans Paramètres) et des photos réelles.
+4. **Informations locales du site** : dans Paramètres → Coordonnées de l'entreprise →
+   « Référencement local », renseigner la ville, les horaires d'ouverture, les coordonnées GPS
+   et les réseaux sociaux.
+   Ils alimentent les données structurées (AutoDealer) et le titre des fiches véhicules.
+5. **PageSpeed Insights** (`https://pagespeed.web.dev`) : tester l'accueil, le catalogue et une
+   fiche véhicule, sur mobile. Viser le vert sur les signaux web essentiels (LCP, INP, CLS).
+   Comparer avec Speed Insights dans Vercel, qui mesure les visites réelles.
+6. **Test des résultats enrichis** (`https://search.google.com/test/rich-results`) : tester
+   l'accueil (AutoDealer), une fiche véhicule (Car), la page Importation (FAQ) et un guide publié
+   (Article). Corriger toute erreur signalée.
+7. **Suivi** : publier les guides une fois validés (retirer `draft: true`, mettre `updated`), puis
+   vérifier qu'ils apparaissent dans le plan du site.

@@ -116,6 +116,35 @@ describe("migrations", () => {
   });
 });
 
+describe("données de l'entreprise pour le référencement (FA-209)", () => {
+  it("expose les nouvelles colonnes, vides par défaut, dans la vue publique", async () => {
+    const { rows } = await db.query<Record<string, unknown>>(
+      `select city, latitude, longitude, opening_hours_spec, facebook_url, instagram_url,
+              tiktok_url, youtube_url from public.business_settings_public`,
+    );
+    expect(Object.values(rows[0]!).every((v) => v === null)).toBe(true);
+  });
+
+  it("refuse une adresse non https, des coordonnées isolées ou des horaires mal formés", async () => {
+    for (const set of [
+      "facebook_url = 'http://facebook.com/x'",
+      "latitude = 14.69",
+      "latitude = 95, longitude = 10",
+      `opening_hours_spec = '{"day": "Monday"}'`,
+    ]) {
+      await expect(db.query(`update public.business_settings set ${set}`), set).rejects.toThrow();
+    }
+    await db.query(
+      `update public.business_settings set city = 'Ville', latitude = 14.6928, longitude = -17.4467,
+         opening_hours_spec = '[]', youtube_url = 'https://www.youtube.com/@x'`,
+    );
+    await db.query(
+      `update public.business_settings set city = null, latitude = null, longitude = null,
+         opening_hours_spec = null, youtube_url = null`,
+    );
+  });
+});
+
 describe("cohérence TypeScript ↔ SQL", () => {
   it.each([
     ["commercial_status", COMMERCIAL_STATUSES],

@@ -86,19 +86,20 @@ export default async function HomePage() {
           {/* Grand écran : le texte occupe le premier écran ; seuls le titre et le nombre de
               véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau). */}
           <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-11rem)] lg:flex-col lg:justify-center">
-            <p className="text-brand-gold animate-rise text-xs font-bold tracking-[0.3em] uppercase">
-              Vente · Courtage · Importation
-            </p>
-            <h1 className="font-display-wide animate-rise mt-4 text-4xl leading-[1.05] font-black tracking-tight [--step:1] sm:text-5xl xl:text-6xl">
-              Le véhicule qui vous ressemble,{" "}
-              <span className="text-brand-champagne">sans compromis.</span>
+            {/* Titre de la page (FA-211) : le mot-clé, discret ; l'accroche reste affichée en grand. */}
+            <h1 className="text-brand-gold animate-rise text-xs font-bold tracking-[0.3em] uppercase">
+              Voitures neuves et d&apos;occasion au Sénégal
             </h1>
+            <p className="font-display-wide animate-rise mt-4 text-4xl leading-[1.05] font-black tracking-tight [--step:1] sm:text-5xl xl:text-6xl">
+              La voiture qui vous ressemble,{" "}
+              <span className="text-brand-champagne">sans compromis.</span>
+            </p>
             <p className="font-script text-brand-champagne animate-rise mt-4 text-3xl [--step:2] sm:text-4xl">
               {settings.slogan}
             </p>
             <p className="animate-rise mt-6 max-w-lg text-white/75 [--step:3]">
-              Véhicules neufs et d&apos;occasion, sélectionnés et importés d&apos;Europe,
-              d&apos;Asie, d&apos;Amérique et des Émirats, disponibles au Sénégal.
+              Vente, courtage et importation de véhicules neufs et d&apos;occasion, sélectionnés et
+              importés d&apos;Europe, d&apos;Asie, d&apos;Amérique et des Émirats.
             </p>
             <ContactButtons
               phoneE164={settings.phoneE164}

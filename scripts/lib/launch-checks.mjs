@@ -53,6 +53,35 @@ export function readHeadMeta(html) {
 }
 
 /**
+ * Signaux de référencement d'une page (FA-219) : types JSON-LD, nombre de titres H1
+ * et image de partage (og:image).
+ * @param {string} html
+ * @returns {{ jsonLdTypes: string[], h1Count: number, ogImage: string | null }}
+ */
+export function readSeoSignals(html) {
+  /** @type {string[]} */
+  const jsonLdTypes = [];
+  for (const match of html.matchAll(
+    /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
+  )) {
+    try {
+      const data = JSON.parse(match[1] ?? "");
+      for (const item of Array.isArray(data) ? data : [data]) {
+        if (item && typeof item["@type"] === "string") jsonLdTypes.push(item["@type"]);
+      }
+    } catch {
+      jsonLdTypes.push("invalide");
+    }
+  }
+  const h1Count = (html.match(/<h1[\s>]/gi) ?? []).length;
+  const ogImage =
+    /<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i.exec(html)?.[1] ??
+    /<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:image["']/i.exec(html)?.[1] ??
+    null;
+  return { jsonLdTypes, h1Count, ogImage };
+}
+
+/**
  * Exécute tous les contrôles contre `site` (origine HTTPS).
  * @param {URL} site
  * @param {FetchLike} fetchFn
@@ -117,6 +146,36 @@ export async function runLaunchChecks(site, fetchFn, clock = () => Date.now()) {
       meta.robots === null || !/noindex/i.test(meta.robots),
       meta.robots ?? "pas de directive robots",
     ),
+  );
+
+  // 2 bis. Référencement de l'accueil (FA-219) : données structurées, un seul H1, image de partage.
+  const seo = readSeoSignals(html);
+  results.push(
+    check(
+      "json-ld",
+      "Données structurées (JSON-LD) valides",
+      seo.jsonLdTypes.length > 0 && !seo.jsonLdTypes.includes("invalide"),
+      seo.jsonLdTypes.join(", ") || "absentes",
+    ),
+  );
+  results.push(
+    check("h1", "Un seul titre H1 sur l'accueil", seo.h1Count === 1, `${seo.h1Count} titre(s) H1`),
+  );
+  let ogImageOk = false;
+  let ogImageDetail = "absente";
+  if (seo.ogImage) {
+    try {
+      const image = await fetchFn(new URL(seo.ogImage, site).toString(), { redirect: "manual" });
+      const type = image.headers.get("content-type") ?? "";
+      ogImageOk =
+        /^https:\/\//.test(seo.ogImage) && image.status === 200 && type.startsWith("image/");
+      ogImageDetail = `${seo.ogImage} → HTTP ${image.status} ${type}`.trim();
+    } catch (error) {
+      ogImageDetail = `${seo.ogImage} → ${String(error)}`;
+    }
+  }
+  results.push(
+    check("og-image", "Image de partage (og:image) accessible", ogImageOk, ogImageDetail),
   );
 
   // 3. En-têtes de sécurité (FA-164).

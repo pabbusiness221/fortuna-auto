@@ -32,6 +32,14 @@ export async function saveGeneralSettings(input: GeneralSettingsInput): Promise<
       publication_director: v.publicationDirector,
       wave_account: v.waveAccount,
       orange_money_account: v.orangeMoneyAccount,
+      city: v.city,
+      latitude: v.latitude,
+      longitude: v.longitude,
+      opening_hours_spec: v.openingHoursSpec.length > 0 ? v.openingHoursSpec : null,
+      facebook_url: v.facebookUrl,
+      instagram_url: v.instagramUrl,
+      tiktok_url: v.tiktokUrl,
+      youtube_url: v.youtubeUrl,
     })
     .eq("id", true)
     .select("id")

@@ -12,6 +12,7 @@ import { buildErrorReport, redact, stripQuery } from "@/features/monitoring/repo
 import {
   parseSiteUrl,
   readHeadMeta,
+  readSeoSignals,
   runLaunchChecks,
   summarize,
 } from "../../scripts/lib/launch-checks.mjs";
@@ -27,6 +28,8 @@ const COMPLETE: LaunchData = {
     rccm: "SN-DKR-0000-B-0000",
     address: "Dakar",
     openingHours: "Lun-Sam 9h-19h",
+    city: "Dakar",
+    hasOpeningHoursSpec: true,
     contactEmail: "contact@exemple.sn",
     publicationDirector: "Directeur",
     waveAccount: "+221700000000",
@@ -186,10 +189,15 @@ function fakeSite(overrides: Record<string, () => Response> = {}) {
     "http://fortuna-auto.sn/": () =>
       new Response(null, { status: 308, headers: { location: `${origin}/` } }),
     [`${origin}/`]: () =>
-      new Response(`<head><link rel="canonical" href="${origin}"/></head>`, {
-        status: 200,
-        headers: securityHeaders,
-      }),
+      new Response(
+        `<head><link rel="canonical" href="${origin}"/>` +
+          `<meta property="og:image" content="${origin}/opengraph-image"/></head>` +
+          `<body><h1>Voitures au Sénégal</h1>` +
+          `<script type="application/ld+json">{"@context":"https://schema.org","@type":"AutoDealer"}</script></body>`,
+        { status: 200, headers: securityHeaders },
+      ),
+    [`${origin}/opengraph-image`]: () =>
+      new Response("png", { status: 200, headers: { "content-type": "image/png" } }),
     [`${origin}/robots.txt`]: () =>
       new Response(`User-Agent: *\nAllow: /\nDisallow: /admin\nSitemap: ${origin}/sitemap.xml`),
     [`${origin}/sitemap.xml`]: () =>
@@ -239,6 +247,48 @@ describe("vérification du site en ligne (FA-175)", () => {
         "cron-protected",
       ]),
     );
+  });
+
+  it("détecte un accueil sans données structurées, sans H1 unique ni image de partage (FA-219)", async () => {
+    const results = await runLaunchChecks(
+      site,
+      fakeSite({
+        "https://fortuna-auto.sn/": () =>
+          new Response(
+            '<link rel="canonical" href="https://fortuna-auto.sn"/><h1>A</h1><h1 class="x">B</h1>' +
+              '<script type="application/ld+json">{invalide</script>',
+            { status: 200 },
+          ),
+      }),
+      () => 0,
+    );
+    const failed = results.filter((r) => r.status === "fail").map((r) => r.id);
+    expect(failed).toEqual(expect.arrayContaining(["json-ld", "h1", "og-image"]));
+    expect(results.find((r) => r.id === "h1")?.detail).toBe("2 titre(s) H1");
+  });
+
+  it("refuse une image de partage introuvable ou qui n'est pas une image", async () => {
+    const results = await runLaunchChecks(
+      site,
+      fakeSite({
+        "https://fortuna-auto.sn/opengraph-image": () => new Response("page", { status: 404 }),
+      }),
+      () => 0,
+    );
+    expect(results.find((r) => r.id === "og-image")?.status).toBe("fail");
+  });
+
+  it("lit les signaux de référencement quel que soit l'ordre des attributs", () => {
+    expect(
+      readSeoSignals(
+        '<meta content="https://a.sn/og.png" property="og:image">' +
+          '<script type="application/ld+json">[{"@type":"Article"},{"@type":"BreadcrumbList"}]</script>',
+      ),
+    ).toEqual({
+      jsonLdTypes: ["Article", "BreadcrumbList"],
+      h1Count: 0,
+      ogImage: "https://a.sn/og.png",
+    });
   });
 
   it("signale une page d'accueil lente comme avertissement", async () => {

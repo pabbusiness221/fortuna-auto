@@ -4,18 +4,20 @@ import { Suspense } from "react";
 
 import { ContactButtons } from "@/components/layout/contact-buttons";
 import { Section } from "@/components/layout/section";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactForm } from "@/components/site/contact-form";
 import { ToComplete } from "@/components/site/legal-page";
 import { PageHero } from "@/components/site/page-hero";
+import { pageMetadata } from "@/features/seo/metadata";
 import { getPublicSettings } from "@/features/site/settings";
 import { subjectForVehicle } from "@/schemas/contact";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description:
-    "Contactez FORTUNA AUTO par WhatsApp, par téléphone ou via le formulaire : achat, réservation, courtage ou importation de véhicule.",
-  alternates: { canonical: "/contact" },
-};
+    "Contactez FORTUNA AUTO par WhatsApp, par téléphone ou via le formulaire : achat, réservation, courtage ou importation de voiture.",
+  path: "/contact",
+});
 
 /** Page Contact (FA-026, FA-027, FA-028) et retrait au point de vente (section 4.10). */
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
@@ -23,6 +25,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "Contact", path: "/contact" }]} />
       <PageHero
         eyebrow="Contact"
         title="Parlons de votre projet"

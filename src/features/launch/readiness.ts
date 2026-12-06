@@ -33,6 +33,9 @@ export interface LaunchSettings {
   rccm: string | null;
   address: string | null;
   openingHours: string | null;
+  city: string | null;
+  /** Horaires structurés (jours et heures) renseignés et lisibles. */
+  hasOpeningHoursSpec: boolean;
   contactEmail: string | null;
   publicationDirector: string | null;
   waveAccount: string | null;
@@ -137,6 +140,22 @@ export function evaluateReadiness(data: LaunchData, config: ServerConfig): Readi
           tickets: "FA-208",
           hint: "Adresse dans la facturation, horaires dans les coordonnées.",
           href: billing,
+        },
+        {
+          id: "seo-city",
+          label: "Ville du point de vente",
+          status: recommended(filled(s.city)),
+          tickets: "FA-209",
+          hint: "Recommandée : titres des fiches véhicules et données structurées (référencement local).",
+          href: general,
+        },
+        {
+          id: "seo-hours",
+          label: "Horaires structurés (jours et heures)",
+          status: recommended(s.hasOpeningHoursSpec),
+          tickets: "FA-209",
+          hint: "Recommandés : lus par les moteurs de recherche ; mêmes horaires que la fiche Google Business Profile.",
+          href: general,
         },
         {
           id: "contact-email",

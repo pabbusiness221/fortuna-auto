@@ -16,9 +16,11 @@ import {
   getPublicVehicle,
   listRecentVehicleUrls,
   listSimilarVehicles,
-  type PublicVehicle,
 } from "@/features/catalogue/queries";
+import { brandPath } from "@/features/catalogue/brands";
+import { vehicleDisplayName, vehicleSeoTitle } from "@/features/catalogue/vehicle-title";
 import { referenceFromSlug, vehiclePath, vehicleSlug } from "@/features/catalogue/vehicle-url";
+import { BASE_OPEN_GRAPH, restrictedRobots } from "@/features/seo/metadata";
 import { breadcrumbJsonLd, vehicleJsonLd } from "@/features/seo/structured-data";
 import { getPublicSettings } from "@/features/site/settings";
 import { countryLabel } from "@/features/vehicles/countries";
@@ -40,24 +42,26 @@ export async function generateStaticParams() {
     : [{ slug: PLACEHOLDER_SLUG }];
 }
 
-const titleOf = (v: Pick<PublicVehicle, "brand_name" | "model_name" | "version" | "year">) =>
-  [v.brand_name, v.model_name, v.version, v.year].filter(Boolean).join(" ");
-
 export async function generateMetadata({
   params,
 }: PageProps<"/vehicules/[slug]">): Promise<Metadata> {
   const reference = referenceFromSlug((await params).slug);
-  const result = reference ? await getPublicVehicle(reference) : null;
+  const [result, settings] = await Promise.all([
+    reference ? getPublicVehicle(reference) : null,
+    getPublicSettings(),
+  ]);
   if (!result?.ok || !result.data)
-    return { title: "Véhicule introuvable", robots: { index: false } };
+    return { title: "Véhicule introuvable", robots: restrictedRobots({ follow: true }) };
 
   const { vehicle, images } = result.data;
-  const title = titleOf(vehicle);
+  const name = vehicleDisplayName(vehicle);
+  const title = vehicleSeoTitle(vehicle, settings.city);
   const price = formatMoney(vehicle.price_minor, {
     code: vehicle.currency_code,
     decimals: vehicle.currency_decimals,
   });
-  const description = `${title}, ${conditionLabels[vehicle.condition].toLowerCase()}, ${fuelLabels[vehicle.fuel].toLowerCase()}, ${transmissionLabels[vehicle.transmission].toLowerCase()} : ${price}. Réf. ${vehicle.reference}.`;
+  const condition = vehicle.condition === "new" ? "neuve" : "d'occasion";
+  const description = `Voiture ${condition} ${name}, ${fuelLabels[vehicle.fuel].toLowerCase()}, ${transmissionLabels[vehicle.transmission].toLowerCase()} : ${price}. Réf. ${vehicle.reference}. À voir chez ${settings.companyName}${settings.city ? ` à ${settings.city}` : ""}, au Sénégal.`;
   const cover = vehicleImageUrl(images[0]?.storage_path ?? vehicle.cover_image_path);
 
   return {
@@ -65,11 +69,11 @@ export async function generateMetadata({
     description,
     alternates: { canonical: vehiclePath(vehicle) },
     openGraph: {
-      type: "website",
+      ...BASE_OPEN_GRAPH,
       title,
       description,
       url: vehiclePath(vehicle),
-      images: cover === PLACEHOLDER_IMAGE ? undefined : [{ url: cover, alt: title }],
+      images: cover === PLACEHOLDER_IMAGE ? undefined : [{ url: cover, alt: name }],
     },
   };
 }
@@ -102,7 +106,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
   // Titre modifié depuis : l'ancienne adresse redirige définitivement vers la nouvelle (FA-146).
   if (slug !== vehicleSlug(vehicle)) permanentRedirect(vehiclePath(vehicle));
 
-  const title = titleOf(vehicle);
+  const title = vehicleDisplayName(vehicle);
   const pageUrl = new URL(vehiclePath(vehicle), publicEnv().NEXT_PUBLIC_SITE_URL).toString();
   const whatsapp = whatsappLink(
     settings.phoneE164,
@@ -197,7 +201,15 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <p className="text-brand-gray-dark/60 mt-1 text-sm">Réf. {vehicle.reference}</p>
+            <p className="text-brand-gray-dark/60 mt-1 text-sm">
+              Réf. {vehicle.reference} ·{" "}
+              <Link
+                href={brandPath(vehicle.brand_slug)}
+                className="hover:text-brand-black underline underline-offset-2"
+              >
+                Toutes les voitures {vehicle.brand_name}
+              </Link>
+            </p>
           </header>
 
           <Price

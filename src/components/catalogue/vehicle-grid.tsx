@@ -10,7 +10,11 @@ export function VehicleGrid({
   eagerFirst = false,
 }: {
   vehicles: PublicVehicleSummary[];
-  /** La première ligne est visible au chargement : photos prioritaires (FA-149). */
+  /**
+   * La première ligne est visible au chargement : ses photos ne sont pas différées (FA-149).
+   * Elles restent en priorité normale : seule l'image principale de la page (bannière
+   * d'accueil, première photo d'une fiche) est demandée en priorité haute (FA-218).
+   */
   eagerFirst?: boolean;
 }) {
   return (

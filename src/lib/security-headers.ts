@@ -6,6 +6,12 @@
  * l'hydratation, d'où `'unsafe-inline'` sur script-src ; le risque XSS reste contenu par React
  * (échappement systématique) et par l'absence de tout script tiers. `'unsafe-eval'` n'est
  * ajouté qu'en développement (rechargement à chaud).
+ *
+ * Mesure d'audience (FA-217) : en production, Vercel Web Analytics et Speed Insights chargent
+ * leurs scripts et envoient leurs mesures sur le domaine du site lui-même (`/_vercel/insights`,
+ * `/_vercel/speed-insights`), couverts par `'self'`. Aucune origine tierce n'est donc ouverte ;
+ * les versions « debug » servies par va.vercel-scripts.com ne sont jamais chargées, la mesure
+ * étant désactivée hors production.
  */
 
 type HeaderOptions = {

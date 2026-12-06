@@ -1,4 +1,5 @@
 import type { PublicVehicle } from "@/features/catalogue/queries";
+import { filledSocialLinks } from "@/features/site/business-profile";
 import type { PublicSettings } from "@/features/site/settings";
 import { fuelLabels, transmissionLabels } from "@/features/vehicles/status";
 import { minorToDecimalString } from "@/utils/money";
@@ -41,12 +42,32 @@ export function dealerJsonLd(settings: PublicSettings, siteUrl: string): JsonLd 
     image: absolute("/logos/fortuna-auto-logo-complet.jpg", siteUrl),
     telephone: settings.phoneE164,
     email: settings.contactEmail,
-    address: settings.address
-      ? { "@type": "PostalAddress", streetAddress: settings.address, addressCountry: "SN" }
-      : { "@type": "PostalAddress", addressCountry: "SN" },
+    address: compact({
+      "@type": "PostalAddress",
+      streetAddress: settings.address,
+      addressLocality: settings.city,
+      addressCountry: "SN",
+    }),
+    geo: settings.geo
+      ? {
+          "@type": "GeoCoordinates",
+          latitude: settings.geo.latitude,
+          longitude: settings.geo.longitude,
+        }
+      : undefined,
+    openingHoursSpecification: settings.openingHoursSpec?.map((slot) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: `https://schema.org/${slot.day}`,
+      opens: slot.opens,
+      closes: slot.closes,
+    })),
+    sameAs: nonEmpty(filledSocialLinks(settings.social).map((link) => link.url)),
     areaServed: { "@type": "Country", name: "Sénégal" },
   });
 }
+
+/** Un tableau vide est omis, comme une valeur absente. */
+const nonEmpty = <T>(items: T[]): T[] | undefined => (items.length > 0 ? items : undefined);
 
 const AVAILABILITY: Record<PublicVehicle["commercial_status"], string> = {
   available: "https://schema.org/InStock",
@@ -112,6 +133,59 @@ export function vehicleJsonLd(
       availability: AVAILABILITY[vehicle.commercial_status],
       seller: { "@id": absolute("/#entreprise", options.siteUrl) },
     },
+  });
+}
+
+/** Liste des véhicules affichés sur une page (ItemList), dans l'ordre d'affichage. */
+export function vehicleListJsonLd(
+  items: { name: string; path: string }[],
+  options: { name: string; siteUrl: string; offset?: number },
+): JsonLd | null {
+  if (items.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: options.name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: (options.offset ?? 0) + i + 1,
+      name: item.name,
+      url: absolute(item.path, options.siteUrl),
+    })),
+  };
+}
+
+/** Questions fréquentes (FAQPage), avec le texte exact affiché sur la page. */
+export function faqJsonLd(items: { question: string; answer: string }[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
+/** Article de la rubrique Guides (Article), publié par l'entreprise. */
+export function articleJsonLd(
+  article: { title: string; description: string; date: string; updated?: string; path: string },
+  siteUrl: string,
+): JsonLd {
+  const organization = { "@id": absolute("/#entreprise", siteUrl) };
+  return compact({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.description,
+    datePublished: article.date,
+    dateModified: article.updated ?? article.date,
+    mainEntityOfPage: absolute(article.path, siteUrl),
+    inLanguage: "fr-SN",
+    author: organization,
+    publisher: organization,
   });
 }
 

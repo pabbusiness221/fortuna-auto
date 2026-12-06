@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/site/legal-page";
+import { pageMetadata } from "@/features/seo/metadata";
 import { getPublicSettings } from "@/features/site/settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Politique de confidentialité et de cookies",
-  alternates: { canonical: "/confidentialite" },
-};
+  description:
+    "Comment FORTUNA AUTO collecte, utilise et protège vos données personnelles : responsable du traitement, hébergement, cookies et exercice de vos droits.",
+  path: "/confidentialite",
+});
 
 /**
  * Politique de confidentialité et de cookies (FA-029, sections 4.11 et 14.4). Les durées de
@@ -59,6 +62,18 @@ export default async function ConfidentialitePage() {
           du Sénégal. Ce transfert est encadré conformément à la réglementation sénégalaise sur la
           protection des données personnelles et examiné avec la Commission de protection des
           données personnelles (CDP).
+        </p>
+      </section>
+
+      <section>
+        <h2>Mesure d&apos;audience</h2>
+        <p>
+          Pour améliorer le site, nous utilisons Vercel Web Analytics et Vercel Speed Insights, des
+          outils de mesure d&apos;audience et de performance sans cookie : ils ne déposent aucun
+          traceur sur votre appareil et ne servent pas à vous identifier. Ils comptent les pages
+          consultées (adresse de la page, sans ses paramètres), le type d&apos;appareil, le
+          navigateur et le pays, et mesurent la vitesse d&apos;affichage. Aucune mesure n&apos;est
+          réalisée dans l&apos;espace client ni dans l&apos;administration.
         </p>
       </section>
 

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { parseOpeningHoursSpec } from "@/features/site/business-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 import type { LaunchData } from "./readiness";
@@ -11,6 +12,8 @@ type SettingsRow = {
   rccm: string | null;
   address: string | null;
   opening_hours: string | null;
+  city: string | null;
+  opening_hours_spec: unknown;
   contact_email: string | null;
   publication_director: string | null;
   wave_account: string | null;
@@ -33,7 +36,7 @@ export async function getLaunchData(): Promise<LaunchData | null> {
     supabase
       .from("business_settings")
       .select(
-        "legal_name, legal_form, ninea, rccm, address, opening_hours, contact_email, publication_director, wave_account, orange_money_account, deposit_default_xof_minor, reservation_validity_hours, payment_delay_hours, cancellation_terms, refund_terms, invoice_tax_mention",
+        "legal_name, legal_form, ninea, rccm, address, opening_hours, city, opening_hours_spec, contact_email, publication_director, wave_account, orange_money_account, deposit_default_xof_minor, reservation_validity_hours, payment_delay_hours, cancellation_terms, refund_terms, invoice_tax_mention",
       )
       .maybeSingle<SettingsRow>(),
     supabase.from("deposit_tiers").select("id", { count: "exact", head: true }),
@@ -57,6 +60,8 @@ export async function getLaunchData(): Promise<LaunchData | null> {
       rccm: s.rccm,
       address: s.address,
       openingHours: s.opening_hours,
+      city: s.city,
+      hasOpeningHoursSpec: parseOpeningHoursSpec(s.opening_hours_spec) !== null,
       contactEmail: s.contact_email,
       publicationDirector: s.publication_director,
       waveAccount: s.wave_account,

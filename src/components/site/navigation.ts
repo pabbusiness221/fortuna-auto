@@ -4,9 +4,13 @@ export const MAIN_NAV = [
   { href: "/importation", label: "Importation" },
   { href: "/courtage", label: "Courtage" },
   { href: "/services", label: "Services" },
+  { href: "/guides", label: "Guides" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ] as const;
+
+/** Pages de contenu reliées depuis le pied de page (FA-212). */
+export const SECONDARY_NAV = [{ href: "/marques", label: "Marques" }] as const;
 
 /** Espace client (EPIC 18) : sans session, le visiteur est dirigé vers l'accès par code e-mail. */
 export const CUSTOMER_AREA = { href: "/compte", label: "Espace client" } as const;
