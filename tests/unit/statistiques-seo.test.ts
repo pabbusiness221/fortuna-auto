@@ -187,6 +187,14 @@ describe("paramètres et témoignages (FA-134)", () => {
       publicationDirector: "",
       waveAccount: "",
       orangeMoneyAccount: "",
+      city: "",
+      latitude: "",
+      longitude: "",
+      openingHoursSpec: [],
+      facebookUrl: "",
+      instagramUrl: "",
+      tiktokUrl: "",
+      youtubeUrl: "",
     });
     expect(v).toMatchObject({
       phone: "+221781813043",
@@ -274,6 +282,10 @@ describe("référencement (FA-145 à FA-150)", () => {
     publicationDirector: null,
     cancellationTerms: null,
     refundTerms: null,
+    city: null,
+    geo: null,
+    openingHoursSpec: null,
+    social: { facebook: null, instagram: null, tiktok: null, youtube: null },
   };
 
   it("décrit le concessionnaire sans inventer les données absentes", () => {

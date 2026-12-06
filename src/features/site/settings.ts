@@ -3,6 +3,12 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { CACHE_TAGS, UNAVAILABLE_CACHE_LIFE } from "@/features/catalogue/cache-tags";
+import {
+  parseOpeningHoursSpec,
+  toCoordinate,
+  type OpeningSlot,
+  type SocialLinks,
+} from "@/features/site/business-profile";
 import { businessDefaults } from "@/lib/business-defaults";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 
@@ -26,6 +32,11 @@ export interface PublicSettings {
   /** Conditions d'annulation et de remboursement des réservations (section 4.5). */
   cancellationTerms: string | null;
   refundTerms: string | null;
+  /** Référencement (FA-209) : omis du site et des données structurées s'ils sont vides. */
+  city: string | null;
+  geo: { latitude: number; longitude: number } | null;
+  openingHoursSpec: OpeningSlot[] | null;
+  social: SocialLinks;
 }
 
 const FALLBACK: PublicSettings = {
@@ -42,6 +53,10 @@ const FALLBACK: PublicSettings = {
   publicationDirector: null,
   cancellationTerms: null,
   refundTerms: null,
+  city: null,
+  geo: null,
+  openingHoursSpec: null,
+  social: { facebook: null, instagram: null, tiktok: null, youtube: null },
 };
 
 type Row = {
@@ -58,9 +73,23 @@ type Row = {
   publication_director: string | null;
   cancellation_terms: string | null;
   refund_terms: string | null;
+  city: string | null;
+  latitude: number | string | null;
+  longitude: number | string | null;
+  opening_hours_spec: unknown;
+  facebook_url: string | null;
+  instagram_url: string | null;
+  tiktok_url: string | null;
+  youtube_url: string | null;
 };
 
 const blank = (v: string | null) => (v && v.trim() ? v.trim() : null);
+
+function toGeo(lat: number | string | null, lng: number | string | null): PublicSettings["geo"] {
+  const latitude = toCoordinate(lat);
+  const longitude = toCoordinate(lng);
+  return latitude !== null && longitude !== null ? { latitude, longitude } : null;
+}
 
 export async function getPublicSettings(): Promise<PublicSettings> {
   "use cache";
@@ -69,7 +98,7 @@ export async function getPublicSettings(): Promise<PublicSettings> {
   const { data, error } = await createSupabasePublicClient()
     .from("business_settings_public")
     .select(
-      "company_name, slogan, phone_e164, contact_email, legal_name, legal_form, ninea, rccm, address, opening_hours, publication_director, cancellation_terms, refund_terms",
+      "company_name, slogan, phone_e164, contact_email, legal_name, legal_form, ninea, rccm, address, opening_hours, publication_director, cancellation_terms, refund_terms, city, latitude, longitude, opening_hours_spec, facebook_url, instagram_url, tiktok_url, youtube_url",
     )
     .maybeSingle<Row>();
   if (error || !data) {
@@ -91,6 +120,15 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     publicationDirector: blank(data.publication_director),
     cancellationTerms: blank(data.cancellation_terms),
     refundTerms: blank(data.refund_terms),
+    city: blank(data.city),
+    geo: toGeo(data.latitude, data.longitude),
+    openingHoursSpec: parseOpeningHoursSpec(data.opening_hours_spec),
+    social: {
+      facebook: blank(data.facebook_url),
+      instagram: blank(data.instagram_url),
+      tiktok: blank(data.tiktok_url),
+      youtube: blank(data.youtube_url),
+    },
   };
 }
 

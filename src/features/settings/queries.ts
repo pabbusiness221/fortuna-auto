@@ -1,5 +1,11 @@
 import "server-only";
 
+import {
+  parseOpeningHoursSpec,
+  toCoordinate,
+  type OpeningSlot,
+  type SocialLinks,
+} from "@/features/site/business-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 /** Paramètres généraux lus depuis `business_settings` (lecture réservée au personnel, RLS). */
@@ -12,6 +18,11 @@ export interface GeneralSettings {
   publicationDirector: string | null;
   waveAccount: string | null;
   orangeMoneyAccount: string | null;
+  city: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  openingHoursSpec: OpeningSlot[] | null;
+  social: SocialLinks;
   updatedAt: string | null;
 }
 
@@ -20,7 +31,7 @@ export async function getGeneralSettings(): Promise<GeneralSettings | null> {
   const { data } = await supabase
     .from("business_settings")
     .select(
-      "company_name, slogan, phone_e164, contact_email, opening_hours, publication_director, wave_account, orange_money_account, updated_at",
+      "company_name, slogan, phone_e164, contact_email, opening_hours, publication_director, wave_account, orange_money_account, city, latitude, longitude, opening_hours_spec, facebook_url, instagram_url, tiktok_url, youtube_url, updated_at",
     )
     .maybeSingle<{
       company_name: string;
@@ -31,6 +42,14 @@ export async function getGeneralSettings(): Promise<GeneralSettings | null> {
       publication_director: string | null;
       wave_account: string | null;
       orange_money_account: string | null;
+      city: string | null;
+      latitude: number | string | null;
+      longitude: number | string | null;
+      opening_hours_spec: unknown;
+      facebook_url: string | null;
+      instagram_url: string | null;
+      tiktok_url: string | null;
+      youtube_url: string | null;
       updated_at: string | null;
     }>();
   if (!data) return null;
@@ -43,6 +62,16 @@ export async function getGeneralSettings(): Promise<GeneralSettings | null> {
     publicationDirector: data.publication_director,
     waveAccount: data.wave_account,
     orangeMoneyAccount: data.orange_money_account,
+    city: data.city,
+    latitude: toCoordinate(data.latitude),
+    longitude: toCoordinate(data.longitude),
+    openingHoursSpec: parseOpeningHoursSpec(data.opening_hours_spec),
+    social: {
+      facebook: data.facebook_url,
+      instagram: data.instagram_url,
+      tiktok: data.tiktok_url,
+      youtube: data.youtube_url,
+    },
     updatedAt: data.updated_at,
   };
 }

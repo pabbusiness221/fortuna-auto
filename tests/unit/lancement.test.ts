@@ -27,6 +27,8 @@ const COMPLETE: LaunchData = {
     rccm: "SN-DKR-0000-B-0000",
     address: "Dakar",
     openingHours: "Lun-Sam 9h-19h",
+    city: "Dakar",
+    hasOpeningHoursSpec: true,
     contactEmail: "contact@exemple.sn",
     publicationDirector: "Directeur",
     waveAccount: "+221700000000",
