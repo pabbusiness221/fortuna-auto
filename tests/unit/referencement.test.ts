@@ -329,13 +329,11 @@ describe("titres et descriptions (FA-211)", () => {
     );
   });
 
-  it("raccourcit la version, puis la retire, puis retire la ville au-delà de 60 caractères", () => {
+  it("retire la version entière, puis la ville, au-delà de 60 caractères (FA-220)", () => {
     const long = { ...hilux, version: "Double cabine 2.8 D-4D Légende" };
-    const short = vehicleSeoTitle(long, "Ville");
-    expect(short.length).toBeLessThanOrEqual(60);
-    expect(short).toBe("Toyota Hilux Double cabine 2022 d'occasion à vendre à Ville");
+    expect(vehicleSeoTitle(long, "Ville")).toBe("Toyota Hilux 2022 d'occasion à vendre à Ville");
     expect(vehicleSeoTitle(long, "Une ville au nom vraiment très long")).toBe(
-      "Toyota Hilux Double cabine 2.8 D-4D 2022 d'occasion à vendre",
+      "Toyota Hilux 2022 d'occasion à vendre",
     );
   });
 });
