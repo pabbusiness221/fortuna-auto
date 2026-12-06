@@ -22,7 +22,8 @@ import {
   SITE_TITLE,
   siteRobots,
 } from "@/features/seo/metadata";
-import { dealerJsonLd, vehicleListJsonLd } from "@/features/seo/structured-data";
+import { dealerJsonLd, faqJsonLd, vehicleListJsonLd } from "@/features/seo/structured-data";
+import * as serviceContent from "@/features/site/service-content";
 import type { PublicSettings } from "@/features/site/settings";
 import { generalSettingsSchema } from "@/schemas/settings";
 
@@ -330,7 +331,8 @@ describe("titres et descriptions (FA-211)", () => {
 });
 
 describe("catalogue et pages marques (FA-212)", () => {
-  const seo = (params: Record<string, string | undefined>) => catalogueSeo(parseCatalogueSearch(params));
+  const seo = (params: Record<string, string | undefined>) =>
+    catalogueSeo(parseCatalogueSearch(params));
 
   it("donne à chaque page du catalogue sans filtre son adresse canonique et son titre", () => {
     expect(seo({})).toEqual({
@@ -394,5 +396,34 @@ describe("catalogue et pages marques (FA-212)", () => {
       "2026-12-03T08:00:00Z",
     );
     expect(map.at(-1)?.lastModified).toBe("2026-12-03T08:00:00Z");
+  });
+});
+
+describe("contenu des pages services (FA-213)", () => {
+  const faqs = {
+    importation: serviceContent.IMPORT_FAQ,
+    courtage: serviceContent.BROKERAGE_FAQ,
+    services: serviceContent.SERVICES_FAQ,
+    "a-propos": serviceContent.ABOUT_FAQ,
+  };
+
+  it.each(Object.entries(faqs))("la FAQ %s compte 5 à 8 questions distinctes", (_, items) => {
+    expect(items.length).toBeGreaterThanOrEqual(5);
+    expect(items.length).toBeLessThanOrEqual(8);
+    expect(new Set(items.map((i) => i.question)).size).toBe(items.length);
+  });
+
+  it("n'avance aucun chiffre absent du dépôt (seules les 13 étapes de suivi)", () => {
+    const texts = JSON.stringify(Object.values(serviceContent));
+    expect(texts.replace(/\b13\b/g, "")).not.toMatch(/\d/);
+  });
+
+  it("décrit la FAQ en FAQPage avec le texte affiché", () => {
+    const ld = faqJsonLd(serviceContent.IMPORT_FAQ);
+    expect(ld["@type"]).toBe("FAQPage");
+    expect(ld.mainEntity).toHaveLength(serviceContent.IMPORT_FAQ.length);
+    expect((ld.mainEntity as { acceptedAnswer: { text: string } }[])[0]!.acceptedAnswer.text).toBe(
+      serviceContent.IMPORT_FAQ[0]!.answer,
+    );
   });
 });

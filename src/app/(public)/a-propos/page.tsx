@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { Section } from "@/components/layout/section";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
+import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
 import { pageMetadata } from "@/features/seo/metadata";
+import { ABOUT_FAQ } from "@/features/site/service-content";
 import { getPublicSettings } from "@/features/site/settings";
 
 export const metadata: Metadata = pageMetadata({
@@ -39,6 +42,50 @@ export default async function AProposPage() {
             vos demandes et vous tenir informé de chaque étape, jusqu&apos;à la remise des clés.
           </p>
         </div>
+      </Section>
+
+      <Section
+        tone="muted"
+        eyebrow="Notre façon de travailler"
+        title="Ce sur quoi vous pouvez compter"
+      >
+        <ul className="text-brand-gray-dark grid max-w-4xl gap-6 md:grid-cols-3">
+          <li className="rounded-xl bg-white p-6 shadow-xs">
+            <h3 className="font-display text-brand-black text-lg font-bold">Des fiches claires</h3>
+            <p className="mt-2">
+              Chaque voiture du{" "}
+              <Link href="/vehicules" className="text-brand-gold-deep font-semibold underline">
+                catalogue
+              </Link>{" "}
+              a sa référence, ses caractéristiques, son prix dans sa devise et sa disponibilité.
+            </p>
+          </li>
+          <li className="rounded-xl bg-white p-6 shadow-xs">
+            <h3 className="font-display text-brand-black text-lg font-bold">Un suivi daté</h3>
+            <p className="mt-2">
+              Réservations,{" "}
+              <Link href="/courtage" className="text-brand-gold-deep font-semibold underline">
+                courtage
+              </Link>{" "}
+              et{" "}
+              <Link href="/importation" className="text-brand-gold-deep font-semibold underline">
+                importations
+              </Link>{" "}
+              ont un statut suivi, consultable dans votre espace client.
+            </p>
+          </li>
+          <li className="rounded-xl bg-white p-6 shadow-xs">
+            <h3 className="font-display text-brand-black text-lg font-bold">Un contact direct</h3>
+            <p className="mt-2">
+              WhatsApp, téléphone ou formulaire : un interlocuteur vous répond, et votre voiture
+              vous est remise au point de vente.
+            </p>
+          </li>
+        </ul>
+      </Section>
+
+      <Section eyebrow="Questions fréquentes" title="FORTUNA AUTO en questions">
+        <Faq items={ABOUT_FAQ} />
       </Section>
 
       <ContactCta

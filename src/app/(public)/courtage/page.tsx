@@ -1,10 +1,13 @@
 import { Check } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { Section } from "@/components/layout/section";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
+import { CheckList } from "@/components/site/check-list";
 import { ContactCta } from "@/components/site/contact-cta";
+import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
 import { BrokerageRequestForm } from "@/components/brokerage/brokerage-request-form";
 import { pageMetadata } from "@/features/seo/metadata";
@@ -12,6 +15,11 @@ import { getMyCustomer } from "@/features/account/queries";
 import { getCurrentUser } from "@/features/auth/session";
 import { listOriginCountries } from "@/features/imports/reference-queries";
 import { BROKERAGE_CRITERIA } from "@/features/site/content";
+import {
+  BROKERAGE_DELAY_FACTORS,
+  BROKERAGE_FAQ,
+  BROKERAGE_PROPOSAL_ITEMS,
+} from "@/features/site/service-content";
 
 export const metadata: Metadata = pageMetadata({
   title: "Courtage automobile au Sénégal",
@@ -65,12 +73,44 @@ export default function CourtagePage() {
         </ol>
       </Section>
 
+      <Section
+        eyebrow="La proposition"
+        title="Ce que comprend notre proposition"
+        intro="Pour chaque véhicule retenu, vous savez exactement ce qui vous est proposé avant de décider."
+      >
+        <CheckList items={BROKERAGE_PROPOSAL_ITEMS} />
+      </Section>
+
+      <Section
+        tone="muted"
+        eyebrow="La durée"
+        title="De quoi dépend la durée de la recherche"
+        intro="Nous ne promettons pas de délai standard : il dépend surtout de votre demande et du marché."
+      >
+        <CheckList items={BROKERAGE_DELAY_FACTORS} />
+        <p className="text-brand-gray-dark mt-8 max-w-3xl">
+          La voiture idéale est peut-être déjà disponible :{" "}
+          <Link href="/vehicules" className="text-brand-gold-deep font-semibold underline">
+            parcourez le catalogue
+          </Link>
+          . Si elle se trouve à l&apos;étranger, nous pouvons aussi{" "}
+          <Link href="/importation" className="text-brand-gold-deep font-semibold underline">
+            l&apos;importer jusqu&apos;au Sénégal
+          </Link>
+          .
+        </p>
+      </Section>
+
       <Section id="demande" eyebrow="Formulaire" title="Envoyez votre demande de courtage">
         <div className="max-w-3xl rounded-2xl border bg-white p-6">
           <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
             <BrokerageFormSection />
           </Suspense>
         </div>
+      </Section>
+
+      <Section tone="muted" eyebrow="Questions fréquentes" title="Le courtage en questions">
+        <Faq items={BROKERAGE_FAQ} />
       </Section>
 
       <ContactCta

@@ -156,6 +156,19 @@ export function vehicleListJsonLd(
   };
 }
 
+/** Questions fréquentes (FAQPage), avec le texte exact affiché sur la page. */
+export function faqJsonLd(items: { question: string; answer: string }[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}
+
 /** Fil d'Ariane (BreadcrumbList). */
 export function breadcrumbJsonLd(items: { name: string; path: string }[], siteUrl: string): JsonLd {
   return {

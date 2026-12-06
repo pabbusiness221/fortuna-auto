@@ -5,8 +5,10 @@ import Link from "next/link";
 import { Section } from "@/components/layout/section";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
+import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
 import { pageMetadata } from "@/features/seo/metadata";
+import { SERVICES_FAQ } from "@/features/site/service-content";
 
 export const metadata: Metadata = pageMetadata({
   title: "Vente, importation et courtage de voitures",
@@ -72,7 +74,23 @@ export default function ServicesPage() {
         </ul>
       </Section>
 
-      <Section tone="muted" eyebrow="Remise du véhicule" title="Retrait au point de vente">
+      <Section tone="muted" eyebrow="Comment choisir" title="Quel service pour votre projet ?">
+        <div className="text-brand-gray-dark max-w-3xl space-y-4">
+          <p>
+            Vous avez repéré une voiture au catalogue ? La vente est le chemin le plus court : la
+            fiche détaille ses caractéristiques, son prix et sa disponibilité, et vous pouvez la
+            réserver en ligne lorsqu&apos;elle est disponible au point de vente.
+          </p>
+          <p>
+            Vous savez ce que vous voulez mais ne le trouvez pas ? Le courtage nous confie la
+            recherche, selon vos critères et votre budget. Le modèle se trouve à l&apos;étranger ?
+            L&apos;importation l&apos;achemine jusqu&apos;au Sénégal, avec un suivi daté à chaque
+            étape.
+          </p>
+        </div>
+      </Section>
+
+      <Section eyebrow="Remise du véhicule" title="Retrait au point de vente">
         <p className="text-brand-gray-dark max-w-3xl">
           Les véhicules sont remis au point de vente. Adresse, horaires, documents à fournir et
           modalités de remise des clés :{" "}
@@ -81,6 +99,10 @@ export default function ServicesPage() {
           </Link>
           .
         </p>
+      </Section>
+
+      <Section tone="muted" eyebrow="Questions fréquentes" title="Nos services en questions">
+        <Faq items={SERVICES_FAQ} />
       </Section>
 
       <ContactCta
