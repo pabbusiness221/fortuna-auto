@@ -18,7 +18,11 @@ import {
   listSimilarVehicles,
 } from "@/features/catalogue/queries";
 import { brandPath } from "@/features/catalogue/brands";
-import { vehicleDisplayName, vehicleSeoTitle } from "@/features/catalogue/vehicle-title";
+import {
+  vehicleDisplayName,
+  vehicleSeoDescription,
+  vehicleSeoTitle,
+} from "@/features/catalogue/vehicle-title";
 import { referenceFromSlug, vehiclePath, vehicleSlug } from "@/features/catalogue/vehicle-url";
 import { BASE_OPEN_GRAPH, restrictedRobots } from "@/features/seo/metadata";
 import { breadcrumbJsonLd, vehicleJsonLd } from "@/features/seo/structured-data";
@@ -60,8 +64,16 @@ export async function generateMetadata({
     code: vehicle.currency_code,
     decimals: vehicle.currency_decimals,
   });
-  const condition = vehicle.condition === "new" ? "neuve" : "d'occasion";
-  const description = `Voiture ${condition} ${name}, ${fuelLabels[vehicle.fuel].toLowerCase()}, ${transmissionLabels[vehicle.transmission].toLowerCase()} : ${price}. Réf. ${vehicle.reference}. À voir chez ${settings.companyName}${settings.city ? ` à ${settings.city}` : ""}, au Sénégal.`;
+  const description = vehicleSeoDescription({
+    name,
+    condition: vehicle.condition,
+    fuel: fuelLabels[vehicle.fuel].toLowerCase(),
+    transmission: transmissionLabels[vehicle.transmission].toLowerCase(),
+    price,
+    companyName: settings.companyName,
+    city: settings.city,
+    reference: vehicle.reference,
+  });
   const cover = vehicleImageUrl(images[0]?.storage_path ?? vehicle.cover_image_path);
 
   return {
