@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Section } from "@/components/layout/section";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
 
@@ -38,6 +39,7 @@ const SERVICES = [
 export default function ServicesPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "Services", path: "/services" }]} />
       <PageHero
         eyebrow="Nos services"
         title="Vente, courtage et importation"

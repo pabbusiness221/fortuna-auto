@@ -8,17 +8,24 @@ import { FilterPanel } from "@/components/catalogue/filter-panel";
 import { Pagination } from "@/components/catalogue/pagination";
 import { UnavailableNotice } from "@/components/catalogue/unavailable-notice";
 import { VehicleGrid } from "@/components/catalogue/vehicle-grid";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
+import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/site/page-hero";
 import { Button } from "@/components/ui/button";
 import {
   activeFilterCount,
+  CATALOGUE_PAGE_SIZE,
   catalogueHref,
   pageCount,
   parseCatalogueSearch,
   rawSearchQuery,
 } from "@/features/catalogue/filters";
 import { getCatalogueFacets, searchCatalogue } from "@/features/catalogue/queries";
+import { vehicleDisplayName } from "@/features/catalogue/vehicle-title";
+import { vehiclePath } from "@/features/catalogue/vehicle-url";
+import { vehicleListJsonLd } from "@/features/seo/structured-data";
 import { getPublicSettings } from "@/features/site/settings";
+import { publicEnv } from "@/lib/env";
 
 export const metadata: Metadata = {
   title: "Véhicules neufs et d'occasion",
@@ -31,6 +38,7 @@ export const metadata: Metadata = {
 export default function CataloguePage({ searchParams }: PageProps<"/vehicules">) {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "Véhicules", path: "/vehicules" }]} />
       <PageHero
         eyebrow="Notre catalogue"
         title="Véhicules neufs et d'occasion"
@@ -107,6 +115,10 @@ async function CatalogueResults({
               {results.data.total} véhicule{results.data.total > 1 ? "s" : ""}
               {active > 0 ? " correspondant à votre recherche" : " au catalogue"}
             </p>
+            <VehicleListJsonLd
+              vehicles={results.data.rows}
+              offset={(search.page - 1) * CATALOGUE_PAGE_SIZE}
+            />
             <VehicleGrid vehicles={results.data.rows} eagerFirst />
             <Pagination search={search} total={results.data.total} />
           </>
@@ -114,6 +126,21 @@ async function CatalogueResults({
       </section>
     </div>
   );
+}
+
+/** Véhicules affichés sur la page, en ItemList (FA-210). */
+function VehicleListJsonLd({
+  vehicles,
+  offset,
+}: {
+  vehicles: Parameters<typeof vehiclePath>[0][];
+  offset: number;
+}) {
+  const data = vehicleListJsonLd(
+    vehicles.map((v) => ({ name: vehicleDisplayName(v), path: vehiclePath(v) })),
+    { name: "Catalogue FORTUNA AUTO", siteUrl: publicEnv().NEXT_PUBLIC_SITE_URL, offset },
+  );
+  return data ? <JsonLd data={data} /> : null;
 }
 
 function CatalogueSkeleton() {

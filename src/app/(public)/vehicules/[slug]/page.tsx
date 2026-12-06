@@ -16,8 +16,8 @@ import {
   getPublicVehicle,
   listRecentVehicleUrls,
   listSimilarVehicles,
-  type PublicVehicle,
 } from "@/features/catalogue/queries";
+import { vehicleDisplayName } from "@/features/catalogue/vehicle-title";
 import { referenceFromSlug, vehiclePath, vehicleSlug } from "@/features/catalogue/vehicle-url";
 import { breadcrumbJsonLd, vehicleJsonLd } from "@/features/seo/structured-data";
 import { getPublicSettings } from "@/features/site/settings";
@@ -40,9 +40,6 @@ export async function generateStaticParams() {
     : [{ slug: PLACEHOLDER_SLUG }];
 }
 
-const titleOf = (v: Pick<PublicVehicle, "brand_name" | "model_name" | "version" | "year">) =>
-  [v.brand_name, v.model_name, v.version, v.year].filter(Boolean).join(" ");
-
 export async function generateMetadata({
   params,
 }: PageProps<"/vehicules/[slug]">): Promise<Metadata> {
@@ -52,7 +49,7 @@ export async function generateMetadata({
     return { title: "Véhicule introuvable", robots: { index: false } };
 
   const { vehicle, images } = result.data;
-  const title = titleOf(vehicle);
+  const title = vehicleDisplayName(vehicle);
   const price = formatMoney(vehicle.price_minor, {
     code: vehicle.currency_code,
     decimals: vehicle.currency_decimals,
@@ -102,7 +99,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
   // Titre modifié depuis : l'ancienne adresse redirige définitivement vers la nouvelle (FA-146).
   if (slug !== vehicleSlug(vehicle)) permanentRedirect(vehiclePath(vehicle));
 
-  const title = titleOf(vehicle);
+  const title = vehicleDisplayName(vehicle);
   const pageUrl = new URL(vehiclePath(vehicle), publicEnv().NEXT_PUBLIC_SITE_URL).toString();
   const whatsapp = whatsappLink(
     settings.phoneE164,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Section } from "@/components/layout/section";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
 import { IMPORT_REGIONS, IMPORT_STEPS } from "@/features/site/content";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function ImportationPage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "Importation", path: "/importation" }]} />
       <PageHero
         eyebrow="Importation"
         title="Votre véhicule importé, suivi étape par étape"

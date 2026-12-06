@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { Section } from "@/components/layout/section";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
 import { getPublicSettings } from "@/features/site/settings";
@@ -21,6 +22,7 @@ export default async function AProposPage() {
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "À propos", path: "/a-propos" }]} />
       <PageHero eyebrow="À propos" title={settings.companyName} intro={settings.slogan} />
 
       <Section eyebrow="Qui sommes-nous" title="Vente, courtage et importation automobile">

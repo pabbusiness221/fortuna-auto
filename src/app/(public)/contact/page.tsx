@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { ContactButtons } from "@/components/layout/contact-buttons";
 import { Section } from "@/components/layout/section";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactForm } from "@/components/site/contact-form";
 import { ToComplete } from "@/components/site/legal-page";
 import { PageHero } from "@/components/site/page-hero";
@@ -23,6 +24,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
 
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "Contact", path: "/contact" }]} />
       <PageHero
         eyebrow="Contact"
         title="Parlons de votre projet"

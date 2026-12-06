@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Section } from "@/components/layout/section";
+import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
 import { BrokerageRequestForm } from "@/components/brokerage/brokerage-request-form";
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 export default function CourtagePage() {
   return (
     <>
+      <BreadcrumbJsonLd items={[{ name: "Courtage", path: "/courtage" }]} />
       <PageHero
         eyebrow="Courtage"
         title="Nous trouvons le véhicule qui vous correspond"
