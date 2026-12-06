@@ -51,14 +51,7 @@ export const metadata: Metadata = {
     ...BASE_OPEN_GRAPH,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [
-      {
-        url: "/logos/fortuna-auto-logo-complet.jpg",
-        width: 1080,
-        height: 718,
-        alt: `Logo ${businessDefaults.name}`,
-      },
-    ],
+    // Image de partage : src/app/opengraph-image.tsx (FA-216), variantes par page.
   },
   twitter: { card: "summary_large_image" },
   // Hors production, aucune page n'est indexée (le robots.txt refuse aussi l'exploration).

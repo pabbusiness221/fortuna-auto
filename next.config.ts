@@ -41,6 +41,9 @@ const nextConfig: NextConfig = {
     "/guides": ["./content/guides/**/*"],
     "/guides/**": ["./content/guides/**/*"],
     "/sitemap.xml": ["./content/guides/**/*"],
+    // Images de partage (FA-216) : logo lu sur disque si l'image est générée à la demande.
+    "/**/opengraph-image*": ["./public/logos/fortuna-auto-logo-complet.jpg"],
+    "/**/twitter-image*": ["./public/logos/fortuna-auto-logo-complet.jpg"],
   },
   partialPrefetching: true,
   // Ne pas annoncer la technologie du serveur.
