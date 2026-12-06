@@ -8,16 +8,19 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactForm } from "@/components/site/contact-form";
 import { ToComplete } from "@/components/site/legal-page";
 import { PageHero } from "@/components/site/page-hero";
-import { pageMetadata } from "@/features/seo/metadata";
+import { contactTitle, pageMetadata } from "@/features/seo/metadata";
 import { getPublicSettings } from "@/features/site/settings";
 import { subjectForVehicle } from "@/schemas/contact";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Contact",
-  description:
-    "Contactez FORTUNA AUTO par WhatsApp, par téléphone ou via le formulaire : achat, réservation, courtage ou importation de voiture.",
-  path: "/contact",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  return pageMetadata({
+    title: contactTitle(settings.city),
+    description:
+      "Contactez FORTUNA AUTO par WhatsApp, par téléphone ou via le formulaire : achat, réservation, courtage ou importation de voiture.",
+    path: "/contact",
+  });
+}
 
 /** Page Contact (FA-026, FA-027, FA-028) et retrait au point de vente (section 4.10). */
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {

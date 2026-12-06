@@ -61,3 +61,34 @@ export function pageMetadata(page: { title: string; description: string; path: s
     },
   };
 }
+
+/** Longueur maximale d'un titre de page, avant le suffixe « | FORTUNA AUTO » (FA-223). */
+export const PAGE_TITLE_MAX = 60;
+
+/**
+ * Titres qui citent la ville du point de vente (FA-223). La ville vient des paramètres. On prend la
+ * première forme qui tient en 60 caractères ; sans ville, ou si aucune ne tient, le titre de repli.
+ * La marque n'y figure pas, le modèle de titre ajoutant déjà « | FORTUNA AUTO ».
+ */
+export function titleWithCity(
+  city: string | null,
+  forms: readonly ((city: string) => string)[],
+  fallback: string,
+): string {
+  if (!city) return fallback;
+  return forms.map((form) => form(city)).find((t) => t.length <= PAGE_TITLE_MAX) ?? fallback;
+}
+
+export const contactTitle = (city: string | null) =>
+  titleWithCity(city, [(c) => `Nous contacter à ${c}`], "Contact");
+
+export const aboutTitle = (city: string | null) =>
+  titleWithCity(
+    city,
+    [
+      (c) => `Qui sommes-nous ? Vente et importation de voitures à ${c}`,
+      // Forme courte quand la ville est trop longue pour la forme complète.
+      (c) => `Vente et importation de voitures à ${c}`,
+    ],
+    "À propos",
+  );

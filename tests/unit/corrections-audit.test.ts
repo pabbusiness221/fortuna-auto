@@ -9,6 +9,7 @@ import {
 import { parseCatalogueSearch } from "@/features/catalogue/filters";
 import { CONDITION_PAGES, catalogueSeo, conditionPageOf } from "@/features/seo/catalogue";
 import { buildSitemap } from "@/features/seo/crawl";
+import { aboutTitle, contactTitle, PAGE_TITLE_MAX } from "@/features/seo/metadata";
 import { formatMoney, SALE_CURRENCIES } from "@/utils/money";
 
 // Corrections relevées pendant l'audit du site en ligne (FA-220 à FA-226).
@@ -207,5 +208,32 @@ describe("pages voitures neuves et d'occasion (FA-222)", () => {
     expect(urls.some((e) => e.url.includes("etat=neuf"))).toBe(false);
     const empty = buildSitemap(site, { vehicles: [], brands: [], guides: [] });
     expect(empty.some((e) => e.url.includes("etat="))).toBe(false);
+  });
+});
+
+describe("ville dans les titres Contact et À propos (FA-223)", () => {
+  it("cite la ville renseignée, sans répéter la marque", () => {
+    expect(contactTitle("Sébikotane")).toBe("Nous contacter à Sébikotane");
+    expect(aboutTitle("Dakar")).toBe("Qui sommes-nous ? Vente et importation de voitures à Dakar");
+    for (const title of [contactTitle("Sébikotane"), aboutTitle("Sébikotane")]) {
+      expect(title).not.toContain("FORTUNA");
+    }
+  });
+
+  it("revient aux titres actuels quand la ville est vide", () => {
+    expect(contactTitle(null)).toBe("Contact");
+    expect(contactTitle("")).toBe("Contact");
+    expect(aboutTitle(null)).toBe("À propos");
+  });
+
+  it("ne dépasse jamais 60 caractères avant le suffixe", () => {
+    // Forme complète trop longue (63 caractères) : forme courte, la ville reste citée.
+    expect(aboutTitle("Sébikotane")).toBe("Vente et importation de voitures à Sébikotane");
+    const longCity = "Une commune au nom vraiment très très long";
+    expect(aboutTitle(longCity)).toBe("À propos");
+    for (const city of [null, "Dakar", "Sébikotane", longCity]) {
+      expect(contactTitle(city).length).toBeLessThanOrEqual(PAGE_TITLE_MAX);
+      expect(aboutTitle(city).length).toBeLessThanOrEqual(PAGE_TITLE_MAX);
+    }
   });
 });
