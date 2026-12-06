@@ -5,6 +5,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { brandHeading, groupActiveBrands } from "@/features/catalogue/brands";
 import { parseCatalogueSearch } from "@/features/catalogue/filters";
+import {
+  guideFrontmatterSchema,
+  isListed,
+  isReadable,
+  parseFrontmatter,
+  parseMarkdown,
+  wordCount,
+} from "@/features/guides/markdown";
 import { evaluateReadiness, readServerConfig, type LaunchData } from "@/features/launch/readiness";
 import {
   filledSocialLinks,
@@ -390,6 +398,7 @@ describe("catalogue et pages marques (FA-212)", () => {
         },
       ],
       brands: [{ slug: "toyota", lastModified: "2026-12-03T08:00:00Z" }],
+      guides: [],
     });
     expect(map.find((e) => e.url === `${site}/marques`)).toBeDefined();
     expect(map.find((e) => e.url === `${site}/marques/toyota`)?.lastModified).toBe(
@@ -425,5 +434,102 @@ describe("contenu des pages services (FA-213)", () => {
     expect((ld.mainEntity as { acceptedAnswer: { text: string } }[])[0]!.acceptedAnswer.text).toBe(
       serviceContent.IMPORT_FAQ[0]!.answer,
     );
+  });
+});
+
+describe("rubrique Guides (FA-214)", () => {
+  const article = [
+    "---",
+    'title: "Un titre de guide assez long"',
+    "description: Une description de guide qui dépasse largement les cinquante caractères requis.",
+    "date: 2026-12-06",
+    "draft: true",
+    "---",
+    "Intro avec **gras** et [catalogue](/vehicules).",
+    "",
+    "## Les étapes",
+    "- premier point",
+    "- second point [piège](javascript:alert(1))",
+    "",
+    "1. un",
+    "2. deux",
+  ].join("\n");
+
+  it("lit l'en-tête et le valide", () => {
+    const { data, body } = parseFrontmatter(article);
+    expect(guideFrontmatterSchema.parse(data)).toMatchObject({
+      title: "Un titre de guide assez long",
+      date: "2026-12-06",
+      draft: true,
+    });
+    expect(body.startsWith("Intro")).toBe(true);
+    expect(() => parseFrontmatter("pas d'en-tête")).toThrow();
+    expect(guideFrontmatterSchema.safeParse({ ...data, date: "06/12/2026" }).success).toBe(false);
+  });
+
+  it("convertit le Markdown en blocs sûrs, sans lien dangereux", () => {
+    const blocks = parseMarkdown(parseFrontmatter(article).body);
+    expect(blocks.map((b) => b.type)).toEqual(["paragraph", "heading", "list", "list"]);
+    expect(blocks[0]).toEqual({
+      type: "paragraph",
+      content: [
+        { type: "text", text: "Intro avec " },
+        { type: "strong", text: "gras" },
+        { type: "text", text: " et " },
+        { type: "link", href: "/vehicules", text: "catalogue" },
+        { type: "text", text: "." },
+      ],
+    });
+    expect(blocks[1]).toMatchObject({ level: 2, id: "les-etapes" });
+    expect(JSON.stringify(blocks)).not.toContain("javascript:");
+    expect(blocks[3]).toMatchObject({ ordered: true });
+  });
+
+  it("n'affiche jamais un brouillon dans la liste et le refuse en production", () => {
+    expect(isListed({ draft: true })).toBe(false);
+    expect(isListed({ draft: false })).toBe(true);
+    expect(isReadable({ draft: true }, true)).toBe(false);
+    expect(isReadable({ draft: true }, false)).toBe(true);
+    expect(isReadable({ draft: false }, true)).toBe(true);
+  });
+
+  it("ajoute au plan du site la rubrique et les seuls articles publiés", () => {
+    const site = "https://www.fortuna-auto.sn";
+    const empty = buildSitemap(site, { vehicles: [], brands: [], guides: [] });
+    expect(empty.some((e) => e.url.includes("/guides"))).toBe(false);
+    const map = buildSitemap(site, {
+      vehicles: [],
+      brands: [],
+      guides: [{ slug: "un-guide", date: "2026-12-06", updated: "2026-12-10" }],
+    });
+    expect(map.find((e) => e.url === `${site}/guides`)?.lastModified).toBe("2026-12-10");
+    expect(map.find((e) => e.url === `${site}/guides/un-guide`)?.lastModified).toBe("2026-12-10");
+  });
+
+  const dir = "content/guides";
+  const guides = readdirSync(dir)
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => ({ file: f, ...parseFrontmatter(readFileSync(join(dir, f), "utf8")) }));
+
+  it("fournit trois brouillons valides, sans chiffre inventé", () => {
+    expect(guides).toHaveLength(3);
+    for (const g of guides) {
+      expect(guideFrontmatterSchema.parse(g.data).draft, g.file).toBe(true);
+      // Les numéros de liste Markdown (« 1. ») ne sont pas des données.
+      expect(g.body.replace(/^\s*\d+\.\s/gm, ""), g.file).not.toMatch(/\d/);
+      expect(wordCount(g.body), g.file).toBeGreaterThan(400);
+    }
+  });
+
+  it("ne relie les articles qu'à des pages existantes du site", () => {
+    const pages = new Set(["/vehicules", "/importation", "/courtage", "/services", "/contact"]);
+    for (const g of guides) {
+      const links = parseMarkdown(g.body)
+        .flatMap((b) => (b.type === "paragraph" ? [b.content] : b.type === "list" ? b.items : []))
+        .flat()
+        .filter((i) => i.type === "link");
+      expect(links.length, g.file).toBeGreaterThan(0);
+      for (const link of links) expect(pages.has(link.href), `${g.file} → ${link.href}`).toBe(true);
+    }
   });
 });

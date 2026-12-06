@@ -4,6 +4,7 @@ export const MAIN_NAV = [
   { href: "/importation", label: "Importation" },
   { href: "/courtage", label: "Courtage" },
   { href: "/services", label: "Services" },
+  { href: "/guides", label: "Guides" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ] as const;

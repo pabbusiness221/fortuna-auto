@@ -262,6 +262,7 @@ describe("référencement (FA-145 à FA-150)", () => {
         },
       ],
       brands: [],
+      guides: [],
     });
     expect(map[0]!.url).toBe(`${site}/`);
     expect(map.some((e) => e.url.includes("/admin"))).toBe(false);

@@ -66,15 +66,37 @@ export function buildSitemap(
     })[];
     /** Marques ayant au moins un véhicule publié (FA-212). */
     brands: readonly { slug: string; lastModified: string | null }[];
+    /** Articles publiés, brouillons exclus (FA-214). */
+    guides: readonly { slug: string; date: string; updated?: string }[];
   },
 ): MetadataRoute.Sitemap {
-  const { vehicles, brands } = content;
+  const { vehicles, brands, guides } = content;
   const url = (path: string) => new URL(path, siteUrl).toString();
   return [
     ...PUBLIC_ROUTES.map((r) => ({
       url: url(r.path),
       changeFrequency: r.changeFrequency,
       priority: r.priority,
+    })),
+    // La rubrique n'est listée qu'à partir du premier article publié.
+    ...(guides.length > 0
+      ? [
+          {
+            url: url("/guides"),
+            lastModified: guides
+              .map((g) => g.updated ?? g.date)
+              .sort()
+              .at(-1),
+            changeFrequency: "weekly" as const,
+            priority: 0.6,
+          },
+        ]
+      : []),
+    ...guides.map((g) => ({
+      url: url(`/guides/${g.slug}`),
+      lastModified: g.updated ?? g.date,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     })),
     ...brands.map((b) => ({
       url: url(brandPath(b.slug)),

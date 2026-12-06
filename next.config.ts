@@ -36,6 +36,12 @@ const nextConfig: NextConfig = {
     // passe, téléphones et données clients apparaîtraient en clair dans le terminal.
     serverFunctions: false,
   },
+  // Articles de la rubrique Guides (FA-214), lus sur disque par le serveur.
+  outputFileTracingIncludes: {
+    "/guides": ["./content/guides/**/*"],
+    "/guides/**": ["./content/guides/**/*"],
+    "/sitemap.xml": ["./content/guides/**/*"],
+  },
   partialPrefetching: true,
   // Ne pas annoncer la technologie du serveur.
   poweredByHeader: false,

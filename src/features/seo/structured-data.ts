@@ -169,6 +169,26 @@ export function faqJsonLd(items: { question: string; answer: string }[]): JsonLd
   };
 }
 
+/** Article de la rubrique Guides (Article), publié par l'entreprise. */
+export function articleJsonLd(
+  article: { title: string; description: string; date: string; updated?: string; path: string },
+  siteUrl: string,
+): JsonLd {
+  const organization = { "@id": absolute("/#entreprise", siteUrl) };
+  return compact({
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.description,
+    datePublished: article.date,
+    dateModified: article.updated ?? article.date,
+    mainEntityOfPage: absolute(article.path, siteUrl),
+    inLanguage: "fr-SN",
+    author: organization,
+    publisher: organization,
+  });
+}
+
 /** Fil d'Ariane (BreadcrumbList). */
 export function breadcrumbJsonLd(items: { name: string; path: string }[], siteUrl: string): JsonLd {
   return {
