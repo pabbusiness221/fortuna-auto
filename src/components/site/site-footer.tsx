@@ -7,6 +7,7 @@ import type { PublicSettings } from "@/features/site/settings";
 import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
 
 import { CUSTOMER_AREA, LEGAL_NAV, MAIN_NAV, SECONDARY_NAV } from "./navigation";
+import { SocialLinksList } from "./social-links";
 
 /** Année du copyright : calculée une fois par jour, la page reste prérendue. */
 async function currentYear() {
@@ -81,6 +82,7 @@ export async function SiteFooter({
               <li className="whitespace-pre-line">{settings.openingHours}</li>
             )}
           </ul>
+          <SocialLinksList links={settings.social} companyName={settings.companyName} />
         </div>
 
         <nav aria-label="Informations légales">
