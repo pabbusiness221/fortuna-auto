@@ -1,7 +1,9 @@
 import type { MetadataRoute } from "next";
 
 import { brandPath } from "@/features/catalogue/brands";
+import { catalogueHref, CONDITION_PARAMS } from "@/features/catalogue/filters";
 import { vehiclePath, type VehicleUrlParts } from "@/features/catalogue/vehicle-url";
+import type { VehicleCondition } from "@/features/vehicles/status";
 
 /**
  * Indexation du site (FA-147, FA-148). Seul l'environnement de production est indexable :
@@ -57,10 +59,18 @@ export function buildRobots(siteUrl: string, indexable: boolean): MetadataRoute.
 const lastModifiedOf = (item: { updated_at?: string | null; published_at: string | null }) =>
   item.updated_at ?? item.published_at ?? undefined;
 
+/** Date la plus récente d'une liste (dates ISO, comparables comme du texte). */
+const latest = (dates: readonly (string | undefined)[]) =>
+  dates
+    .filter((d): d is string => d !== undefined)
+    .sort()
+    .at(-1);
+
 export function buildSitemap(
   siteUrl: string,
   content: {
     vehicles: readonly (VehicleUrlParts & {
+      condition: VehicleCondition;
       published_at: string | null;
       updated_at?: string | null;
     })[];
@@ -78,15 +88,25 @@ export function buildSitemap(
       changeFrequency: r.changeFrequency,
       priority: r.priority,
     })),
+    // Pages « voitures neuves » et « voitures d'occasion » (FA-222), seulement si non vides.
+    ...(Object.entries(CONDITION_PARAMS) as [keyof typeof CONDITION_PARAMS, VehicleCondition][])
+      .map(([param, condition]) => ({
+        param,
+        matching: vehicles.filter((v) => v.condition === condition),
+      }))
+      .filter(({ matching }) => matching.length > 0)
+      .map(({ param, matching }) => ({
+        url: url(catalogueHref({ etat: param })),
+        lastModified: latest(matching.map(lastModifiedOf)),
+        changeFrequency: "daily" as const,
+        priority: 0.9,
+      })),
     // La rubrique n'est listée qu'à partir du premier article publié.
     ...(guides.length > 0
       ? [
           {
             url: url("/guides"),
-            lastModified: guides
-              .map((g) => g.updated ?? g.date)
-              .sort()
-              .at(-1),
+            lastModified: latest(guides.map((g) => g.updated ?? g.date)),
             changeFrequency: "weekly" as const,
             priority: 0.6,
           },

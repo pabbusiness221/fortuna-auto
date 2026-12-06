@@ -258,6 +258,7 @@ describe("référencement (FA-145 à FA-150)", () => {
           model_name: "Hilux",
           version: "Double cabine 2.8 D-4D",
           year: 2022,
+          condition: "used",
           published_at: "2026-12-01T10:00:00Z",
         },
       ],

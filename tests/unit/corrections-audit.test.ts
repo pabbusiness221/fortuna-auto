@@ -6,6 +6,9 @@ import {
   vehicleSeoDescription,
   vehicleSeoTitle,
 } from "@/features/catalogue/vehicle-title";
+import { parseCatalogueSearch } from "@/features/catalogue/filters";
+import { CONDITION_PAGES, catalogueSeo, conditionPageOf } from "@/features/seo/catalogue";
+import { buildSitemap } from "@/features/seo/crawl";
 import { formatMoney, SALE_CURRENCIES } from "@/utils/money";
 
 // Corrections relevées pendant l'audit du site en ligne (FA-220 à FA-226).
@@ -117,5 +120,92 @@ describe("description des fiches véhicules (FA-221)", () => {
       if (name.length < 100)
         expect(description.length).toBeLessThanOrEqual(VEHICLE_DESCRIPTION_MAX);
     }
+  });
+});
+
+describe("pages voitures neuves et d'occasion (FA-222)", () => {
+  const seo = (params: Record<string, string | undefined>, total?: number | null) =>
+    catalogueSeo(parseCatalogueSearch(params), total);
+
+  it("fait de /vehicules?etat=occasion une page indexable à part entière", () => {
+    expect(seo({ etat: "occasion" }, 3)).toEqual({
+      title: "Voitures d'occasion au Sénégal",
+      description: CONDITION_PAGES.occasion.description,
+      canonical: "/vehicules?etat=occasion",
+      indexable: true,
+      heading: "Voitures d'occasion",
+      intro: CONDITION_PAGES.occasion.intro,
+      breadcrumb: [
+        { name: "Véhicules", path: "/vehicules" },
+        { name: "Occasion", path: "/vehicules?etat=occasion" },
+      ],
+    });
+  });
+
+  it("fait de même pour /vehicules?etat=neuf", () => {
+    expect(seo({ etat: "neuf" }, 1)).toMatchObject({
+      title: "Voitures neuves au Sénégal",
+      canonical: "/vehicules?etat=neuf",
+      indexable: true,
+      heading: "Voitures neuves",
+      breadcrumb: [
+        { name: "Véhicules", path: "/vehicules" },
+        { name: "Neuf", path: "/vehicules?etat=neuf" },
+      ],
+    });
+  });
+
+  it("donne à la page 2 sa propre adresse canonique et son titre", () => {
+    expect(seo({ etat: "occasion", page: "2" }, 12)).toMatchObject({
+      title: "Voitures d'occasion au Sénégal – page 2",
+      canonical: "/vehicules?etat=occasion&page=2",
+      indexable: true,
+    });
+  });
+
+  it("restreint toute autre combinaison de filtres, canonique vers /vehicules", () => {
+    for (const params of [
+      { etat: "occasion", marque: "toyota" },
+      { etat: "neuf", carburant: "diesel" },
+      { etat: "occasion", tri: "prix-croissant" },
+    ]) {
+      expect(conditionPageOf(parseCatalogueSearch(params))).toBeNull();
+      expect(seo(params, 5)).toMatchObject({ canonical: "/vehicules", indexable: false });
+    }
+  });
+
+  it("garde une page par état sans véhicule accessible mais non indexée", () => {
+    expect(seo({ etat: "neuf" }, 0).indexable).toBe(false);
+    // Nombre inconnu (lecture indisponible) : la page n'est pas désindexée pour autant.
+    expect(seo({ etat: "neuf" }, null).indexable).toBe(true);
+  });
+
+  it("écrit des descriptions de 140 à 160 caractères, sans chiffre", () => {
+    for (const page of Object.values(CONDITION_PAGES)) {
+      expect(page.description.length).toBeGreaterThanOrEqual(140);
+      expect(page.description.length).toBeLessThanOrEqual(160);
+      expect(`${page.description} ${page.intro}`).not.toMatch(/\d/);
+    }
+  });
+
+  it("n'ajoute au plan du site que les pages par état qui listent un véhicule", () => {
+    const site = "https://www.fortuna-auto.sn";
+    const vehicle = {
+      reference: "VEH-2026-00004",
+      brand_name: "Toyota",
+      model_name: "Hilux",
+      version: null,
+      year: 2022,
+      condition: "used",
+      published_at: "2026-12-01T10:00:00Z",
+      updated_at: "2026-12-03T08:00:00Z",
+    } as const;
+    const urls = buildSitemap(site, { vehicles: [vehicle], brands: [], guides: [] });
+    expect(urls.find((e) => e.url === `${site}/vehicules?etat=occasion`)?.lastModified).toBe(
+      "2026-12-03T08:00:00Z",
+    );
+    expect(urls.some((e) => e.url.includes("etat=neuf"))).toBe(false);
+    const empty = buildSitemap(site, { vehicles: [], brands: [], guides: [] });
+    expect(empty.some((e) => e.url.includes("etat="))).toBe(false);
   });
 });
