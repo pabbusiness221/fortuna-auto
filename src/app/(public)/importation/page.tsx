@@ -4,14 +4,15 @@ import { Section } from "@/components/layout/section";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
+import { pageMetadata } from "@/features/seo/metadata";
 import { IMPORT_REGIONS, IMPORT_STEPS } from "@/features/site/content";
 
-export const metadata: Metadata = {
-  title: "Importation automobile",
+export const metadata: Metadata = pageMetadata({
+  title: "Importation de voitures au Sénégal",
   description:
-    "FORTUNA AUTO importe votre véhicule depuis l'Europe, l'Asie, l'Amérique ou les Émirats arabes unis, et suit chaque étape jusqu'à la remise au Sénégal.",
-  alternates: { canonical: "/importation" },
-};
+    "FORTUNA AUTO importe votre voiture depuis l'Europe, l'Asie, l'Amérique ou les Émirats arabes unis et suit chaque étape jusqu'à sa remise au Sénégal.",
+  path: "/importation",
+});
 
 /** Service d'importation (FA-025, section 4.7). */
 export default function ImportationPage() {
@@ -20,7 +21,7 @@ export default function ImportationPage() {
       <BreadcrumbJsonLd items={[{ name: "Importation", path: "/importation" }]} />
       <PageHero
         eyebrow="Importation"
-        title="Votre véhicule importé, suivi étape par étape"
+        title="Votre voiture importée, suivie étape par étape"
         intro={`Nous importons votre véhicule depuis ${IMPORT_REGIONS.slice(0, -1).join(", ")} et les ${IMPORT_REGIONS.at(-1)}, jusqu'à sa remise au Sénégal.`}
       />
 

@@ -4,14 +4,15 @@ import { Section } from "@/components/layout/section";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
+import { pageMetadata } from "@/features/seo/metadata";
 import { getPublicSettings } from "@/features/site/settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "À propos",
   description:
-    "FORTUNA AUTO, entreprise sénégalaise de vente, de courtage et d'importation de véhicules neufs et d'occasion.",
-  alternates: { canonical: "/a-propos" },
-};
+    "FORTUNA AUTO, entreprise sénégalaise de vente, de courtage et d'importation de voitures neuves et d'occasion.",
+  path: "/a-propos",
+});
 
 /**
  * Page À propos (FA-024). Texte limité à la présentation du cahier des charges (sections 1 et 2) :

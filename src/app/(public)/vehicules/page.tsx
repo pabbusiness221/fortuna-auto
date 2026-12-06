@@ -28,7 +28,7 @@ import { getPublicSettings } from "@/features/site/settings";
 import { publicEnv } from "@/lib/env";
 
 export const metadata: Metadata = {
-  title: "Véhicules neufs et d'occasion",
+  title: "Voitures neuves et d'occasion au Sénégal",
   description:
     "Catalogue FORTUNA AUTO : véhicules neufs et d'occasion disponibles au Sénégal ou en cours d'importation. Recherche par marque, prix, année, carburant et provenance.",
   alternates: { canonical: "/vehicules" },
@@ -41,7 +41,7 @@ export default function CataloguePage({ searchParams }: PageProps<"/vehicules">)
       <BreadcrumbJsonLd items={[{ name: "Véhicules", path: "/vehicules" }]} />
       <PageHero
         eyebrow="Notre catalogue"
-        title="Véhicules neufs et d'occasion"
+        title="Voitures neuves et d'occasion"
         intro="Disponibles au point de vente ou en cours d'importation. Affinez votre recherche, puis contactez-nous sur WhatsApp ou par téléphone."
       />
       <div className="bg-brand-gray-light">

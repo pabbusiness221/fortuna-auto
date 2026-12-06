@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 
 import { LegalPage, ToComplete } from "@/components/site/legal-page";
+import { pageMetadata } from "@/features/seo/metadata";
 import { getPublicSettings } from "@/features/site/settings";
 import { formatSenegalDisplay } from "@/utils/phone";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Mentions légales",
-  alternates: { canonical: "/mentions-legales" },
-};
+  description:
+    "Mentions légales du site FORTUNA AUTO : éditeur du site, hébergement, propriété intellectuelle et informations sur les prix des véhicules.",
+  path: "/mentions-legales",
+});
 
 /** Mentions légales (FA-029, section 4.11) : lues dans les paramètres de l'entreprise. */
 export default async function MentionsLegalesPage() {

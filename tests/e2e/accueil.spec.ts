@@ -9,7 +9,9 @@ test("la page d'accueil présente la marque, la recherche rapide et les contacts
   await page.goto("/");
 
   await expect(page).toHaveTitle(/FORTUNA AUTO/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Le véhicule");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Voitures neuves et d'occasion au Sénégal",
+  );
   await expect(page.getByText("Roulez vers un avenir meilleur").first()).toBeVisible();
   await expect(page.getByRole("search", { name: "Trouvez votre véhicule" })).toBeVisible();
 

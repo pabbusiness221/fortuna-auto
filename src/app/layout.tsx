@@ -3,6 +3,13 @@ import { Archivo, Great_Vibes, Manrope } from "next/font/google";
 
 import { brandColors } from "@/lib/brand";
 import { businessDefaults } from "@/lib/business-defaults";
+import {
+  BASE_OPEN_GRAPH,
+  isIndexable,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+  siteRobots,
+} from "@/features/seo/metadata";
 import { siteUrlFromEnv } from "@/lib/env";
 
 import "./globals.css";
@@ -31,22 +38,18 @@ const script = Great_Vibes({
   weight: "400",
 });
 
-const SITE_DESCRIPTION =
-  "FORTUNA AUTO : vente, courtage et importation de véhicules neufs et d'occasion au Sénégal.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrlFromEnv() ?? "http://localhost:3000"),
   title: {
-    default: `${businessDefaults.name} – ${businessDefaults.slogan}`,
+    default: SITE_TITLE,
     template: `%s | ${businessDefaults.name}`,
   },
   description: SITE_DESCRIPTION,
   applicationName: businessDefaults.name,
   // Aperçu des liens partagés (FA-145) ; chaque page précise titre, description et adresse.
   openGraph: {
-    type: "website",
-    locale: "fr_SN",
-    siteName: businessDefaults.name,
+    ...BASE_OPEN_GRAPH,
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -59,10 +62,7 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   // Hors production, aucune page n'est indexée (le robots.txt refuse aussi l'exploration).
-  robots:
-    process.env.NEXT_PUBLIC_APP_ENV === "production"
-      ? { index: true, follow: true }
-      : { index: false, follow: false },
+  robots: siteRobots(isIndexable()),
   // Search Console (FA-152) : jeton de validation fourni par le propriétaire du domaine.
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }

@@ -14,6 +14,7 @@ import { getPublicVehicle, type PublicVehicle } from "@/features/catalogue/queri
 import { referenceFromSlug, vehiclePath } from "@/features/catalogue/vehicle-url";
 import { getReservationQuote } from "@/features/reservations/queries";
 import { formatHours } from "@/features/reservations/rules";
+import { restrictedRobots } from "@/features/seo/metadata";
 import { getPublicSettings, type PublicSettings } from "@/features/site/settings";
 import { vehicleImageUrl } from "@/features/vehicles/images";
 import { formatMoney } from "@/utils/money";
@@ -21,7 +22,7 @@ import { formatSenegalDisplay, telLink } from "@/utils/phone";
 
 export const metadata: Metadata = {
   title: "Réserver un véhicule",
-  robots: { index: false, follow: true },
+  robots: restrictedRobots({ follow: true }),
 };
 
 /**

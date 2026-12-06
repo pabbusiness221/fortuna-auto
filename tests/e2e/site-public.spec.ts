@@ -4,9 +4,9 @@ import { expect, test } from "@playwright/test";
 // Indépendants des données : ils passent avec ou sans base.
 
 const PAGES = [
-  ["/vehicules", "Véhicules neufs et d'occasion"],
-  ["/importation", "Votre véhicule importé"],
-  ["/courtage", "Nous trouvons le véhicule"],
+  ["/vehicules", "Voitures neuves et d'occasion"],
+  ["/importation", "Votre voiture importée"],
+  ["/courtage", "Nous trouvons la voiture"],
   ["/services", "Vente, courtage et importation"],
   ["/a-propos", "FORTUNA AUTO"],
   ["/contact", "Parlons de votre projet"],

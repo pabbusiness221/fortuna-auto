@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage } from "@/components/site/legal-page";
+import { pageMetadata } from "@/features/seo/metadata";
 import { getPublicSettings } from "@/features/site/settings";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Politique de confidentialité et de cookies",
-  alternates: { canonical: "/confidentialite" },
-};
+  description:
+    "Comment FORTUNA AUTO collecte, utilise et protège vos données personnelles : responsable du traitement, hébergement, cookies et exercice de vos droits.",
+  path: "/confidentialite",
+});
 
 /**
  * Politique de confidentialité et de cookies (FA-029, sections 4.11 et 14.4). Les durées de

@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { evaluateReadiness, readServerConfig, type LaunchData } from "@/features/launch/readiness";
 import {
@@ -6,7 +9,15 @@ import {
   parseOpeningHoursSpec,
   toCoordinate,
 } from "@/features/site/business-profile";
-import { vehicleDisplayName } from "@/features/catalogue/vehicle-title";
+import { vehicleDisplayName, vehicleSeoTitle } from "@/features/catalogue/vehicle-title";
+import {
+  isIndexable,
+  pageMetadata,
+  restrictedRobots,
+  SITE_DESCRIPTION,
+  SITE_TITLE,
+  siteRobots,
+} from "@/features/seo/metadata";
 import { dealerJsonLd, vehicleListJsonLd } from "@/features/seo/structured-data";
 import type { PublicSettings } from "@/features/site/settings";
 import { generalSettingsSchema } from "@/schemas/settings";
@@ -207,5 +218,109 @@ describe("données structurées (FA-210)", () => {
         url: `${site}/vehicules/toyota-hilux-2022-veh-2026-00004`,
       },
     ]);
+  });
+});
+
+describe("rien d'indexable avant la production", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  const robotsTxtFor = async (appEnv: string) => {
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", appEnv);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://www.fortuna-auto.sn");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "http://127.0.0.1:54321");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "cle-de-test");
+    vi.resetModules();
+    const { default: robots } = await import("@/app/robots");
+    return robots();
+  };
+
+  it.each(["development", "test"])("en %s, robots.txt refuse toute exploration", async (env) => {
+    expect(await robotsTxtFor(env)).toEqual({ rules: { userAgent: "*", disallow: "/" } });
+  });
+
+  it("en production, robots.txt autorise l'exploration hors espaces privés", async () => {
+    const robots = await robotsTxtFor("production");
+    expect(robots.rules).toMatchObject({ userAgent: "*", allow: "/" });
+    expect(robots.sitemap).toBe("https://www.fortuna-auto.sn/sitemap.xml");
+  });
+
+  it.each(["development", "test", undefined])(
+    "en %s, chaque page porte noindex, nofollow",
+    (env) => {
+      expect(isIndexable(env)).toBe(false);
+      expect(siteRobots(isIndexable(env))).toEqual({ index: false, follow: false });
+      // Une restriction de page ne rouvre jamais le suivi des liens hors production.
+      expect(restrictedRobots({ follow: true }, isIndexable(env))).toEqual({
+        index: false,
+        follow: false,
+      });
+    },
+  );
+
+  it("en production, le site est indexable et une page restreinte reste noindex", () => {
+    expect(siteRobots(isIndexable("production"))).toEqual({ index: true, follow: true });
+    expect(restrictedRobots({ follow: true }, true)).toEqual({ index: false, follow: true });
+    expect(restrictedRobots({ follow: false }, true)).toEqual({ index: false, follow: false });
+  });
+
+  it("aucune page n'autorise elle-même l'indexation (index: true interdit)", () => {
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory()
+          ? files(join(dir, e.name))
+          : /\.(tsx?|mdx?)$/.test(e.name)
+            ? [join(dir, e.name)]
+            : [],
+      );
+    const offenders = files("src/app").filter((f) =>
+      /index:\s*true|robots:\s*["'`]index/.test(readFileSync(f, "utf8")),
+    );
+    expect(offenders).toEqual([]);
+  });
+});
+
+describe("titres et descriptions (FA-211)", () => {
+  it("fixe un titre et une description par défaut optimisés", () => {
+    expect(SITE_TITLE).toBe("FORTUNA AUTO – Vente et importation de voitures au Sénégal");
+    expect(SITE_DESCRIPTION.length).toBeGreaterThanOrEqual(140);
+    expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
+  });
+
+  it("reprend les champs communs dans l'aperçu de partage de chaque page", () => {
+    expect(
+      pageMetadata({ title: "Importation", description: "Texte", path: "/importation" }),
+    ).toMatchObject({
+      alternates: { canonical: "/importation" },
+      openGraph: { siteName: "FORTUNA AUTO", locale: "fr_SN", url: "/importation" },
+    });
+  });
+
+  const hilux = {
+    brand_name: "Toyota",
+    model_name: "Hilux",
+    year: 2022,
+    condition: "used",
+  } as const;
+
+  it("titre une fiche : marque, modèle, année, état, à vendre, ville si renseignée", () => {
+    expect(vehicleSeoTitle({ ...hilux, version: null }, null)).toBe(
+      "Toyota Hilux 2022 d'occasion à vendre",
+    );
+    expect(vehicleSeoTitle({ ...hilux, version: null, condition: "new" }, "Ville")).toBe(
+      "Toyota Hilux 2022 neuf à vendre à Ville",
+    );
+  });
+
+  it("raccourcit la version, puis la retire, puis retire la ville au-delà de 60 caractères", () => {
+    const long = { ...hilux, version: "Double cabine 2.8 D-4D Légende" };
+    const short = vehicleSeoTitle(long, "Ville");
+    expect(short.length).toBeLessThanOrEqual(60);
+    expect(short).toBe("Toyota Hilux Double cabine 2022 d'occasion à vendre à Ville");
+    expect(vehicleSeoTitle(long, "Une ville au nom vraiment très long")).toBe(
+      "Toyota Hilux Double cabine 2.8 D-4D 2022 d'occasion à vendre",
+    );
   });
 });

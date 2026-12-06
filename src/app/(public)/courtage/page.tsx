@@ -7,17 +7,18 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
 import { BrokerageRequestForm } from "@/components/brokerage/brokerage-request-form";
+import { pageMetadata } from "@/features/seo/metadata";
 import { getMyCustomer } from "@/features/account/queries";
 import { getCurrentUser } from "@/features/auth/session";
 import { listOriginCountries } from "@/features/imports/reference-queries";
 import { BROKERAGE_CRITERIA } from "@/features/site/content";
 
-export const metadata: Metadata = {
-  title: "Courtage automobile",
+export const metadata: Metadata = pageMetadata({
+  title: "Courtage automobile au Sénégal",
   description:
-    "Confiez vos critères et votre budget à FORTUNA AUTO : nous recherchons le véhicule qui vous correspond.",
-  alternates: { canonical: "/courtage" },
-};
+    "Confiez vos critères et votre budget à FORTUNA AUTO : nous recherchons pour vous la voiture neuve ou d'occasion qui vous correspond, au Sénégal ou à l'étranger.",
+  path: "/courtage",
+});
 
 /** Service de courtage (FA-025, section 4.6). */
 export default function CourtagePage() {
@@ -26,7 +27,7 @@ export default function CourtagePage() {
       <BreadcrumbJsonLd items={[{ name: "Courtage", path: "/courtage" }]} />
       <PageHero
         eyebrow="Courtage"
-        title="Nous trouvons le véhicule qui vous correspond"
+        title="Nous trouvons la voiture qui vous correspond"
         intro="Vous ne trouvez pas votre véhicule dans notre catalogue ? Donnez-nous vos critères : nous le recherchons pour vous."
       />
 

@@ -6,13 +6,14 @@ import { Section } from "@/components/layout/section";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
+import { pageMetadata } from "@/features/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "Nos services",
+export const metadata: Metadata = pageMetadata({
+  title: "Vente, importation et courtage de voitures",
   description:
-    "Vente de véhicules neufs et d'occasion, courtage et importation automobile : les services de FORTUNA AUTO au Sénégal.",
-  alternates: { canonical: "/services" },
-};
+    "Vente de voitures neuves et d'occasion, importation sur mesure et courtage automobile : les services de FORTUNA AUTO au Sénégal, avec un seul interlocuteur.",
+  path: "/services",
+});
 
 const SERVICES = [
   {
@@ -43,7 +44,7 @@ export default function ServicesPage() {
       <PageHero
         eyebrow="Nos services"
         title="Vente, courtage et importation"
-        intro="Trois façons de trouver votre véhicule, avec un même interlocuteur."
+        intro="Trois façons de trouver votre voiture, avec un même interlocuteur."
       />
 
       <Section>
