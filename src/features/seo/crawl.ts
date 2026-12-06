@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { brandPath } from "@/features/catalogue/brands";
 import { vehiclePath, type VehicleUrlParts } from "@/features/catalogue/vehicle-url";
 
 /**
@@ -16,6 +17,7 @@ export const PUBLIC_ROUTES: readonly {
 }[] = [
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/vehicules", priority: 0.9, changeFrequency: "daily" },
+  { path: "/marques", priority: 0.7, changeFrequency: "weekly" },
   { path: "/importation", priority: 0.8, changeFrequency: "monthly" },
   { path: "/courtage", priority: 0.8, changeFrequency: "monthly" },
   { path: "/services", priority: 0.7, changeFrequency: "monthly" },
@@ -51,10 +53,22 @@ export function buildRobots(siteUrl: string, indexable: boolean): MetadataRoute.
   };
 }
 
+/** Date réelle de dernière modification : mise à jour si connue, sinon publication. */
+const lastModifiedOf = (item: { updated_at?: string | null; published_at: string | null }) =>
+  item.updated_at ?? item.published_at ?? undefined;
+
 export function buildSitemap(
   siteUrl: string,
-  vehicles: readonly (VehicleUrlParts & { published_at: string | null })[],
+  content: {
+    vehicles: readonly (VehicleUrlParts & {
+      published_at: string | null;
+      updated_at?: string | null;
+    })[];
+    /** Marques ayant au moins un véhicule publié (FA-212). */
+    brands: readonly { slug: string; lastModified: string | null }[];
+  },
 ): MetadataRoute.Sitemap {
+  const { vehicles, brands } = content;
   const url = (path: string) => new URL(path, siteUrl).toString();
   return [
     ...PUBLIC_ROUTES.map((r) => ({
@@ -62,9 +76,15 @@ export function buildSitemap(
       changeFrequency: r.changeFrequency,
       priority: r.priority,
     })),
+    ...brands.map((b) => ({
+      url: url(brandPath(b.slug)),
+      lastModified: b.lastModified ?? undefined,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
     ...vehicles.map((v) => ({
       url: url(vehiclePath(v)),
-      lastModified: v.published_at ?? undefined,
+      lastModified: lastModifiedOf(v),
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),

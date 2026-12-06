@@ -17,6 +17,7 @@ import {
   listRecentVehicleUrls,
   listSimilarVehicles,
 } from "@/features/catalogue/queries";
+import { brandPath } from "@/features/catalogue/brands";
 import { vehicleDisplayName, vehicleSeoTitle } from "@/features/catalogue/vehicle-title";
 import { referenceFromSlug, vehiclePath, vehicleSlug } from "@/features/catalogue/vehicle-url";
 import { BASE_OPEN_GRAPH, restrictedRobots } from "@/features/seo/metadata";
@@ -200,7 +201,15 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <p className="text-brand-gray-dark/60 mt-1 text-sm">Réf. {vehicle.reference}</p>
+            <p className="text-brand-gray-dark/60 mt-1 text-sm">
+              Réf. {vehicle.reference} ·{" "}
+              <Link
+                href={brandPath(vehicle.brand_slug)}
+                className="hover:text-brand-black underline underline-offset-2"
+              >
+                Toutes les voitures {vehicle.brand_name}
+              </Link>
+            </p>
           </header>
 
           <Price

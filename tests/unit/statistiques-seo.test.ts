@@ -250,16 +250,19 @@ describe("référencement (FA-145 à FA-150)", () => {
   });
 
   it("liste les pages publiques et les fiches publiées avec leur URL propre", () => {
-    const map = buildSitemap(site, [
-      {
-        reference: "VEH-2026-00004",
-        brand_name: "Toyota",
-        model_name: "Hilux",
-        version: "Double cabine 2.8 D-4D",
-        year: 2022,
-        published_at: "2026-12-01T10:00:00Z",
-      },
-    ]);
+    const map = buildSitemap(site, {
+      vehicles: [
+        {
+          reference: "VEH-2026-00004",
+          brand_name: "Toyota",
+          model_name: "Hilux",
+          version: "Double cabine 2.8 D-4D",
+          year: 2022,
+          published_at: "2026-12-01T10:00:00Z",
+        },
+      ],
+      brands: [],
+    });
     expect(map[0]!.url).toBe(`${site}/`);
     expect(map.some((e) => e.url.includes("/admin"))).toBe(false);
     expect(map.at(-1)).toMatchObject({

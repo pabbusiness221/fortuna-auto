@@ -12,6 +12,7 @@ import type { VehicleDocumentType } from "@/features/vehicles/documents";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 
 import { CACHE_TAGS, UNAVAILABLE_CACHE_LIFE } from "./cache-tags";
+import { groupActiveBrands, type ActiveBrand } from "./brands";
 import { catalogueQueryPlan, type CatalogueSearch } from "./filters";
 
 /**
@@ -307,31 +308,71 @@ export async function listRecentVehicleUrls(
 /** Plafond du plan du site : bien au-delà du stock d'un concessionnaire (limite Google : 50 000). */
 export const SITEMAP_MAX_VEHICLES = 5000;
 
-/** Fiches publiées pour le plan du site (FA-147). */
-export async function listSitemapVehicles(): Promise<
-  Pick<
-    PublicVehicle,
-    "reference" | "brand_name" | "model_name" | "version" | "year" | "published_at"
-  >[]
-> {
+export type SitemapVehicle = Pick<
+  PublicVehicle,
+  "reference" | "brand_name" | "model_name" | "version" | "year" | "published_at"
+> & { updated_at: string | null };
+
+/** Fiches publiées pour le plan du site (FA-147), avec leur date de mise à jour (FA-212). */
+export async function listSitemapVehicles(): Promise<SitemapVehicle[]> {
   "use cache";
   cacheTag(CACHE_TAGS.catalogue);
 
   const { data, error } = await createSupabasePublicClient()
     .from("vehicles_public")
-    .select("reference, brand_name, model_name, version, year, published_at")
+    .select("reference, brand_name, model_name, version, year, published_at, updated_at")
     .order("published_at", { ascending: false })
     .limit(SITEMAP_MAX_VEHICLES)
-    .returns<
-      Pick<
-        PublicVehicle,
-        "reference" | "brand_name" | "model_name" | "version" | "year" | "published_at"
-      >[]
-    >();
+    .returns<SitemapVehicle[]>();
   if (error) {
     cacheLife(UNAVAILABLE_CACHE_LIFE);
     return [];
   }
   cacheLife("hours");
   return data ?? [];
+}
+
+/** Marques des véhicules publiés, par ordre alphabétique (pages marques, plan du site). */
+export async function listActiveBrands(): Promise<Loaded<ActiveBrand[]>> {
+  "use cache";
+  cacheTag(CACHE_TAGS.catalogue);
+
+  const { data, error } = await createSupabasePublicClient()
+    .from("vehicles_public")
+    .select("brand_slug, brand_name, published_at, updated_at")
+    .limit(SITEMAP_MAX_VEHICLES)
+    .returns<
+      {
+        brand_slug: string;
+        brand_name: string;
+        published_at: string | null;
+        updated_at: string | null;
+      }[]
+    >();
+  if (error) {
+    cacheLife(UNAVAILABLE_CACHE_LIFE);
+    return { ok: false };
+  }
+  cacheLife("hours");
+  return { ok: true, data: groupActiveBrands(data ?? []) };
+}
+
+/** Marque du référentiel (publique), même sans véhicule publié ; `null` si elle n'existe pas. */
+export async function getBrand(
+  slug: string,
+): Promise<Loaded<{ slug: string; name: string } | null>> {
+  "use cache";
+  cacheTag(CACHE_TAGS.catalogue);
+
+  const { data, error } = await createSupabasePublicClient()
+    .from("brands")
+    .select("slug, name")
+    .eq("slug", slug)
+    .maybeSingle<{ slug: string; name: string }>();
+  if (error) {
+    cacheLife(UNAVAILABLE_CACHE_LIFE);
+    return { ok: false };
+  }
+  cacheLife("hours");
+  return { ok: true, data };
 }

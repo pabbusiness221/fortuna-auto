@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { brandHeading, groupActiveBrands } from "@/features/catalogue/brands";
+import { parseCatalogueSearch } from "@/features/catalogue/filters";
 import { evaluateReadiness, readServerConfig, type LaunchData } from "@/features/launch/readiness";
 import {
   filledSocialLinks,
@@ -10,6 +12,8 @@ import {
   toCoordinate,
 } from "@/features/site/business-profile";
 import { vehicleDisplayName, vehicleSeoTitle } from "@/features/catalogue/vehicle-title";
+import { catalogueSeo } from "@/features/seo/catalogue";
+import { buildSitemap } from "@/features/seo/crawl";
 import {
   isIndexable,
   pageMetadata,
@@ -322,5 +326,73 @@ describe("titres et descriptions (FA-211)", () => {
     expect(vehicleSeoTitle(long, "Une ville au nom vraiment très long")).toBe(
       "Toyota Hilux Double cabine 2.8 D-4D 2022 d'occasion à vendre",
     );
+  });
+});
+
+describe("catalogue et pages marques (FA-212)", () => {
+  const seo = (params: Record<string, string | undefined>) => catalogueSeo(parseCatalogueSearch(params));
+
+  it("donne à chaque page du catalogue sans filtre son adresse canonique et son titre", () => {
+    expect(seo({})).toEqual({
+      title: "Voitures neuves et d'occasion au Sénégal",
+      canonical: "/vehicules",
+      indexable: true,
+    });
+    expect(seo({ page: "2" })).toEqual({
+      title: "Voitures neuves et d'occasion au Sénégal – page 2",
+      canonical: "/vehicules?page=2",
+      indexable: true,
+    });
+  });
+
+  it("n'indexe pas une recherche filtrée ou triée et renvoie vers /vehicules", () => {
+    for (const params of [
+      { marque: "toyota" },
+      { etat: "occasion", page: "2" },
+      { tri: "annee" },
+    ]) {
+      expect(seo(params)).toMatchObject({ canonical: "/vehicules", indexable: false });
+    }
+  });
+
+  it("ne garde que les marques ayant un véhicule publié, avec leur dernière mise à jour", () => {
+    const brands = groupActiveBrands([
+      { brand_slug: "toyota", brand_name: "Toyota", published_at: "2026-11-01", updated_at: null },
+      {
+        brand_slug: "toyota",
+        brand_name: "Toyota",
+        published_at: "2026-10-01",
+        updated_at: "2026-12-02",
+      },
+      { brand_slug: "audi", brand_name: "Audi", published_at: null, updated_at: null },
+    ]);
+    expect(brands).toEqual([
+      { slug: "audi", name: "Audi", vehicleCount: 1, lastModified: null },
+      { slug: "toyota", name: "Toyota", vehicleCount: 2, lastModified: "2026-12-02" },
+    ]);
+    expect(brandHeading("Toyota")).toBe("Voitures Toyota neuves et d'occasion au Sénégal");
+  });
+
+  it("ajoute /marques et les marques actives au plan du site, avec des dates réelles", () => {
+    const site = "https://www.fortuna-auto.sn";
+    const map = buildSitemap(site, {
+      vehicles: [
+        {
+          reference: "VEH-2026-00004",
+          brand_name: "Toyota",
+          model_name: "Hilux",
+          version: null,
+          year: 2022,
+          published_at: "2026-12-01T10:00:00Z",
+          updated_at: "2026-12-03T08:00:00Z",
+        },
+      ],
+      brands: [{ slug: "toyota", lastModified: "2026-12-03T08:00:00Z" }],
+    });
+    expect(map.find((e) => e.url === `${site}/marques`)).toBeDefined();
+    expect(map.find((e) => e.url === `${site}/marques/toyota`)?.lastModified).toBe(
+      "2026-12-03T08:00:00Z",
+    );
+    expect(map.at(-1)?.lastModified).toBe("2026-12-03T08:00:00Z");
   });
 });

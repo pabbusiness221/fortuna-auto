@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { BrandLinks } from "@/components/catalogue/brand-links";
 import { CatalogueFilters } from "@/components/catalogue/catalogue-filters";
 import { FilterPanel } from "@/components/catalogue/filter-panel";
 import { Pagination } from "@/components/catalogue/pagination";
@@ -23,16 +24,22 @@ import {
 import { getCatalogueFacets, searchCatalogue } from "@/features/catalogue/queries";
 import { vehicleDisplayName } from "@/features/catalogue/vehicle-title";
 import { vehiclePath } from "@/features/catalogue/vehicle-url";
+import { CATALOGUE_DESCRIPTION, catalogueSeo } from "@/features/seo/catalogue";
+import { pageMetadata, restrictedRobots } from "@/features/seo/metadata";
 import { vehicleListJsonLd } from "@/features/seo/structured-data";
 import { getPublicSettings } from "@/features/site/settings";
 import { publicEnv } from "@/lib/env";
 
-export const metadata: Metadata = {
-  title: "Voitures neuves et d'occasion au Sénégal",
-  description:
-    "Catalogue FORTUNA AUTO : véhicules neufs et d'occasion disponibles au Sénégal ou en cours d'importation. Recherche par marque, prix, année, carburant et provenance.",
-  alternates: { canonical: "/vehicules" },
-};
+export async function generateMetadata({
+  searchParams,
+}: PageProps<"/vehicules">): Promise<Metadata> {
+  const seo = catalogueSeo(parseCatalogueSearch(await searchParams));
+  return {
+    ...pageMetadata({ title: seo.title, description: CATALOGUE_DESCRIPTION, path: seo.canonical }),
+    // Recherche filtrée : non indexée, liens suivis en production seulement.
+    ...(seo.indexable ? {} : { robots: restrictedRobots({ follow: true }) }),
+  };
+}
 
 /** Catalogue public (FA-067 à FA-076). */
 export default function CataloguePage({ searchParams }: PageProps<"/vehicules">) {
@@ -123,6 +130,7 @@ async function CatalogueResults({
             <Pagination search={search} total={results.data.total} />
           </>
         )}
+        {facets.ok && <BrandLinks brands={facets.data.brands} />}
       </section>
     </div>
   );
