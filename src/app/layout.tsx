@@ -19,6 +19,9 @@ import "./globals.css";
  * - Archivo (axe de largeur) : titres et logotype, version étendue proche du lettrage du logo.
  * - Manrope : textes courants, lisible sur mobile.
  * - Great Vibes : réservée au slogan, en écho au lettrage manuscrit du logo.
+ * Archivo garde son style italique (logotype, classe `italic` de components/layout/logo.tsx)
+ * et son axe wdth (utilitaire `font-display-wide` de globals.css) : les deux sont utilisés,
+ * les retirer changerait le rendu du logo (vérifié pour FA-218).
  */
 const display = Archivo({
   variable: "--font-archivo",
