@@ -74,7 +74,8 @@ export default async function HomePage() {
     <>
       {/* Bannière (section 4.1, points 3 à 5) : photo de fond, message à gauche, recherche rapide à droite. */}
       <section className="bg-background text-foreground relative overflow-hidden">
-        {/* Photo de fond : décorative ; voile clair à gauche pour garder le texte lisible (FA-235).
+        {/* Photo de fond : décorative ; voile clair à gauche pour garder le texte lisible (FA-235),
+            dégagé à droite pour laisser voir le coucher de soleil et le véhicule (FA-240).
             Image principale (LCP, FA-224) : chargée sans attendre et en priorité haute ; React
             la précharge avec la même priorité, si bien qu'elle n'est demandée qu'une fois.
             Qualité 60 : suffisante sous le voile, nettement plus légère sur mobile. */}
@@ -87,11 +88,11 @@ export default async function HomePage() {
           quality={60}
           sizes="100vw"
           placeholder="blur"
-          className="animate-settle pointer-events-none object-cover object-[70%_center]"
+          className="animate-settle pointer-events-none object-cover object-[72%_45%]"
         />
         <div
           aria-hidden
-          className="from-background via-background/85 to-background/10 max-lg:to-background/60 pointer-events-none absolute inset-0 bg-linear-to-r"
+          className="from-background via-background/75 max-lg:to-background/60 pointer-events-none absolute inset-0 bg-linear-to-r lg:from-30% lg:via-55% lg:to-transparent lg:to-80%"
         />
         <div
           aria-hidden
@@ -99,15 +100,17 @@ export default async function HomePage() {
         />
         <div className="container-page relative py-12 md:py-16 lg:pt-0 lg:pb-16">
           {/* Grand écran : le texte occupe le premier écran ; seuls le titre et le nombre de
-              véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau). */}
-          <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-11rem)] lg:flex-col lg:justify-center">
+              véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau + 4 rem
+              d'écart entre les boutons de contact et le panneau, FA-240). */}
+          <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-15rem)] lg:flex-col lg:justify-center">
             {/* Titre de la page (FA-211) : le mot-clé, discret ; l'accroche reste affichée en grand. */}
             <h1 className="text-brand-gold-deep animate-rise text-sm font-semibold tracking-[0.25em] uppercase">
               Voitures neuves et d&apos;occasion au Sénégal
             </h1>
-            <p className="font-display animate-rise mt-4 text-4xl leading-tight font-bold [--step:1] sm:text-5xl xl:text-6xl">
+            {/* Retours à la ligne équilibrés ; « sans compromis. » reste sur une seule ligne (FA-240). */}
+            <p className="font-display animate-rise mt-4 max-w-xl text-4xl leading-tight font-bold text-balance [--step:1] sm:text-5xl xl:text-6xl">
               La voiture qui vous ressemble,{" "}
-              <span className="text-gold-gradient">sans compromis.</span>
+              <span className="text-gold-gradient whitespace-nowrap">sans compromis.</span>
             </p>
             <p className="font-script text-brand-gold-deep animate-rise mt-4 text-3xl [--step:2] sm:text-4xl">
               {settings.slogan}
@@ -129,7 +132,7 @@ export default async function HomePage() {
             method="get"
             role="search"
             aria-labelledby="recherche-rapide"
-            className="bg-background/95 shadow-gold animate-rise mt-10 rounded-2xl border p-5 backdrop-blur-md [--step:5] sm:p-8 lg:mt-0 lg:p-6"
+            className="bg-background/95 shadow-gold animate-rise mt-14 rounded-2xl border p-5 backdrop-blur-md [--step:5] sm:mt-16 sm:p-8 lg:p-6"
           >
             <QuickSearchPanel
               titleId="recherche-rapide"
@@ -230,7 +233,7 @@ export default async function HomePage() {
       {/* Sélection (point 6) : véhicules mis en avant depuis l'administration. */}
       {featured.ok && featured.data.length > 0 && (
         <Section tone="muted" eyebrow="Notre sélection" title="Véhicules recommandés">
-          <VehicleGrid vehicles={featured.data} />
+          <VehicleGrid vehicles={featured.data} layout="carousel" />
           <SeeAll />
         </Section>
       )}
@@ -246,7 +249,7 @@ export default async function HomePage() {
           </p>
         ) : (
           <>
-            <VehicleGrid vehicles={latest.data} />
+            <VehicleGrid vehicles={latest.data} layout="carousel" />
             <SeeAll />
           </>
         )}
@@ -330,7 +333,7 @@ export default async function HomePage() {
               data-reveal
               suppressHydrationWarning
               style={{ "--step": i % 3 } as CSSProperties}
-              className="group border-b border-black/10 py-8 sm:pr-8 lg:[&:nth-child(3n+2)]:px-8 lg:[&:nth-child(3n+3)]:pl-8"
+              className="group border-b border-black/10 py-6 sm:py-8 sm:pr-8 lg:[&:nth-child(3n+2)]:px-8 lg:[&:nth-child(3n+3)]:pl-8"
             >
               <h3 className="font-display text-brand-black text-xl font-bold">
                 <span className="from-brand-gold to-brand-gold bg-linear-to-r bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">

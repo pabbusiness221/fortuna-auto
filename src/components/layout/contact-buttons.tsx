@@ -16,16 +16,18 @@ interface ContactButtonsProps {
   className?: string;
 }
 
+/* Empilés sur mobile, côte à côte dès sm : flex-1 seulement en ligne, sinon il écrase la
+   hauteur des boutons empilés (base 0) sous la zone tactile minimale (FA-240). */
 export function ContactButtons({ phoneE164, whatsappMessage, className }: ContactButtonsProps) {
   return (
     <div className={cn("flex flex-col gap-3 sm:flex-row", className)}>
-      <Button asChild size="lg" className="flex-1">
+      <Button asChild size="lg" className="sm:flex-1">
         <a href={whatsappLink(phoneE164, whatsappMessage)} target="_blank" rel="noopener">
           <WhatsAppIcon />
           WhatsApp
         </a>
       </Button>
-      <Button asChild size="lg" variant="outline" className="flex-1">
+      <Button asChild size="lg" variant="outline" className="sm:flex-1">
         <a href={telLink(phoneE164)}>
           <Phone aria-hidden />
           Appeler le {formatSenegalDisplay(phoneE164)}
