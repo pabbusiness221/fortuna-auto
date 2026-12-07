@@ -347,7 +347,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
             <h2 id="similaires" className="font-display text-brand-black mb-8 text-2xl font-bold">
               Véhicules similaires
             </h2>
-            <VehicleGrid vehicles={similar} />
+            <VehicleGrid vehicles={similar} layout="carousel" />
           </div>
         </section>
       )}

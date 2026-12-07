@@ -100,8 +100,9 @@ export default async function HomePage() {
         />
         <div className="container-page relative py-12 md:py-16 lg:pt-0 lg:pb-16">
           {/* Grand écran : le texte occupe le premier écran ; seuls le titre et le nombre de
-              véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau). */}
-          <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-11rem)] lg:flex-col lg:justify-center">
+              véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau + 3 rem
+              d'écart entre les boutons de contact et le panneau, FA-240). */}
+          <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-14rem)] lg:flex-col lg:justify-center">
             {/* Titre de la page (FA-211) : le mot-clé, discret ; l'accroche reste affichée en grand. */}
             <h1 className="text-brand-gold-deep animate-rise text-sm font-semibold tracking-[0.25em] uppercase">
               Voitures neuves et d&apos;occasion au Sénégal
@@ -131,7 +132,7 @@ export default async function HomePage() {
             method="get"
             role="search"
             aria-labelledby="recherche-rapide"
-            className="bg-background/95 shadow-gold animate-rise mt-10 rounded-2xl border p-5 backdrop-blur-md [--step:5] sm:p-8 lg:mt-0 lg:p-6"
+            className="bg-background/95 shadow-gold animate-rise mt-10 rounded-2xl border p-5 backdrop-blur-md [--step:5] sm:p-8 lg:mt-12 lg:p-6"
           >
             <QuickSearchPanel
               titleId="recherche-rapide"
@@ -232,7 +233,7 @@ export default async function HomePage() {
       {/* Sélection (point 6) : véhicules mis en avant depuis l'administration. */}
       {featured.ok && featured.data.length > 0 && (
         <Section tone="muted" eyebrow="Notre sélection" title="Véhicules recommandés">
-          <VehicleGrid vehicles={featured.data} />
+          <VehicleGrid vehicles={featured.data} layout="carousel" />
           <SeeAll />
         </Section>
       )}
@@ -248,7 +249,7 @@ export default async function HomePage() {
           </p>
         ) : (
           <>
-            <VehicleGrid vehicles={latest.data} />
+            <VehicleGrid vehicles={latest.data} layout="carousel" />
             <SeeAll />
           </>
         )}
@@ -332,7 +333,7 @@ export default async function HomePage() {
               data-reveal
               suppressHydrationWarning
               style={{ "--step": i % 3 } as CSSProperties}
-              className="group border-b border-black/10 py-8 sm:pr-8 lg:[&:nth-child(3n+2)]:px-8 lg:[&:nth-child(3n+3)]:pl-8"
+              className="group border-b border-black/10 py-6 sm:py-8 sm:pr-8 lg:[&:nth-child(3n+2)]:px-8 lg:[&:nth-child(3n+3)]:pl-8"
             >
               <h3 className="font-display text-brand-black text-xl font-bold">
                 <span className="from-brand-gold to-brand-gold bg-linear-to-r bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">
