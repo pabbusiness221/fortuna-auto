@@ -30,6 +30,13 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: vehicleImagesPattern,
+    // AVIF d'abord (le plus léger), WebP sinon ; l'original seulement pour un navigateur ancien (FA-224).
+    formats: ["image/avif", "image/webp"],
+    // 60 : photo de l'accueil (sous des voiles sombres) ; 75 : valeur par défaut des autres images.
+    qualities: [60, 75],
+    // Largeurs générées : mobiles (640 à 828 px avec la densité d'écran), tablettes et ordinateurs.
+    // Les variantes 2048 et 3840 px sont retirées : aucune photo du site n'atteint cette taille.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
   },
   logging: {
     // En développement, Next journalise par défaut les arguments des Server Actions : mots de

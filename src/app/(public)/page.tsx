@@ -64,12 +64,17 @@ export default async function HomePage() {
     <>
       {/* Bannière (section 4.1, points 3 à 5) : photo de fond, message à gauche, recherche rapide à droite. */}
       <section className="dark bg-brand-black relative overflow-hidden text-white">
-        {/* Photo de fond : décorative ; voiles sombres pour garder le texte lisible. */}
+        {/* Photo de fond : décorative ; voiles sombres pour garder le texte lisible.
+            Image principale (LCP, FA-224) : chargée sans attendre et en priorité haute ; React
+            la précharge avec la même priorité, si bien qu'elle n'est demandée qu'une fois.
+            Qualité 60 : suffisante sous les voiles sombres, nettement plus légère sur mobile. */}
         <Image
           src={heroBackground}
           alt=""
           fill
-          preload
+          loading="eager"
+          fetchPriority="high"
+          quality={60}
           sizes="100vw"
           placeholder="blur"
           className="animate-settle pointer-events-none object-cover object-[70%_center]"

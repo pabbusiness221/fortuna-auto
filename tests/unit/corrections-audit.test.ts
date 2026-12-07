@@ -1,4 +1,8 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
+
+import nextConfig from "../../next.config";
 
 import {
   VEHICLE_DESCRIPTION_MAX,
@@ -235,5 +239,27 @@ describe("ville dans les titres Contact et À propos (FA-223)", () => {
       expect(contactTitle(city).length).toBeLessThanOrEqual(PAGE_TITLE_MAX);
       expect(aboutTitle(city).length).toBeLessThanOrEqual(PAGE_TITLE_MAX);
     }
+  });
+});
+
+describe("image de l'accueil (FA-224)", () => {
+  it("sert l'AVIF puis le WebP, avec des largeurs et une qualité adaptées au mobile", () => {
+    expect(nextConfig.images?.formats).toEqual(["image/avif", "image/webp"]);
+    expect(nextConfig.images?.qualities).toContain(60);
+    expect(nextConfig.images?.deviceSizes).toContain(750);
+    expect(Math.max(...(nextConfig.images?.deviceSizes ?? []))).toBeLessThanOrEqual(1920);
+  });
+
+  it("demande la photo principale une seule fois, en priorité haute", () => {
+    const home = readFileSync("src/app/(public)/page.tsx", "utf8");
+    const hero = home.slice(
+      home.indexOf("src={heroBackground}"),
+      home.indexOf("/>", home.indexOf("src={heroBackground}")),
+    );
+    expect(hero).toContain('fetchPriority="high"');
+    expect(hero).toContain('loading="eager"');
+    // `preload` en plus de fetchPriority ajouterait un second préchargement concurrent.
+    expect(hero).not.toMatch(/preload/);
+    expect(hero).toContain("quality={60}");
   });
 });
