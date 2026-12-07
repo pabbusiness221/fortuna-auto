@@ -31,9 +31,9 @@ test.describe("espace client (FA-195)", () => {
     await expect(page.getByLabel(/adresse e-mail/i)).toBeVisible();
   });
 
-  test("la page de connexion renvoie vers le code par e-mail", async ({ page }) => {
+  test("la page de connexion renvoie vers l'espace client", async ({ page }) => {
     await page.goto("/connexion");
-    await page.getByRole("link", { name: /code de connexion/i }).click();
+    await page.getByRole("link", { name: /espace client/i }).click();
     await expect(page).toHaveURL(/\/inscription/);
   });
 });

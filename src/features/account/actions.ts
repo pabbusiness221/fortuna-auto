@@ -46,7 +46,10 @@ export async function requestCustomerCode(input: RequestCodeInput): Promise<Acti
   }
   if (error) {
     console.error("Envoi du code client :", error.code ?? error.message);
-    return { ok: false, error: "Envoi du code impossible pour le moment. Réessayez." };
+    return {
+      ok: false,
+      error: "Envoi du code impossible pour le moment. Réessayez ou continuez avec Google.",
+    };
   }
   return { ok: true, message: "Un code vient de vous être envoyé par e-mail." };
 }

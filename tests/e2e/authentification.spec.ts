@@ -21,6 +21,18 @@ test.describe("protection des routes (FA-050)", () => {
         url.pathname === "/inscription" && url.searchParams.get("suivant") === "/compte/profil",
     );
     await expect(page.getByRole("heading", { name: "Espace client" })).toBeVisible();
+    // FA-245 : la connexion Google garde la destination demandée.
+    await expect(page.getByRole("link", { name: "Continuer avec Google" })).toHaveAttribute(
+      "href",
+      "/auth/google?suivant=%2Fcompte%2Fprofil",
+    );
+  });
+
+  test("explique au personnel passé par Google qu'il doit utiliser son mot de passe", async ({
+    page,
+  }) => {
+    await page.goto("/connexion?google=personnel");
+    await expect(page.getByText("Membres de l'équipe : connectez-vous avec")).toBeVisible();
   });
 
   test("ignore un cookie de session falsifié", async ({ page, context, baseURL }) => {
