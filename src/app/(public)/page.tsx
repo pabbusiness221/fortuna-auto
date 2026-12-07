@@ -100,9 +100,9 @@ export default async function HomePage() {
         />
         <div className="container-page relative py-12 md:py-16 lg:pt-0 lg:pb-16">
           {/* Grand écran : le texte occupe le premier écran ; seuls le titre et le nombre de
-              véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau + 3 rem
+              véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau + 4 rem
               d'écart entre les boutons de contact et le panneau, FA-240). */}
-          <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-14rem)] lg:flex-col lg:justify-center">
+          <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-15rem)] lg:flex-col lg:justify-center">
             {/* Titre de la page (FA-211) : le mot-clé, discret ; l'accroche reste affichée en grand. */}
             <h1 className="text-brand-gold-deep animate-rise text-sm font-semibold tracking-[0.25em] uppercase">
               Voitures neuves et d&apos;occasion au Sénégal
@@ -132,7 +132,7 @@ export default async function HomePage() {
             method="get"
             role="search"
             aria-labelledby="recherche-rapide"
-            className="bg-background/95 shadow-gold animate-rise mt-10 rounded-2xl border p-5 backdrop-blur-md [--step:5] sm:p-8 lg:mt-12 lg:p-6"
+            className="bg-background/95 shadow-gold animate-rise mt-14 rounded-2xl border p-5 backdrop-blur-md [--step:5] sm:mt-16 sm:p-8 lg:p-6"
           >
             <QuickSearchPanel
               titleId="recherche-rapide"
