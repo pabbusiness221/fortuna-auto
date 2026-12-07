@@ -147,6 +147,8 @@ describe("données de l'entreprise (FA-209)", () => {
       depositTierCount: 0,
       publishedVehicleCount: 0,
       activeSuperAdminCount: 0,
+      demoVehicleReferences: [],
+      demoTestimonialCount: 0,
     } as unknown as LaunchData;
     const checks = evaluateReadiness(data, readServerConfig({})).flatMap((g) => g.checks);
     expect(checks.find((c) => c.id === "seo-city")?.status).toBe("warning");

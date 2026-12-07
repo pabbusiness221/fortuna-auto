@@ -6,6 +6,8 @@
  * Le code n'envoie aucune donnée : uniquement des requêtes GET anonymes.
  */
 
+import { findDemoTraces } from "../../src/features/launch/demo-data.mjs";
+
 /** @typedef {{ id: string, label: string, status: "ok" | "fail" | "warn", detail: string }} SiteCheck */
 /** @typedef {(url: string, init?: RequestInit) => Promise<Response>} FetchLike */
 
@@ -216,6 +218,20 @@ export async function runLaunchChecks(site, fetchFn, clock = () => Date.now()) {
       sitemap.ok
         ? `${(sitemapBody.match(/<loc>/g) ?? []).length} adresse(s)`
         : `HTTP ${sitemap.status}`,
+    ),
+  );
+
+  // 4 bis. Aucune donnée de démonstration de supabase/seed.sql (FA-226).
+  const traces = [
+    ...findDemoTraces(html).map((t) => `accueil : ${t}`),
+    ...findDemoTraces(sitemapBody).map((t) => `plan du site : ${t}`),
+  ];
+  results.push(
+    check(
+      "demo-data",
+      "Aucune donnée de démonstration (accueil, plan du site)",
+      traces.length === 0,
+      traces.length === 0 ? "aucune trace du seed" : traces.join(" ; "),
     ),
   );
 

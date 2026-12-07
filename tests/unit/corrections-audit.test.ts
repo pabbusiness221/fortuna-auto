@@ -2,8 +2,6 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import nextConfig from "../../next.config";
-
 import {
   VEHICLE_DESCRIPTION_MAX,
   VEHICLE_TITLE_MAX,
@@ -11,10 +9,23 @@ import {
   vehicleSeoTitle,
 } from "@/features/catalogue/vehicle-title";
 import { parseCatalogueSearch } from "@/features/catalogue/filters";
+import { vehicleSlug } from "@/features/catalogue/vehicle-url";
+import {
+  DEMO_IMAGE,
+  DEMO_TESTIMONIALS,
+  DEMO_VEHICLES,
+  findDemoTraces,
+  isDemoTestimonial,
+  isDemoVehicle,
+} from "@/features/launch/demo-data.mjs";
+import { evaluateReadiness, readServerConfig, type LaunchData } from "@/features/launch/readiness";
 import { CONDITION_PAGES, catalogueSeo, conditionPageOf } from "@/features/seo/catalogue";
 import { buildSitemap } from "@/features/seo/crawl";
 import { aboutTitle, contactTitle, PAGE_TITLE_MAX } from "@/features/seo/metadata";
 import { formatMoney, SALE_CURRENCIES } from "@/utils/money";
+
+import nextConfig from "../../next.config";
+import { runLaunchChecks } from "../../scripts/lib/launch-checks.mjs";
 
 // Corrections relevées pendant l'audit du site en ligne (FA-220 à FA-226).
 
@@ -282,5 +293,156 @@ describe("polices (FA-225)", () => {
     for (const name of ["Archivo", "Manrope", "Great_Vibes"]) {
       expect(call(name)).toContain('subsets: ["latin"]');
     }
+  });
+});
+
+describe("données de démonstration (FA-226)", () => {
+  const seed = readFileSync("supabase/seed.sql", "utf8");
+  const origin = "https://fortuna-auto.sn";
+
+  it("recopie à l'identique les textes de supabase/seed.sql", () => {
+    for (const v of DEMO_VEHICLES) expect(seed).toContain(`'${v.description}'`);
+    for (const t of DEMO_TESTIMONIALS) {
+      expect(seed).toContain(`'${t.authorName}'`);
+      expect(seed).toContain(`'${t.body}'`);
+    }
+    expect(seed).toContain(`'${DEMO_IMAGE.pathPrefix}' || v.reference`);
+    expect(seed).toContain(`'${DEMO_IMAGE.altText}'`);
+  });
+
+  it("connaît l'adresse publique de chaque véhicule du seed, dans l'ordre d'insertion", () => {
+    const rows = [
+      ...seed.matchAll(/\('([a-z-]+)', '([a-z-]+)', '[a-z0-9-]+', '([^']+)', (\d{4}),/g),
+    ];
+    const names: Record<string, string> = {
+      "mercedes-benz": "Mercedes-Benz",
+      "classe-e": "Classe E",
+      toyota: "Toyota",
+      "land-cruiser": "Land Cruiser",
+      hilux: "Hilux",
+      hyundai: "Hyundai",
+      tucson: "Tucson",
+      kia: "Kia",
+      sportage: "Sportage",
+      "land-rover": "Land Rover",
+      "range-rover-sport": "Range Rover Sport",
+    };
+    expect(rows).toHaveLength(DEMO_VEHICLES.length);
+    rows.forEach(([, brand, model, version, year], i) => {
+      const slug = vehicleSlug({
+        reference: `VEH-2026-${String(i + 1).padStart(5, "0")}`,
+        brand_name: names[brand!]!,
+        model_name: names[model!]!,
+        version: version!,
+        year: Number(year),
+      });
+      expect(slug).toBe(`${DEMO_VEHICLES[i]!.slugTitle}-veh-2026-0000${i + 1}`);
+    });
+  });
+
+  describe("véhicules et témoignages", () => {
+    const real = {
+      slug: "toyota-hilux-double-cabine-2-8-d-4d-2022-veh-2027-00012",
+      description: "Véhicule contrôlé, carnet d'entretien.",
+      images: [{ storagePath: "vehicules/abc/1.webp", altText: "Toyota Hilux" }],
+    };
+
+    it("ne signale pas un vrai véhicule, même avec la référence d'un véhicule du seed", () => {
+      expect(isDemoVehicle(real)).toBe(false);
+      expect(isDemoVehicle({ ...real, slug: "peugeot-3008-gt-2024-veh-2026-00001" })).toBe(false);
+    });
+
+    it("signale un véhicule du seed par sa description, sa photo ou son adresse", () => {
+      expect(isDemoVehicle({ ...real, description: DEMO_VEHICLES[3]!.description })).toBe(true);
+      expect(
+        isDemoVehicle({
+          ...real,
+          images: [{ storagePath: "demo/VEH-2026-00004/couverture.jpg", altText: null }],
+        }),
+      ).toBe(true);
+      expect(
+        isDemoVehicle({
+          ...real,
+          images: [{ storagePath: "x.jpg", altText: "Photo de démonstration" }],
+        }),
+      ).toBe(true);
+      expect(
+        isDemoVehicle({ ...real, slug: "toyota-hilux-double-cabine-2-8-d-4d-2022-veh-2026-00004" }),
+      ).toBe(true);
+    });
+
+    it("signale les témoignages du seed, pas les vrais", () => {
+      expect(isDemoTestimonial({ authorName: "Awa D.", body: "Très bon accueil." })).toBe(false);
+      expect(isDemoTestimonial({ authorName: "Client de démonstration", body: "Modifié" })).toBe(
+        true,
+      );
+      expect(isDemoTestimonial({ authorName: "X", body: DEMO_TESTIMONIALS[1]!.body })).toBe(true);
+    });
+  });
+
+  describe("contrôle bloquant de l'administration", () => {
+    const base = {
+      settings: {} as LaunchData["settings"],
+      depositTierCount: 0,
+      publishedVehicleCount: 4,
+      activeSuperAdminCount: 2,
+    };
+    const demoCheck = (data: LaunchData) =>
+      evaluateReadiness(data, readServerConfig({}))
+        .flatMap((g) => g.checks)
+        .find((c) => c.id === "demo-data")!;
+
+    it("est prêt sans donnée du seed", () => {
+      expect(
+        demoCheck({ ...base, demoVehicleReferences: [], demoTestimonialCount: 0 }).status,
+      ).toBe("ok");
+    });
+
+    it("bloque la mise en ligne et liste ce qui a été trouvé, sans rien supprimer", () => {
+      const check = demoCheck({
+        ...base,
+        demoVehicleReferences: ["VEH-2026-00001", "VEH-2026-00002"],
+        demoTestimonialCount: 1,
+      });
+      expect(check.status).toBe("missing");
+      expect(check.hint).toContain("VEH-2026-00001, VEH-2026-00002");
+      expect(check.hint).toContain("1 témoignage(s)");
+      expect(
+        demoCheck({ ...base, demoVehicleReferences: [], demoTestimonialCount: 2 }).status,
+      ).toBe("missing");
+    });
+  });
+
+  describe("vérification du site en ligne", () => {
+    it("ne trouve rien sur un site propre", () => {
+      expect(
+        findDemoTraces(`<loc>${origin}/vehicules/peugeot-3008-gt-2024-veh-2026-00001</loc>`),
+      ).toEqual([]);
+    });
+
+    it("trouve les adresses des véhicules du seed et les mots « fictif » ou « démonstration »", () => {
+      expect(
+        findDemoTraces(
+          `<loc>${origin}/vehicules/mercedes-benz-classe-e-e-300-amg-line-2023-veh-2026-00001</loc>`,
+        ),
+      ).toEqual(["mercedes-benz-classe-e-e-300-amg-line-2023-veh-2026-00001"]);
+      expect(findDemoTraces("<p>Témoignage FICTIF</p>")).toEqual(["« fictif »"]);
+      expect(findDemoTraces("<p>Photo de Démonstration</p>")).toEqual(["« démonstration »"]);
+    });
+
+    it("fait échouer verifier-lancement si l'accueil ou le plan du site en contient", async () => {
+      const pages: Record<string, string> = {
+        [`${origin}/`]: `<link rel="canonical" href="${origin}"/><p>${DEMO_TESTIMONIALS[0]!.body}</p>`,
+        [`${origin}/sitemap.xml`]: `<loc>${origin}/vehicules/toyota-land-cruiser-vx-3-3-d-2025-veh-2026-00002</loc>`,
+      };
+      const fetchFn = async (url: string) => new Response(pages[url] ?? "ok", { status: 200 });
+      const results = await runLaunchChecks(new URL(origin), fetchFn, () => 0);
+      const demo = results.find((r) => r.id === "demo-data")!;
+      expect(demo.status).toBe("fail");
+      expect(demo.detail).toContain("accueil : « Témoignage fictif");
+      expect(demo.detail).toContain(
+        "plan du site : toyota-land-cruiser-vx-3-3-d-2025-veh-2026-00002",
+      );
+    });
   });
 });
