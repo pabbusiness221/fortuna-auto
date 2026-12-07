@@ -66,3 +66,30 @@ test("le pied de page donne accès aux pages légales", async ({ page }) => {
     await expect(legal.getByRole("link", { name })).toBeVisible();
   }
 });
+
+// FA-228 : la photo de l'accueil n'est téléchargée qu'une fois, quelle que soit la largeur.
+// Le préchargement (fetchPriority="high") et l'image partagent srcset et sizes : le navigateur
+// choisit la même largeur pour les deux.
+for (const width of [375, 768, 1024, 1440]) {
+  test(`la photo de l'accueil n'est demandée qu'une fois à ${width} px de large`, async ({
+    browser,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "largeurs fixées par le test");
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
+    const requested: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("accueil-fond")) requested.push(request.url());
+    });
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    const preload = page.locator('link[rel="preload"][as="image"][imagesrcset*="accueil-fond"]');
+    const hero = page.locator('img[srcset*="accueil-fond"]');
+    await expect(preload).toHaveCount(1);
+    await expect(preload).toHaveAttribute("imagesizes", (await hero.getAttribute("sizes")) ?? "");
+    await expect(preload).toHaveAttribute("imagesrcset", (await hero.getAttribute("srcset")) ?? "");
+    expect(requested).toHaveLength(1);
+    expect(await hero.evaluate((img: HTMLImageElement) => img.currentSrc)).toBe(requested[0]);
+    await context.close();
+  });
+}

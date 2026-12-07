@@ -7,18 +7,15 @@ import { ContactCta } from "@/components/site/contact-cta";
 import { PageHero } from "@/components/site/page-hero";
 import { Button } from "@/components/ui/button";
 import { listPublishedGuides } from "@/features/guides/queries";
-import { pageMetadata, restrictedRobots } from "@/features/seo/metadata";
+import { GUIDES_DESCRIPTION, pageMetadata, restrictedRobots } from "@/features/seo/metadata";
 import { formatDate } from "@/utils/dates";
-
-const DESCRIPTION =
-  "Guides pratiques FORTUNA AUTO pour acheter ou importer une voiture au Sénégal : étapes de l'importation, choix entre neuf et occasion, fonctionnement du courtage.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const guides = await listPublishedGuides();
   return {
     ...pageMetadata({
       title: "Guides pratiques automobile",
-      description: DESCRIPTION,
+      description: GUIDES_DESCRIPTION,
       path: "/guides",
     }),
     // Rubrique encore vide : utile au visiteur, mais pas indexée tant qu'aucun article n'est publié.

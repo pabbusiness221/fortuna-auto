@@ -65,6 +65,13 @@ export function pageMetadata(page: { title: string; description: string; path: s
 /** Longueur maximale d'un titre de page, avant le suffixe « | FORTUNA AUTO » (FA-223). */
 export const PAGE_TITLE_MAX = 60;
 
+/** Longueur maximale d'une description (FA-229) : au-delà, Google la tronque dans ses résultats. */
+export const PAGE_DESCRIPTION_MAX = 155;
+
+/** Description de la rubrique Guides (FA-214, FA-229). */
+export const GUIDES_DESCRIPTION =
+  "Guides FORTUNA AUTO pour acheter ou importer une voiture au Sénégal : étapes de l'importation, choix entre neuf et occasion, fonctionnement du courtage.";
+
 /**
  * Titres qui citent la ville du point de vente (FA-223). La ville vient des paramètres. On prend la
  * première forme qui tient en 60 caractères ; sans ville, ou si aucune ne tient, le titre de repli.
