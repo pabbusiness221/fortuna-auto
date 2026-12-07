@@ -53,7 +53,7 @@ export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) 
   ].filter((spec) => spec !== null);
 
   return (
-    <Card className="group hover:shadow-gold relative w-full gap-0 overflow-hidden rounded-xl py-0 shadow-none transition-shadow duration-300">
+    <Card className="group hover:shadow-gold relative w-full gap-0 overflow-hidden rounded-xl py-0 shadow-none transition-[box-shadow,translate] duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0">
       <div className="bg-muted relative aspect-4/3 overflow-hidden">
         <Image
           src={vehicle.coverImageUrl ?? "/images/vehicule-placeholder.svg"}
@@ -61,7 +61,7 @@ export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) 
           fill
           loading={eager ? "eager" : "lazy"}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:group-hover:scale-100"
         />
         <span className="bg-background/95 text-foreground absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase">
           {vehicle.condition === "new" ? "Neuf" : "Occasion"}
@@ -110,11 +110,17 @@ export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) 
               aria-hidden
               className="bg-primary text-primary-foreground group-hover:bg-primary/85 inline-flex items-center justify-center gap-2 rounded-md py-2.5 text-sm font-semibold transition-colors"
             >
-              Voir le véhicule <ArrowRight className="size-4" />
+              Voir le véhicule{" "}
+              <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0" />
             </span>
           ) : null}
         </div>
       </div>
+      {/* Filet doré qui se déploie au survol (repris du design précédent). */}
+      <span
+        aria-hidden
+        className="bg-brand-gold absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100 motion-reduce:transition-none"
+      />
     </Card>
   );
 }

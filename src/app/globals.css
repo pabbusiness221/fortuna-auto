@@ -22,7 +22,7 @@
 
   /* Typographies (FA-014, FA-235) : Playfair Display pour les titres, Inter pour les textes. */
   --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
-  --font-script: var(--font-playfair), Georgia, serif;
+  --font-script: var(--font-great-vibes), cursive;
 
   /* Espacements de mise en page (FA-015) : marges latérales et rythme vertical. */
   --spacing-gutter: 1.25rem;

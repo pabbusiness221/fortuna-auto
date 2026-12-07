@@ -285,14 +285,18 @@ describe("polices (FA-225)", () => {
     expect(call("Inter")).not.toContain("preload: false");
   });
 
+  it("ne précharge pas Great Vibes, réservée au slogan", () => {
+    expect(call("Great_Vibes")).toContain("preload: false");
+  });
+
   it("ne charge que le sous-ensemble latin", () => {
-    for (const name of ["Playfair_Display", "Inter"]) {
+    for (const name of ["Playfair_Display", "Inter", "Great_Vibes"]) {
       expect(call(name)).toContain('subsets: ["latin"]');
     }
   });
 
   it("ne charge plus les anciennes polices (FA-235)", () => {
-    expect(layout).not.toMatch(/Archivo|Manrope|Great_Vibes/);
+    expect(layout).not.toMatch(/Archivo|Manrope/);
   });
 });
 

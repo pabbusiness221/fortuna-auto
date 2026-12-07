@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  ArrowUpRight,
   BadgeCheck,
   Globe2,
   Handshake,
@@ -108,7 +109,7 @@ export default async function HomePage() {
               La voiture qui vous ressemble,{" "}
               <span className="text-gold-gradient">sans compromis.</span>
             </p>
-            <p className="font-display text-gold-gradient animate-rise mt-4 text-2xl font-semibold [--step:2] sm:text-3xl">
+            <p className="font-script text-brand-gold-deep animate-rise mt-4 text-3xl [--step:2] sm:text-4xl">
               {settings.slogan}
             </p>
             <p className="text-muted-foreground animate-rise mt-6 max-w-lg text-lg [--step:3]">
@@ -452,9 +453,18 @@ function ServiceTeaser({
       data-reveal
       suppressHydrationWarning
       style={{ "--step": step } as CSSProperties}
-      className="group bg-background hover:shadow-gold flex flex-col rounded-xl border p-8 transition-shadow duration-300 sm:p-10"
+      className="group bg-background hover:shadow-gold hover:border-brand-gold/60 flex flex-col rounded-xl border p-8 transition-[border-color,box-shadow] duration-300 sm:p-10"
     >
-      <Icon aria-hidden className="text-brand-gold-deep size-10" />
+      <span className="flex items-start justify-between gap-4">
+        <Icon aria-hidden className="text-brand-gold-deep size-10" />
+        {/* Flèche qui se dore et pivote au survol (reprise du design précédent). */}
+        <span
+          aria-hidden
+          className="group-hover:bg-brand-gold group-hover:border-brand-gold grid size-11 shrink-0 place-items-center rounded-full border transition-colors duration-300"
+        >
+          <ArrowUpRight className="size-5 transition-transform duration-300 group-hover:rotate-45 motion-reduce:group-hover:rotate-0" />
+        </span>
+      </span>
       <h3 className="font-display text-foreground mt-5 text-2xl font-semibold sm:text-3xl">
         {title}
       </h3>
