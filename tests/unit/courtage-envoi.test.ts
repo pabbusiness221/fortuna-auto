@@ -78,6 +78,25 @@ describe("demande de courtage refusée", () => {
   });
 });
 
+describe("type de demande (FA-246)", () => {
+  it("transmet une demande d'importation au serveur", async () => {
+    const criteria = { ...EMPTY_CRITERIA, kind: "import" as const, brand: "Toyota" };
+    await expect(submitBrokerageRequest(request({ criteria }))).resolves.toMatchObject({
+      ok: true,
+    });
+    expect(rpc.calls[0]?.args.criteria).toMatchObject({ kind: "import", brand: "Toyota" });
+  });
+
+  it("refuse un type inconnu sans rien envoyer", async () => {
+    const criteria = { ...EMPTY_CRITERIA, kind: "location" as "import", brand: "Toyota" };
+    await expect(submitBrokerageRequest(request({ criteria }))).resolves.toMatchObject({
+      ok: false,
+      field: "kind",
+    });
+    expect(rpc.calls).toEqual([]);
+  });
+});
+
 describe("budget", () => {
   it.each(["15 000 000", "15.000.000", "15,000,000", "15000000"])(
     "accepte « %s » en F CFA",

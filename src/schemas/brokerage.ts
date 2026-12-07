@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  BROKERAGE_KINDS,
   BROKERAGE_STATUSES,
   MESSAGE_CHANNELS,
   MESSAGE_DIRECTIONS,
@@ -35,6 +36,7 @@ const year = z
 /** Critères de recherche (formulaire public et saisie de l'équipe). */
 export const brokerageCriteriaSchema = z
   .object({
+    kind: z.enum(BROKERAGE_KINDS, "Type de demande invalide."),
     brand: optionalText(80, "Marque trop longue."),
     model: optionalText(80, "Modèle trop long."),
     yearMin: year,
@@ -64,6 +66,7 @@ export type BrokerageCriteriaInput = z.input<typeof brokerageCriteriaSchema>;
 export type BrokerageCriteria = z.output<typeof brokerageCriteriaSchema>;
 
 export const EMPTY_CRITERIA: BrokerageCriteriaInput = {
+  kind: "search",
   brand: "",
   model: "",
   yearMin: "",
@@ -206,6 +209,14 @@ export const brokerageListSchema = z.object({
       const t = v?.trim().toUpperCase();
       return t && /^[A-Z0-9-]{3,20}$/.test(t) ? t : undefined;
     }),
+  type: z
+    .string()
+    .optional()
+    .transform((v) =>
+      (BROKERAGE_KINDS as readonly string[]).includes(v ?? "")
+        ? (v as (typeof BROKERAGE_KINDS)[number])
+        : undefined,
+    ),
   moi: z
     .string()
     .optional()

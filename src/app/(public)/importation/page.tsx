@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 
+import { BrokerageFormSection } from "@/components/brokerage/brokerage-form-section";
 import { Section } from "@/components/layout/section";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { Faq } from "@/components/site/faq";
 import { CheckList } from "@/components/site/check-list";
 import { PageHero } from "@/components/site/page-hero";
+import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/features/seo/metadata";
 import { IMPORT_REGIONS, IMPORT_STEPS } from "@/features/site/content";
 import {
@@ -27,7 +30,7 @@ export const metadata: Metadata = pageMetadata(
   { ownImage: true },
 );
 
-/** Service d'importation (FA-025, section 4.7). */
+/** Service d'importation (FA-025, section 4.7), avec formulaire de demande (FA-246). */
 export default function ImportationPage() {
   return (
     <>
@@ -36,7 +39,11 @@ export default function ImportationPage() {
         eyebrow="Importation"
         title="Votre voiture importée, suivie étape par étape"
         intro={`Nous importons votre véhicule depuis ${IMPORT_REGIONS.slice(0, -1).join(", ")} et les ${IMPORT_REGIONS.at(-1)}, jusqu'à sa remise au Sénégal.`}
-      />
+      >
+        <Button asChild size="lg" className="mt-8 h-12 text-base">
+          <a href="#demande">Demander une importation</a>
+        </Button>
+      </PageHero>
 
       <Section
         eyebrow="Comment ça marche"
@@ -121,7 +128,20 @@ export default function ImportationPage() {
         </div>
       </Section>
 
-      <Section eyebrow="Questions fréquentes" title="L'importation en questions">
+      <Section
+        id="demande"
+        eyebrow="Formulaire"
+        title="Envoyez votre demande d'importation"
+        intro="Décrivez la voiture souhaitée et votre budget : un conseiller vous recontacte avec une proposition détaillée. Rien n'est acheté sans votre accord."
+      >
+        <div className="max-w-3xl rounded-2xl border bg-white p-6">
+          <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
+            <BrokerageFormSection kind="import" />
+          </Suspense>
+        </div>
+      </Section>
+
+      <Section tone="muted" eyebrow="Questions fréquentes" title="L'importation en questions">
         <Faq items={IMPORT_FAQ} />
       </Section>
 

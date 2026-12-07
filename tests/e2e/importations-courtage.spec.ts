@@ -41,5 +41,23 @@ test.describe("demande de courtage publique (FA-089)", () => {
     await expect(form).toBeVisible();
     await expect(form.getByLabel(/marque souhaitée/i)).toBeVisible();
     await expect(form.getByLabel(/^téléphone/i)).toBeVisible();
+    await expect(form.getByRole("radio", { name: /trouver une voiture/i })).toBeChecked();
+  });
+
+  test("propose un formulaire d'importation sur la page Importation (FA-246)", async ({ page }) => {
+    await page.goto("/importation");
+    await expect(page.getByRole("link", { name: "Demander une importation" })).toHaveAttribute(
+      "href",
+      "#demande",
+    );
+    const form = page.getByRole("form", { name: "Demande d'importation" });
+    await expect(form).toBeVisible();
+    await expect(form.getByRole("radio", { name: /importer une voiture/i })).toBeChecked();
+    // Validation côté serveur avant tout envoi : sans marque ni description, rien n'est créé.
+    await form.getByLabel("Prénom").fill("Awa");
+    await form.getByLabel("Nom", { exact: true }).fill("Ndiaye");
+    await form.getByLabel(/^téléphone/i).fill("78 181 30 43");
+    await form.getByRole("button", { name: "Envoyer ma demande" }).click();
+    await expect(form.getByLabel(/marque souhaitée/i)).toBeFocused();
   });
 });

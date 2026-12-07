@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { BrokerageListFilters } from "@/schemas/brokerage";
 
 import type {
+  BrokerageKind,
   BrokerageStatus,
   CommissionType,
   ExchangeChannel,
@@ -27,6 +28,7 @@ type CustomerRef = {
 export type BrokerageRow = {
   id: string;
   reference: string;
+  kind: BrokerageKind;
   status: BrokerageStatus;
   brand: string | null;
   model: string | null;
@@ -40,7 +42,7 @@ export type BrokerageRow = {
 };
 
 const LIST_COLUMNS =
-  "id, reference, status, brand, model, year_min, year_max, budget_minor, budget_currency, assigned_to, created_at, customer:customers(id, reference, first_name, last_name, phone_e164, email)";
+  "id, reference, kind, status, brand, model, year_min, year_max, budget_minor, budget_currency, assigned_to, created_at, customer:customers(id, reference, first_name, last_name, phone_e164, email)";
 
 export async function listBrokerageRequests(
   filters: BrokerageListFilters,
@@ -49,6 +51,7 @@ export async function listBrokerageRequests(
   const supabase = await createSupabaseServerClient();
   let query = supabase.from("brokerage_requests").select(LIST_COLUMNS, { count: "exact" });
   if (filters.statut) query = query.eq("status", filters.statut);
+  if (filters.type) query = query.eq("kind", filters.type);
   if (filters.q) query = query.ilike("reference", `%${filters.q}%`);
   if (filters.moi) query = query.eq("assigned_to", currentUserId);
   const from = (filters.page - 1) * BROKERAGE_PAGE_SIZE;

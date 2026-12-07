@@ -14,6 +14,7 @@ import {
   listMyReservations,
 } from "@/features/account/queries";
 import { requireCustomer } from "@/features/auth/session";
+import { brokerageKindLabels } from "@/features/brokerage/labels";
 import { documentKindLabels } from "@/features/documents/labels";
 import { listMyDocuments } from "@/features/documents/queries";
 import { formatPaymentAmount } from "@/features/payments/format";
@@ -200,12 +201,12 @@ async function AccountContent() {
 
       <section aria-labelledby="mes-courtages" className="grid gap-4">
         <h2 id="mes-courtages" className="text-brand-black text-xl font-bold">
-          Mes demandes de courtage
+          Mes demandes de courtage et d&apos;importation
         </h2>
         {brokerage.length === 0 ? (
           <Card>
             <CardContent className="text-brand-gray-dark/80 py-8 text-center text-sm">
-              Aucune demande de courtage.{" "}
+              Aucune demande de courtage ou d&apos;importation.{" "}
               <Link href="/courtage#demande" className="font-medium underline underline-offset-4">
                 Confier une recherche
               </Link>
@@ -218,10 +219,12 @@ async function AccountContent() {
                 <Link href={`/compte/courtage/${b.id}`} className={ROW}>
                   <div className="min-w-0">
                     <p className="truncate font-semibold">
-                      {[b.brand, b.model].filter(Boolean).join(" ") || "Recherche de véhicule"}
+                      {[b.brand, b.model].filter(Boolean).join(" ") ||
+                        (b.kind === "import" ? "Importation de véhicule" : "Recherche de véhicule")}
                     </p>
                     <p className="text-brand-gray-dark/70 text-xs">
-                      {b.reference} · envoyée le {formatDate(b.created_at)}
+                      {brokerageKindLabels[b.kind]} · {b.reference} · envoyée le{" "}
+                      {formatDate(b.created_at)}
                     </p>
                   </div>
                   <BrokerageStatusBadge status={b.status} />

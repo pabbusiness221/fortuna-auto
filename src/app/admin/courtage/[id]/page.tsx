@@ -21,6 +21,7 @@ import { requirePermission } from "@/features/auth/session";
 import { commissionLabel, formatPercentBp } from "@/features/brokerage/commission";
 import {
   acceptsProposals,
+  brokerageKindLabels,
   brokerageStatusLabels,
   channelLabels,
   directionLabels,
@@ -72,7 +73,7 @@ export default async function BrokerageDetailPage({ params }: PageProps<"/admin/
       <div className="flex flex-wrap items-start justify-between gap-4">
         <PageHeader
           title={`Demande ${r.reference}`}
-          description={`Reçue le ${formatDate(r.created_at)} · responsable : ${r.assigneeName ?? "non attribuée"}`}
+          description={`${brokerageKindLabels[r.kind]} · reçue le ${formatDate(r.created_at)} · responsable : ${r.assigneeName ?? "non attribuée"}`}
         />
         <BrokerageStatusBadge status={r.status} />
       </div>

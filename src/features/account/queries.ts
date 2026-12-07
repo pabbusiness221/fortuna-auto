@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { BrokerageStatus } from "@/features/brokerage/labels";
+import type { BrokerageKind, BrokerageStatus } from "@/features/brokerage/labels";
 import type { ImportStatus } from "@/features/imports/labels";
 import type { ReservationRow } from "@/features/reservations/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -49,6 +49,7 @@ export async function listMyReservations(): Promise<MyReservation[]> {
 export type MyBrokerageRequest = {
   id: string;
   reference: string;
+  kind: BrokerageKind;
   status: BrokerageStatus;
   brand: string | null;
   model: string | null;
@@ -60,7 +61,7 @@ export async function listMyBrokerageRequests(): Promise<MyBrokerageRequest[]> {
   const supabase = await createSupabaseServerClient();
   const { data } = await supabase
     .from("brokerage_requests")
-    .select("id, reference, status, brand, model, created_at")
+    .select("id, reference, kind, status, brand, model, created_at")
     .order("created_at", { ascending: false })
     .returns<MyBrokerageRequest[]>();
   return data ?? [];

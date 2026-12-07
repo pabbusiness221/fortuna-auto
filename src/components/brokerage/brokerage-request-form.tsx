@@ -9,6 +9,7 @@ import { Turnstile } from "@/components/site/turnstile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { submitBrokerageRequest } from "@/features/brokerage/actions";
+import type { BrokerageKind } from "@/features/brokerage/labels";
 import type { OriginCountry } from "@/features/imports/reference-queries";
 
 import { CriteriaFields, criteriaFromForm } from "./criteria-fields";
@@ -19,6 +20,7 @@ const FIELD_IDS: Record<string, string> = {
   lastName: "crt-last",
   phone: "crt-phone",
   email: "crt-email",
+  kind: "crt-kind",
   brand: "crt-brand",
   model: "crt-model",
   yearMin: "crt-yearMin",
@@ -32,14 +34,19 @@ const FIELD_IDS: Record<string, string> = {
   comments: "crt-comments",
 };
 
-/** Formulaire public de courtage (FA-089), avec ou sans compte client. */
+/**
+ * Formulaire public de courtage (FA-089) ou d'importation (FA-246), avec ou sans compte client.
+ * `kind` choisit le type proposé par défaut : le visiteur peut le changer dans le formulaire.
+ */
 export function BrokerageRequestForm({
   countries,
   defaults,
+  kind = "search",
   signedIn,
   turnstileSiteKey,
 }: {
   countries: OriginCountry[];
+  kind?: BrokerageKind;
   defaults: { firstName: string; lastName: string; phone: string; email: string };
   signedIn: boolean;
   turnstileSiteKey: string | undefined;
@@ -81,7 +88,7 @@ export function BrokerageRequestForm({
         </p>
         <p className="text-sm text-emerald-950">
           Votre référence : <strong className="font-mono">{reference}</strong>. Un conseiller vous
-          recontacte rapidement pour préciser votre recherche.
+          recontacte rapidement pour préciser votre demande.
         </p>
         <p className="text-sm text-emerald-950">
           {signedIn ? (
@@ -105,7 +112,7 @@ export function BrokerageRequestForm({
   return (
     <form
       noValidate
-      aria-label="Demande de courtage"
+      aria-label={kind === "import" ? "Demande d'importation" : "Demande de courtage"}
       className="grid gap-5"
       onSubmit={(event) => {
         event.preventDefault();
@@ -190,6 +197,7 @@ export function BrokerageRequestForm({
         <CriteriaFields
           idPrefix="crt"
           countries={countries}
+          defaults={{ kind }}
           errors={error?.field ? { [error.field]: error.message } : undefined}
         />
 

@@ -60,6 +60,7 @@ function criteriaPayload(c: BrokerageCriteria): Record<string, string | null> | 
     budget = minor.toString();
   }
   return {
+    kind: c.kind,
     brand: c.brand,
     model: c.model,
     year_min: c.yearMin?.toString() ?? null,

@@ -23,6 +23,22 @@ export const brokerageStatusLabels: Record<BrokerageStatus, string> = {
   cancelled: "Annulée",
 };
 
+/**
+ * Type de demande (FA-246), identique au type SQL `brokerage_kind` : recherche d'un véhicule
+ * ou importation sur demande. Même circuit de traitement ; le type sert au tri et aux libellés.
+ */
+export const BROKERAGE_KINDS = ["search", "import"] as const;
+export type BrokerageKind = (typeof BROKERAGE_KINDS)[number];
+
+export const brokerageKindLabels: Record<BrokerageKind, string> = {
+  search: "Recherche",
+  import: "Importation",
+};
+
+export function isBrokerageKind(value: unknown): value is BrokerageKind {
+  return typeof value === "string" && (BROKERAGE_KINDS as readonly string[]).includes(value);
+}
+
 export function isBrokerageStatus(value: unknown): value is BrokerageStatus {
   return typeof value === "string" && (BROKERAGE_STATUSES as readonly string[]).includes(value);
 }
