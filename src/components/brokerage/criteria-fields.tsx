@@ -42,35 +42,43 @@ export function CriteriaFields({
   idPrefix,
   countries,
   defaults,
+  errors,
 }: {
   idPrefix: string;
   countries: OriginCountry[];
   defaults?: Partial<BrokerageCriteriaInput>;
+  /** Erreurs par champ renvoyées par le serveur (formulaire public). */
+  errors?: Partial<Record<keyof BrokerageCriteriaInput, string>>;
 }) {
   const id = (name: string) => `${idPrefix}-${name}`;
   const active = countries.filter((c) => c.isActive);
   return (
     <>
       <div className="grid gap-5 sm:grid-cols-2">
-        <FormField id={id("brand")} label="Marque souhaitée">
+        <FormField
+          id={id("brand")}
+          error={errors?.brand}
+          label="Marque souhaitée"
+          hint="Ou décrivez votre recherche dans les commentaires."
+        >
           <Input
-            {...fieldAria(id("brand"))}
+            {...fieldAria(id("brand"), errors?.brand, "hint")}
             name="brand"
             defaultValue={defaults?.brand}
             maxLength={80}
           />
         </FormField>
-        <FormField id={id("model")} label="Modèle (facultatif)">
+        <FormField id={id("model")} error={errors?.model} label="Modèle (facultatif)">
           <Input
-            {...fieldAria(id("model"))}
+            {...fieldAria(id("model"), errors?.model)}
             name="model"
             defaultValue={defaults?.model}
             maxLength={80}
           />
         </FormField>
-        <FormField id={id("yearMin")} label="Année minimum">
+        <FormField id={id("yearMin")} error={errors?.yearMin} label="Année minimum">
           <Input
-            {...fieldAria(id("yearMin"))}
+            {...fieldAria(id("yearMin"), errors?.yearMin)}
             name="yearMin"
             inputMode="numeric"
             placeholder="2018"
@@ -78,9 +86,9 @@ export function CriteriaFields({
             maxLength={4}
           />
         </FormField>
-        <FormField id={id("yearMax")} label="Année maximum">
+        <FormField id={id("yearMax")} error={errors?.yearMax} label="Année maximum">
           <Input
-            {...fieldAria(id("yearMax"))}
+            {...fieldAria(id("yearMax"), errors?.yearMax)}
             name="yearMax"
             inputMode="numeric"
             placeholder="2023"
@@ -90,17 +98,22 @@ export function CriteriaFields({
         </FormField>
       </div>
       <div className="grid gap-5 sm:grid-cols-[2fr_1fr]">
-        <FormField id={id("budget")} label="Budget (facultatif)" hint="Ex. 15 000 000">
+        <FormField
+          id={id("budget")}
+          error={errors?.budget}
+          label="Budget (facultatif)"
+          hint="Ex. 15 000 000"
+        >
           <Input
-            {...fieldAria(id("budget"), undefined, "hint")}
+            {...fieldAria(id("budget"), errors?.budget, "hint")}
             name="budget"
             inputMode="decimal"
             defaultValue={defaults?.budget}
           />
         </FormField>
-        <FormField id={id("budgetCurrency")} label="Devise">
+        <FormField id={id("budgetCurrency")} error={errors?.budgetCurrency} label="Devise">
           <NativeSelect
-            {...fieldAria(id("budgetCurrency"))}
+            {...fieldAria(id("budgetCurrency"), errors?.budgetCurrency)}
             name="budgetCurrency"
             defaultValue={defaults?.budgetCurrency ?? "XOF"}
           >
@@ -110,9 +123,9 @@ export function CriteriaFields({
         </FormField>
       </div>
       <div className="grid gap-5 sm:grid-cols-3">
-        <FormField id={id("condition")} label="État">
+        <FormField id={id("condition")} error={errors?.condition} label="État">
           <NativeSelect
-            {...fieldAria(id("condition"))}
+            {...fieldAria(id("condition"), errors?.condition)}
             name="condition"
             defaultValue={defaults?.condition ?? ""}
           >
@@ -124,8 +137,12 @@ export function CriteriaFields({
             ))}
           </NativeSelect>
         </FormField>
-        <FormField id={id("fuel")} label="Carburant">
-          <NativeSelect {...fieldAria(id("fuel"))} name="fuel" defaultValue={defaults?.fuel ?? ""}>
+        <FormField id={id("fuel")} error={errors?.fuel} label="Carburant">
+          <NativeSelect
+            {...fieldAria(id("fuel"), errors?.fuel)}
+            name="fuel"
+            defaultValue={defaults?.fuel ?? ""}
+          >
             <option value="">Indifférent</option>
             {FUEL_TYPES.map((c) => (
               <option key={c} value={c}>
@@ -134,9 +151,9 @@ export function CriteriaFields({
             ))}
           </NativeSelect>
         </FormField>
-        <FormField id={id("transmission")} label="Transmission">
+        <FormField id={id("transmission")} error={errors?.transmission} label="Transmission">
           <NativeSelect
-            {...fieldAria(id("transmission"))}
+            {...fieldAria(id("transmission"), errors?.transmission)}
             name="transmission"
             defaultValue={defaults?.transmission ?? ""}
           >
@@ -149,9 +166,13 @@ export function CriteriaFields({
           </NativeSelect>
         </FormField>
       </div>
-      <FormField id={id("originCountry")} label="Pays de provenance souhaité">
+      <FormField
+        id={id("originCountry")}
+        error={errors?.originCountry}
+        label="Pays de provenance souhaité"
+      >
         <NativeSelect
-          {...fieldAria(id("originCountry"))}
+          {...fieldAria(id("originCountry"), errors?.originCountry)}
           name="originCountry"
           defaultValue={defaults?.originCountry ?? ""}
         >
@@ -172,11 +193,12 @@ export function CriteriaFields({
       </FormField>
       <FormField
         id={id("comments")}
+        error={errors?.comments}
         label="Commentaires"
         hint="Couleur, options, kilométrage, délai..."
       >
         <textarea
-          {...fieldAria(id("comments"), undefined, "hint")}
+          {...fieldAria(id("comments"), errors?.comments, "hint")}
           name="comments"
           maxLength={2000}
           defaultValue={defaults?.comments}

@@ -39,11 +39,23 @@ import { percentToBp } from "./commission";
 const REFUSED = "Opération refusée.";
 const firstIssue = (e: z.ZodError) => e.issues[0]?.message ?? REFUSED;
 
+/**
+ * « 15.000.000 » ou « 15,000,000 » : séparateurs de milliers courants, acceptés pour une devise
+ * sans décimales (F CFA). Sinon la saisie est laissée telle quelle.
+ */
+function groupedIntegerToPlain(value: string, decimals: number): string {
+  const compact = value.replace(/\s/g, "");
+  return decimals === 0 && /^\d{1,3}([.,]\d{3})+$/.test(compact)
+    ? compact.replace(/[.,]/g, "")
+    : value;
+}
+
 /** Critères → objet JSON attendu par `private.insert_brokerage` (montants en chaîne). */
 function criteriaPayload(c: BrokerageCriteria): Record<string, string | null> | null {
   let budget: string | null = null;
   if (c.budget !== "") {
-    const minor = decimalStringToMinor(c.budget, SALE_CURRENCIES[c.budgetCurrency].decimals);
+    const { decimals } = SALE_CURRENCIES[c.budgetCurrency];
+    const minor = decimalStringToMinor(groupedIntegerToPlain(c.budget, decimals), decimals);
     if (minor === null || minor <= 0n) return null;
     budget = minor.toString();
   }
@@ -68,20 +80,31 @@ function revalidateBrokerage(id?: string) {
   revalidatePath("/compte", "layout");
 }
 
-export type SubmitBrokerageResult = { ok: true; reference: string } | { ok: false; error: string };
+/** `field` : champ du formulaire à corriger, pour l'afficher à côté de celui-ci. */
+export type SubmitBrokerageResult =
+  { ok: true; reference: string } | { ok: false; error: string; field?: string };
+
+/** Champ concerné par la première erreur de validation (les critères sont aplatis). */
+function issueField(e: z.ZodError): string | undefined {
+  const path = e.issues[0]?.path ?? [];
+  const name = path[0] === "criteria" ? path[1] : path[0];
+  return typeof name === "string" ? name : undefined;
+}
 
 /** FA-089, FA-090 : demande de courtage depuis le site, avec ou sans compte. */
 export async function submitBrokerageRequest(
   input: BrokerageRequestInput,
 ): Promise<SubmitBrokerageResult> {
   const parsed = brokerageRequestSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
+  if (!parsed.success) {
+    return { ok: false, error: firstIssue(parsed.error), field: issueField(parsed.error) };
+  }
   const data = parsed.data;
   if (looksAutomated(data)) {
     return { ok: false, error: "Envoi impossible : patientez quelques secondes puis réessayez." };
   }
   const criteria = criteriaPayload(data.criteria);
-  if (!criteria) return { ok: false, error: "Budget invalide." };
+  if (!criteria) return { ok: false, error: "Budget invalide, ex. 15 000 000.", field: "budget" };
 
   const ip = clientIp(await headers());
   const key = clientKey(ip, process.env.RATE_LIMIT_SECRET);

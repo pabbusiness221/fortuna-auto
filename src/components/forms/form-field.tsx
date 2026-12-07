@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { Label } from "@/components/ui/label";
 
@@ -46,19 +46,24 @@ export function fieldAria(id: string, error?: string, hint?: string) {
   } as const;
 }
 
+/** `ref` : pour amener le message à l'écran et y placer le focus (il est focalisable). */
 export function FormMessage({
   tone,
   children,
+  ref,
 }: {
   tone: "error" | "success";
   children: ReactNode;
+  ref?: Ref<HTMLParagraphElement>;
 }) {
   return (
     <p
+      ref={ref}
+      tabIndex={ref ? -1 : undefined}
       role={tone === "error" ? "alert" : "status"}
       className={
         tone === "error"
-          ? "border-destructive/30 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm"
+          ? "border-destructive/30 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm outline-none"
           : "rounded-md border border-emerald-700/30 bg-emerald-50 px-3 py-2 text-sm text-emerald-900"
       }
     >
