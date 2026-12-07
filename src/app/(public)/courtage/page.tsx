@@ -21,12 +21,15 @@ import {
   BROKERAGE_PROPOSAL_ITEMS,
 } from "@/features/site/service-content";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Courtage automobile au Sénégal",
-  description:
-    "Confiez vos critères et votre budget à FORTUNA AUTO : nous recherchons pour vous la voiture neuve ou d'occasion qui vous correspond, au Sénégal ou à l'étranger.",
-  path: "/courtage",
-});
+export const metadata: Metadata = pageMetadata(
+  {
+    title: "Courtage automobile au Sénégal",
+    description:
+      "Confiez vos critères et votre budget à FORTUNA AUTO : nous recherchons pour vous la voiture neuve ou d'occasion qui vous correspond, au Sénégal ou à l'étranger.",
+    path: "/courtage",
+  },
+  { ownImage: true },
+);
 
 /** Service de courtage (FA-025, section 4.6). */
 export default function CourtagePage() {

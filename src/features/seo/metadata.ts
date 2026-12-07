@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PLACEHOLDER_IMAGE } from "@/features/vehicles/images";
 import { businessDefaults } from "@/lib/business-defaults";
 
 /**
@@ -44,11 +45,36 @@ export const BASE_OPEN_GRAPH = {
   siteName: businessDefaults.name,
 } as const;
 
+/** Format des images de partage (FA-216). */
+export const OG_SIZE = { width: 1200, height: 630 } as const;
+export const OG_CONTENT_TYPE = "image/png";
+export const OG_ALT = `${businessDefaults.name} – ${businessDefaults.slogan}`;
+
+/**
+ * Image de partage par défaut du site : src/app/opengraph-image.tsx (FA-232).
+ *
+ * Next n'hérite pas de cette image dès qu'une page définit son propre `openGraph` : sans elle,
+ * un lien partagé (WhatsApp, Facebook) s'affichait sans image. Elle est donc citée explicitement.
+ */
+export const DEFAULT_OG_IMAGE = {
+  url: "/opengraph-image",
+  width: OG_SIZE.width,
+  height: OG_SIZE.height,
+  type: OG_CONTENT_TYPE,
+  alt: OG_ALT,
+} as const;
+
 /**
  * Titre, description, adresse canonique et aperçu de partage d'une page publique. L'aperçu
  * reprend les champs communs, car Next remplace l'objet `openGraph` du layout sans le fusionner.
+ *
+ * `ownImage` : la page a son propre fichier `opengraph-image` à côté d'elle. Une image citée ici
+ * le remplacerait, elle n'est donc ajoutée que pour les autres pages (FA-232).
  */
-export function pageMetadata(page: { title: string; description: string; path: string }): Metadata {
+export function pageMetadata(
+  page: { title: string; description: string; path: string },
+  options: { ownImage?: boolean } = {},
+): Metadata {
   return {
     title: page.title,
     description: page.description,
@@ -58,8 +84,20 @@ export function pageMetadata(page: { title: string; description: string; path: s
       title: page.title,
       description: page.description,
       url: page.path,
+      ...(options.ownImage ? {} : { images: [DEFAULT_OG_IMAGE] }),
     },
   };
+}
+
+/**
+ * Image de partage d'une fiche véhicule (FA-232) : sa photo principale, ou l'image du site quand
+ * le véhicule n'a pas encore de photo.
+ */
+export function vehicleShareImage(
+  photoUrl: string,
+  alt: string,
+): { url: string; alt: string } | typeof DEFAULT_OG_IMAGE {
+  return photoUrl === PLACEHOLDER_IMAGE ? DEFAULT_OG_IMAGE : { url: photoUrl, alt };
 }
 
 /** Longueur maximale d'un titre de page, avant le suffixe « | FORTUNA AUTO » (FA-223). */

@@ -10,12 +10,15 @@ import { PageHero } from "@/components/site/page-hero";
 import { pageMetadata } from "@/features/seo/metadata";
 import { SERVICES_FAQ } from "@/features/site/service-content";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Vente, importation et courtage de voitures",
-  description:
-    "Vente de voitures neuves et d'occasion, importation sur mesure et courtage automobile : les services de FORTUNA AUTO au Sénégal, avec un seul interlocuteur.",
-  path: "/services",
-});
+export const metadata: Metadata = pageMetadata(
+  {
+    title: "Vente, importation et courtage de voitures",
+    description:
+      "Vente de voitures neuves et d'occasion, importation sur mesure et courtage automobile : les services de FORTUNA AUTO au Sénégal, avec un seul interlocuteur.",
+    path: "/services",
+  },
+  { ownImage: true },
+);
 
 const SERVICES = [
   {

@@ -24,7 +24,7 @@ import {
   vehicleSeoTitle,
 } from "@/features/catalogue/vehicle-title";
 import { referenceFromSlug, vehiclePath, vehicleSlug } from "@/features/catalogue/vehicle-url";
-import { BASE_OPEN_GRAPH, restrictedRobots } from "@/features/seo/metadata";
+import { BASE_OPEN_GRAPH, restrictedRobots, vehicleShareImage } from "@/features/seo/metadata";
 import { breadcrumbJsonLd, vehicleJsonLd } from "@/features/seo/structured-data";
 import { getPublicSettings } from "@/features/site/settings";
 import { countryLabel } from "@/features/vehicles/countries";
@@ -74,7 +74,10 @@ export async function generateMetadata({
     city: settings.city,
     reference: vehicle.reference,
   });
-  const cover = vehicleImageUrl(images[0]?.storage_path ?? vehicle.cover_image_path);
+  const shareImage = vehicleShareImage(
+    vehicleImageUrl(images[0]?.storage_path ?? vehicle.cover_image_path),
+    name,
+  );
 
   return {
     title,
@@ -85,8 +88,10 @@ export async function generateMetadata({
       title,
       description,
       url: vehiclePath(vehicle),
-      images: cover === PLACEHOLDER_IMAGE ? undefined : [{ url: cover, alt: name }],
+      images: [shareImage],
     },
+    // Même image pour X : sans cela, le logo du site (twitter-image) s'afficherait.
+    twitter: { card: "summary_large_image", images: [shareImage] },
   };
 }
 

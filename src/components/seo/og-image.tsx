@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
+import { OG_ALT, OG_CONTENT_TYPE, OG_SIZE } from "@/features/seo/metadata";
 import { brandColors } from "@/lib/brand";
 import { businessDefaults } from "@/lib/business-defaults";
 
@@ -12,9 +13,7 @@ import { businessDefaults } from "@/lib/business-defaults";
  * comme dans le pied de page. Une variante affiche en plus le titre de la page.
  */
 
-export const OG_SIZE = { width: 1200, height: 630 } as const;
-export const OG_CONTENT_TYPE = "image/png";
-export const OG_ALT = `${businessDefaults.name} – ${businessDefaults.slogan}`;
+export { OG_ALT, OG_CONTENT_TYPE, OG_SIZE };
 
 async function logoDataUri(): Promise<string> {
   const file = await readFile(join(process.cwd(), "public/logos/fortuna-auto-logo-complet.jpg"));
