@@ -107,7 +107,7 @@ section 6). Pour l'espace client, activer « Allow new users to sign up » et co
       FA-204). Les projets de textes sont dans `docs/juridique/`.
 - [ ] Note CDP et formalités accomplies (FA-205).
 - [ ] Régime de TVA défini avec un comptable, puis mention fiscale saisie (FA-207).
-- [ ] Numéro WhatsApp +221 781 813 043 confirmé.
+- [ ] Numéro WhatsApp +221 78 181 30 43 confirmé.
 - [ ] Logo : droits vérifiés (voir [informations du propriétaire](informations-proprietaire.md)).
 - [ ] CI verte sur `main` (lint, typage, tests unitaires et base, build, E2E).
 - [ ] Clé secrète Supabase renouvelée si elle a pu être exposée.

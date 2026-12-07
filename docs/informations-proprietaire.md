@@ -5,18 +5,18 @@ Tant qu'une information manque, une valeur `PROVISOIRE` est utilisée
 
 ## 1. Informations légales et commerciales (section 1.1 bis) – FA-208
 
-| Information                                              | Utilisation                      | Statut        |
-| -------------------------------------------------------- | -------------------------------- | ------------- |
-| Raison sociale et forme juridique                        | Mentions légales, factures       | ☐ À fournir   |
-| NINEA                                                    | Mentions légales, factures       | ☐ À fournir   |
-| RCCM                                                     | Mentions légales, factures       | ☐ À fournir   |
-| Adresse du point de vente                                | Retrait, contact, factures       | ☐ À fournir   |
-| Horaires d'ouverture                                     | Retrait, contact                 | ☐ À fournir   |
-| Comptes Wave et Orange Money professionnels              | Paiement des versements          | ☐ À fournir   |
-| Fichier original du logo (SVG ou PNG transparent HD)     | Déclinaisons, favicon, documents | ☐ À fournir   |
-| Confirmation du numéro +221 781 813 043 (WhatsApp actif) | Liens WhatsApp et appel          | ☐ À confirmer |
-| E-mail professionnel de contact                          | Mentions légales, notifications  | ☐ À fournir   |
-| Nom du directeur de la publication                       | Mentions légales                 | ☐ À fournir   |
+| Information                                               | Utilisation                      | Statut        |
+| --------------------------------------------------------- | -------------------------------- | ------------- |
+| Raison sociale et forme juridique                         | Mentions légales, factures       | ☐ À fournir   |
+| NINEA                                                     | Mentions légales, factures       | ☐ À fournir   |
+| RCCM                                                      | Mentions légales, factures       | ☐ À fournir   |
+| Adresse du point de vente                                 | Retrait, contact, factures       | ☐ À fournir   |
+| Horaires d'ouverture                                      | Retrait, contact                 | ☐ À fournir   |
+| Comptes Wave et Orange Money professionnels               | Paiement des versements          | ☐ À fournir   |
+| Fichier original du logo (SVG ou PNG transparent HD)      | Déclinaisons, favicon, documents | ☐ À fournir   |
+| Confirmation du numéro +221 78 181 30 43 (WhatsApp actif) | Liens WhatsApp et appel          | ☐ À confirmer |
+| E-mail professionnel de contact                           | Mentions légales, notifications  | ☐ À fournir   |
+| Nom du directeur de la publication                        | Mentions légales                 | ☐ À fournir   |
 
 ## 2. Décisions ouvertes
 

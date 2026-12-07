@@ -43,7 +43,11 @@ describe("liens de contact", () => {
 
 describe("formatSenegalDisplay", () => {
   it("formate un numéro sénégalais", () => {
-    expect(formatSenegalDisplay("+221781813043")).toBe("781 813 043");
+    expect(formatSenegalDisplay("+221781813043")).toBe("78 181 30 43");
+  });
+
+  it("applique le même découpage 2-3-2-2 aux fixes (FA-239)", () => {
+    expect(formatSenegalDisplay("+221338210000")).toBe("33 821 00 00");
   });
 
   it("laisse un numéro étranger inchangé", () => {

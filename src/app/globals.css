@@ -22,6 +22,9 @@
 
   /* Typographies (FA-014, FA-235) : Playfair Display pour les titres, Inter pour les textes. */
   --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  /* FA-238 : Playfair dessine par défaut des chiffres « elzéviriens » (3, 4, 5, 7, 9 sous la
+     ligne). On force les chiffres alignés pour des prix et numéros lisibles. */
+  --font-display--font-feature-settings: "lnum" 1;
   --font-script: var(--font-great-vibes), cursive;
 
   /* Espacements de mise en page (FA-015) : marges latérales et rythme vertical. */

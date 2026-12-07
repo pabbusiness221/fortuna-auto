@@ -298,6 +298,11 @@ describe("polices (FA-225)", () => {
   it("ne charge plus les anciennes polices (FA-235)", () => {
     expect(layout).not.toMatch(/Archivo|Manrope/);
   });
+
+  it("affiche des chiffres alignés en Playfair Display, pour les prix et numéros (FA-238)", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    expect(css).toContain('--font-display--font-feature-settings: "lnum" 1;');
+  });
 });
 
 describe("données de démonstration (FA-226)", () => {
