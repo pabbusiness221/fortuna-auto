@@ -30,12 +30,11 @@ export async function SiteFooter({
   return (
     <footer className="dark bg-brand-black border-t border-white/10 text-white">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-3">
-          <Logo variant="wordmark" tone="light" />
-          <p className="max-w-xs text-sm text-white/70">
-            Vente de véhicules neufs et d&apos;occasion, courtage et importation automobile au
-            Sénégal.
-          </p>
+        {/* Logo complet officiel : fond clair obligatoire, d'où la carte blanche. */}
+        <div>
+          <div className="ring-brand-gold/30 w-full max-w-xs overflow-hidden rounded-2xl bg-white p-3 shadow-xl ring-1">
+            <Logo variant="full" />
+          </div>
         </div>
 
         <nav aria-label="Pages du site">
