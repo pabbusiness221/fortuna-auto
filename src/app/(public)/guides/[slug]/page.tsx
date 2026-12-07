@@ -41,11 +41,14 @@ export async function generateMetadata({ params }: PageProps<"/guides/[slug]">):
   const guide = await readableGuide((await params).slug);
   if (!guide) return { title: "Guide introuvable", robots: restrictedRobots({ follow: true }) };
 
-  const base = pageMetadata({
-    title: guide.title,
-    description: guide.description,
-    path: `/guides/${guide.slug}`,
-  });
+  const base = pageMetadata(
+    {
+      title: guide.title,
+      description: guide.description,
+      path: `/guides/${guide.slug}`,
+    },
+    { ownImage: true },
+  );
   return {
     ...base,
     openGraph: {

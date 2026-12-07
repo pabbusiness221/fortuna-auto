@@ -17,12 +17,15 @@ import {
   IMPORT_QUOTE_ITEMS,
 } from "@/features/site/service-content";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Importation de voitures au Sénégal",
-  description:
-    "FORTUNA AUTO importe votre voiture depuis l'Europe, l'Asie, l'Amérique ou les Émirats arabes unis et suit chaque étape jusqu'à sa remise au Sénégal.",
-  path: "/importation",
-});
+export const metadata: Metadata = pageMetadata(
+  {
+    title: "Importation de voitures au Sénégal",
+    description:
+      "FORTUNA AUTO importe votre voiture depuis l'Europe, l'Asie, l'Amérique ou les Émirats arabes unis et suit chaque étape jusqu'à sa remise au Sénégal.",
+    path: "/importation",
+  },
+  { ownImage: true },
+);
 
 /** Service d'importation (FA-025, section 4.7). */
 export default function ImportationPage() {

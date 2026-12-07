@@ -13,11 +13,14 @@ import { formatDate } from "@/utils/dates";
 export async function generateMetadata(): Promise<Metadata> {
   const guides = await listPublishedGuides();
   return {
-    ...pageMetadata({
-      title: "Guides pratiques automobile",
-      description: GUIDES_DESCRIPTION,
-      path: "/guides",
-    }),
+    ...pageMetadata(
+      {
+        title: "Guides pratiques automobile",
+        description: GUIDES_DESCRIPTION,
+        path: "/guides",
+      },
+      { ownImage: true },
+    ),
     // Rubrique encore vide : utile au visiteur, mais pas indexée tant qu'aucun article n'est publié.
     ...(guides.length > 0 ? {} : { robots: restrictedRobots({ follow: true }) }),
   };
