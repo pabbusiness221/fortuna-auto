@@ -47,7 +47,7 @@ export const BASE_OPEN_GRAPH = {
 
 /** Format des images de partage (FA-216). */
 export const OG_SIZE = { width: 1200, height: 630 } as const;
-export const OG_CONTENT_TYPE = "image/png";
+export const OG_CONTENT_TYPE = "image/jpeg";
 export const OG_ALT = `${businessDefaults.name} – ${businessDefaults.slogan}`;
 
 /**
