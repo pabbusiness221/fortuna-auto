@@ -263,3 +263,24 @@ describe("image de l'accueil (FA-224)", () => {
     expect(hero).toContain("quality={60}");
   });
 });
+
+describe("polices (FA-225)", () => {
+  const layout = readFileSync("src/app/layout.tsx", "utf8");
+  const call = (name: string) =>
+    layout.slice(layout.indexOf(`${name}({`), layout.indexOf("});", layout.indexOf(`${name}({`)));
+
+  it("ne précharge pas Great Vibes, réservée au slogan", () => {
+    expect(call("Great_Vibes")).toContain("preload: false");
+  });
+
+  it("précharge les polices du premier écran : Archivo (titres, logotype) et Manrope (textes)", () => {
+    expect(call("Archivo")).not.toContain("preload: false");
+    expect(call("Manrope")).not.toContain("preload: false");
+  });
+
+  it("ne charge que le sous-ensemble latin", () => {
+    for (const name of ["Archivo", "Manrope", "Great_Vibes"]) {
+      expect(call(name)).toContain('subsets: ["latin"]');
+    }
+  });
+});
