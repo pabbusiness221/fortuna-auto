@@ -18,8 +18,9 @@ import {
 
 export const CATALOGUE_TITLE = "Voitures neuves et d'occasion au Sénégal";
 
+/** 155 caractères au plus (FA-229). */
 export const CATALOGUE_DESCRIPTION =
-  "Catalogue FORTUNA AUTO : voitures neuves et d'occasion disponibles au Sénégal ou en cours d'importation. Recherche par marque, prix, année, carburant et provenance.";
+  "Voitures neuves et d'occasion à vendre au Sénégal chez FORTUNA AUTO, disponibles ou en cours d'importation. Recherche par marque, prix, année et carburant.";
 
 const CATALOGUE_INTRO =
   "Disponibles au point de vente ou en cours d'importation. Affinez votre recherche, puis contactez-nous sur WhatsApp ou par téléphone.";
