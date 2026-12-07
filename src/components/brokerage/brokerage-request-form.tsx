@@ -13,6 +13,25 @@ import type { OriginCountry } from "@/features/imports/reference-queries";
 
 import { CriteriaFields, criteriaFromForm } from "./criteria-fields";
 
+/** Identifiant du contrôle de chaque champ visible (pour y porter l'erreur et le focus). */
+const FIELD_IDS: Record<string, string> = {
+  firstName: "crt-first",
+  lastName: "crt-last",
+  phone: "crt-phone",
+  email: "crt-email",
+  brand: "crt-brand",
+  model: "crt-model",
+  yearMin: "crt-yearMin",
+  yearMax: "crt-yearMax",
+  budget: "crt-budget",
+  budgetCurrency: "crt-budgetCurrency",
+  condition: "crt-condition",
+  fuel: "crt-fuel",
+  transmission: "crt-transmission",
+  originCountry: "crt-originCountry",
+  comments: "crt-comments",
+};
+
 /** Formulaire public de courtage (FA-089), avec ou sans compte client. */
 export function BrokerageRequestForm({
   countries,
@@ -25,7 +44,9 @@ export function BrokerageRequestForm({
   signedIn: boolean;
   turnstileSiteKey: string | undefined;
 }) {
-  const [error, setError] = useState<string | null>(null);
+  // Erreur générale (affichée au-dessus du bouton) ou erreur d'un champ (affichée sous celui-ci).
+  const [error, setError] = useState<{ message: string; field: string | null } | null>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
   const [reference, setReference] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [captchaReset, setCaptchaReset] = useState(0);
@@ -37,6 +58,17 @@ export function BrokerageRequestForm({
   const onToken = useCallback((t: string) => {
     token.current = t;
   }, []);
+
+  // Le formulaire est long : l'erreur doit être vue. On amène le champ fautif (ou le message)
+  // à l'écran et on y place le focus, sinon le visiteur croit que rien ne se passe.
+  // Attendre la fin de l'envoi : un champ encore désactivé ne peut pas recevoir le focus.
+  useEffect(() => {
+    if (!error || pending) return;
+    const target = error.field ? document.getElementById(FIELD_IDS[error.field]) : errorRef.current;
+    target?.scrollIntoView({ block: "center", behavior: "smooth" });
+    target?.focus({ preventScroll: true });
+  }, [error, pending]);
+  const fieldError = (name: string) => (error?.field === name ? error.message : undefined);
 
   if (reference) {
     return (
@@ -93,35 +125,41 @@ export function BrokerageRequestForm({
           });
           setCaptchaReset((n) => n + 1);
           if (res.ok) setReference(res.reference);
-          else setError(res.error);
+          else {
+            const field = res.field && res.field in FIELD_IDS ? res.field : null;
+            setError({ message: res.error, field });
+          }
         });
       }}
     >
-      {error ? <FormMessage tone="error">{error}</FormMessage> : null}
       <fieldset disabled={pending} className="grid gap-5">
         <legend className="sr-only">Vos coordonnées</legend>
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField id="crt-first" label="Prénom">
+          <FormField id="crt-first" label="Prénom" error={fieldError("firstName")}>
             <Input
-              {...fieldAria("crt-first")}
+              {...fieldAria("crt-first", fieldError("firstName"))}
               name="firstName"
               autoComplete="given-name"
               defaultValue={defaults.firstName}
               required
             />
           </FormField>
-          <FormField id="crt-last" label="Nom">
+          <FormField id="crt-last" label="Nom" error={fieldError("lastName")}>
             <Input
-              {...fieldAria("crt-last")}
+              {...fieldAria("crt-last", fieldError("lastName"))}
               name="lastName"
               autoComplete="family-name"
               defaultValue={defaults.lastName}
               required
             />
           </FormField>
-          <FormField id="crt-phone" label="Téléphone (WhatsApp de préférence)">
+          <FormField
+            id="crt-phone"
+            label="Téléphone (WhatsApp de préférence)"
+            error={fieldError("phone")}
+          >
             <Input
-              {...fieldAria("crt-phone")}
+              {...fieldAria("crt-phone", fieldError("phone"))}
               name="phone"
               type="tel"
               inputMode="tel"
@@ -134,9 +172,10 @@ export function BrokerageRequestForm({
             id="crt-email"
             label="Adresse e-mail (facultatif)"
             hint="Pour suivre la demande en ligne."
+            error={fieldError("email")}
           >
             <Input
-              {...fieldAria("crt-email", undefined, "hint")}
+              {...fieldAria("crt-email", fieldError("email"), "hint")}
               name="email"
               type="email"
               inputMode="email"
@@ -148,7 +187,11 @@ export function BrokerageRequestForm({
       </fieldset>
       <fieldset disabled={pending} className="grid gap-5">
         <legend className="text-brand-black mb-1 font-semibold">Le véhicule recherché</legend>
-        <CriteriaFields idPrefix="crt" countries={countries} />
+        <CriteriaFields
+          idPrefix="crt"
+          countries={countries}
+          errors={error?.field ? { [error.field]: error.message } : undefined}
+        />
 
         {/* Champ piège (FA-188) : invisible pour les visiteurs, rempli par les robots. */}
         <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -165,6 +208,11 @@ export function BrokerageRequestForm({
           </a>
           .
         </p>
+        {error && !error.field ? (
+          <FormMessage tone="error" ref={errorRef}>
+            {error.message}
+          </FormMessage>
+        ) : null}
         <Button type="submit" size="lg" className="h-12 text-base">
           {pending ? "Envoi…" : "Envoyer ma demande"}
         </Button>
