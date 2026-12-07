@@ -43,7 +43,7 @@ async function BrokerageContent({ params }: Pick<PageProps<"/compte/courtage/[id
     <>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display-wide text-brand-black text-2xl font-black tracking-tight sm:text-3xl">
+          <h1 className="font-display text-brand-black text-2xl font-bold tracking-tight sm:text-3xl">
             {[r.brand, r.model].filter(Boolean).join(" ") || "Recherche de véhicule"}
           </h1>
           <p className="text-brand-gray-dark/70 mt-1 text-sm">

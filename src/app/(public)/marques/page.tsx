@@ -62,9 +62,7 @@ async function BrandList() {
             href={brandPath(b.slug)}
             className="hover:ring-brand-gold flex items-center justify-between rounded-xl bg-white p-5 shadow-xs ring-1 ring-black/5 transition"
           >
-            <span className="font-display-wide text-brand-black text-lg font-extrabold">
-              {b.name}
-            </span>
+            <span className="font-display text-brand-black text-lg font-bold">{b.name}</span>
             <span className="text-brand-gray-dark/70 text-sm">
               {b.vehicleCount} voiture{b.vehicleCount > 1 ? "s" : ""}
             </span>

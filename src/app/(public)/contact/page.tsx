@@ -38,9 +38,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
       <Section>
         <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
           <div>
-            <h2 className="font-display-wide text-brand-black text-2xl font-extrabold">
-              Nous écrire
-            </h2>
+            <h2 className="font-display text-brand-black text-2xl font-bold">Nous écrire</h2>
             <div className="mt-6">
               <Suspense
                 fallback={<div className="bg-brand-gray-light h-96 animate-pulse rounded-xl" />}
@@ -51,7 +49,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
           </div>
           <aside className="flex flex-col gap-6">
             <div className="bg-brand-gray-light rounded-2xl p-6">
-              <h2 className="font-display-wide text-brand-black text-xl font-extrabold">
+              <h2 className="font-display text-brand-black text-xl font-bold">
                 Nous joindre directement
               </h2>
               <ContactButtons

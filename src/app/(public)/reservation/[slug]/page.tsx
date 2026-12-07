@@ -67,7 +67,7 @@ async function ReservationContent({
       >
         <ArrowLeft aria-hidden className="size-4" /> Retour à la fiche du véhicule
       </Link>
-      <h1 className="font-display-wide text-brand-black text-3xl font-black tracking-tight sm:text-4xl">
+      <h1 className="font-display text-brand-black text-3xl font-bold tracking-tight sm:text-4xl">
         Réserver ce véhicule
       </h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-[2fr_3fr]">

@@ -100,7 +100,7 @@ export function CommercialDocument({
           />
         </div>
         <div className="sm:text-right">
-          <h2 className="font-display-wide text-brand-black text-xl font-extrabold tracking-tight uppercase">
+          <h2 className="font-display text-brand-black text-xl font-bold tracking-tight uppercase">
             {documentTitles[kind]}
           </h2>
           <p className="mt-1 font-semibold">N° {number}</p>
@@ -161,7 +161,7 @@ export function CommercialDocument({
 
       <dl className="mt-6 ml-auto grid max-w-xs grid-cols-2 gap-y-2 tabular-nums">
         <dt className="font-semibold">Total</dt>
-        <dd className="font-display text-brand-black text-right text-base font-extrabold">
+        <dd className="font-display text-brand-black text-right text-base font-bold">
           {money(total)}
         </dd>
         {paid !== undefined && (

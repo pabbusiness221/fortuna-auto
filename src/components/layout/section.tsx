@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Section de page (FA-015) : rythme vertical, conteneur et fond de la charte.
- * - `light` : blanc (défaut) ; `muted` : gris clair #F4F4F2 ; `dark` : noir profond.
+ * - `light` : blanc (défaut) ; `muted` : gris clair chaud ; `dark` : noir profond.
  */
 interface SectionProps {
   tone?: "light" | "muted" | "dark";
@@ -17,8 +17,8 @@ interface SectionProps {
 }
 
 const tones = {
-  light: "bg-white text-brand-gray-dark",
-  muted: "bg-brand-gray-light text-brand-gray-dark",
+  light: "bg-background text-foreground",
+  muted: "bg-brand-gray-light text-foreground",
   dark: "dark bg-brand-black text-white",
 } as const;
 
@@ -39,7 +39,7 @@ export function Section({
             {eyebrow && (
               <p
                 className={cn(
-                  "text-xs font-bold tracking-[0.3em] uppercase",
+                  "text-sm font-semibold tracking-[0.2em] uppercase",
                   tone === "dark" ? "text-brand-gold" : "text-brand-gold-deep",
                 )}
               >
@@ -47,7 +47,7 @@ export function Section({
               </p>
             )}
             {title && (
-              <h2 className="font-display-wide mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl md:text-4xl">
+              <h2 className="font-display mt-2 text-3xl leading-tight font-bold sm:text-4xl">
                 {title}
               </h2>
             )}
@@ -55,7 +55,7 @@ export function Section({
               <p
                 className={cn(
                   "mt-4 text-base sm:text-lg",
-                  tone === "dark" ? "text-white/75" : "text-brand-gray-dark/80",
+                  tone === "dark" ? "text-white/75" : "text-muted-foreground",
                 )}
               >
                 {intro}

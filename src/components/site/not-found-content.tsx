@@ -9,7 +9,7 @@ export function NotFoundContent() {
       <p className="text-brand-gold-deep text-xs font-bold tracking-[0.3em] uppercase">
         Erreur 404
       </p>
-      <h1 className="font-display-wide text-brand-black mt-3 text-3xl font-black sm:text-4xl">
+      <h1 className="font-display text-brand-black mt-3 text-3xl font-bold sm:text-4xl">
         Page introuvable
       </h1>
       <p className="text-brand-gray-dark/80 mt-4 max-w-md">

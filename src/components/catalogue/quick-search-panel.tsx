@@ -24,7 +24,7 @@ export function QuickSearchPanel({ titleId, title, subtitle, children }: QuickSe
 
   return (
     <>
-      <h2 id={titleId} className="font-display-wide text-xl font-black tracking-tight sm:text-2xl">
+      <h2 id={titleId} className="font-display text-xl font-bold sm:text-2xl">
         <button
           type="button"
           aria-expanded={open}
@@ -36,14 +36,14 @@ export function QuickSearchPanel({ titleId, title, subtitle, children }: QuickSe
           <ChevronDown
             aria-hidden
             className={cn(
-              "text-brand-gold size-6 shrink-0 transition-transform",
+              "text-brand-gold-deep size-6 shrink-0 transition-transform",
               open && "rotate-180",
             )}
           />
         </button>
         <span className="hidden lg:inline">{title}</span>
       </h2>
-      <p className="mt-1 text-sm text-white/65">{subtitle}</p>
+      <p className="text-muted-foreground mt-1 text-sm">{subtitle}</p>
       <div id={contentId} className={cn(open ? "block" : "hidden", "lg:block")}>
         {children}
       </div>

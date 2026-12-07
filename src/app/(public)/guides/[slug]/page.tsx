@@ -103,10 +103,7 @@ async function GuideArticle({ params }: { params: PageProps<"/guides/[slug]">["p
           aria-labelledby="aller-plus-loin"
           className="mt-12 max-w-3xl border-t border-black/10 pt-8"
         >
-          <h2
-            id="aller-plus-loin"
-            className="font-display-wide text-brand-black text-xl font-extrabold"
-          >
+          <h2 id="aller-plus-loin" className="font-display text-brand-black text-xl font-bold">
             Pour aller plus loin
           </h2>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">

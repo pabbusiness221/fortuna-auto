@@ -30,19 +30,20 @@ export async function SiteFooter({
   return (
     <footer className="dark bg-brand-black border-t border-white/10 text-white">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Logo complet officiel : fond clair obligatoire, d'où la carte blanche. */}
-        <div>
-          <div className="ring-brand-gold/30 w-full max-w-xs overflow-hidden rounded-2xl bg-white p-3 shadow-xl ring-1">
-            <Logo variant="full" />
-          </div>
+        <div className="space-y-3">
+          <Logo variant="wordmark" tone="light" />
+          <p className="max-w-xs text-sm text-white/70">
+            Vente de véhicules neufs et d&apos;occasion, courtage et importation automobile au
+            Sénégal.
+          </p>
         </div>
 
         <nav aria-label="Pages du site">
-          <h2 className="text-brand-gold text-xs font-bold tracking-[0.25em] uppercase">Le site</h2>
+          <h2 className="text-brand-gold text-sm font-semibold">Le site</h2>
           <ul className="mt-4 space-y-2 text-sm">
             {[...MAIN_NAV, ...SECONDARY_NAV, CUSTOMER_AREA].map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="text-white/75 hover:text-white">
+                <Link href={item.href} className="text-white/80 hover:text-white">
                   {item.label}
                 </Link>
               </li>
@@ -51,10 +52,8 @@ export async function SiteFooter({
         </nav>
 
         <div>
-          <h2 className="text-brand-gold text-xs font-bold tracking-[0.25em] uppercase">
-            Nous contacter
-          </h2>
-          <ul className="mt-4 space-y-2 text-sm text-white/75">
+          <h2 className="text-brand-gold text-sm font-semibold">Nous contacter</h2>
+          <ul className="mt-4 space-y-2 text-sm text-white/80">
             <li>
               <a href={telLink(settings.phoneE164)} className="hover:text-white">
                 Tél. {formatSenegalDisplay(settings.phoneE164)}
@@ -86,13 +85,11 @@ export async function SiteFooter({
         </div>
 
         <nav aria-label="Informations légales">
-          <h2 className="text-brand-gold text-xs font-bold tracking-[0.25em] uppercase">
-            Informations
-          </h2>
+          <h2 className="text-brand-gold text-sm font-semibold">Informations</h2>
           <ul className="mt-4 space-y-2 text-sm">
             {LEGAL_NAV.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="text-white/75 hover:text-white">
+                <Link href={item.href} className="text-white/80 hover:text-white">
                   {item.label}
                 </Link>
               </li>
@@ -114,7 +111,7 @@ export async function SiteFooter({
         </nav>
       )}
       <div className="border-t border-white/10">
-        <p className="container-page py-5 text-xs text-white/55">
+        <p className="container-page py-5 text-center text-xs text-white/60">
           © {year} {settings.legalName ?? settings.companyName}. Vente · Courtage · Importation.
         </p>
       </div>

@@ -210,7 +210,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
         <div className="flex flex-col gap-6">
           <header>
             <CommercialStatusBadge status={vehicle.commercial_status} />
-            <h1 className="font-display-wide text-brand-black mt-3 text-3xl leading-tight font-black tracking-tight sm:text-4xl">
+            <h1 className="font-display text-brand-black mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
               {vehicle.brand_name} {vehicle.model_name}
             </h1>
             <p className="text-brand-gray-dark/80 mt-1 text-lg">
@@ -268,10 +268,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
 
         <div className="flex flex-col gap-10 lg:col-span-2 lg:grid lg:grid-cols-[3fr_2fr] lg:gap-10">
           <section aria-labelledby="caracteristiques">
-            <h2
-              id="caracteristiques"
-              className="font-display-wide text-brand-black text-xl font-extrabold"
-            >
+            <h2 id="caracteristiques" className="font-display text-brand-black text-xl font-bold">
               Caractéristiques
             </h2>
             <dl className="mt-4 grid grid-cols-1 border-t border-black/10 text-sm sm:grid-cols-2 sm:gap-x-8">
@@ -289,7 +286,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
             </dl>
             {vehicle.description && (
               <>
-                <h2 className="font-display-wide text-brand-black mt-10 text-xl font-extrabold">
+                <h2 className="font-display text-brand-black mt-10 text-xl font-bold">
                   Description
                 </h2>
                 <p className="text-brand-gray-dark mt-4 whitespace-pre-line">
@@ -314,10 +311,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
               )}
               {documents.length > 0 && (
                 <section aria-labelledby="documents">
-                  <h2
-                    id="documents"
-                    className="font-display-wide text-brand-black text-xl font-extrabold"
-                  >
+                  <h2 id="documents" className="font-display text-brand-black text-xl font-bold">
                     Documents disponibles
                   </h2>
                   <ul className="mt-4 flex flex-col gap-2">
@@ -350,10 +344,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
       {similar.length > 0 && (
         <section aria-labelledby="similaires" className="bg-brand-gray-light section-y">
           <div className="container-page">
-            <h2
-              id="similaires"
-              className="font-display-wide text-brand-black mb-8 text-2xl font-extrabold"
-            >
+            <h2 id="similaires" className="font-display text-brand-black mb-8 text-2xl font-bold">
               Véhicules similaires
             </h2>
             <VehicleGrid vehicles={similar} />

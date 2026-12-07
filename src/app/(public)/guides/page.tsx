@@ -65,7 +65,7 @@ export default async function GuidesPage() {
                         {formatDate(guide.updated ?? guide.date)}
                       </time>
                     </p>
-                    <h2 className="font-display-wide text-brand-black mt-2 text-xl font-extrabold">
+                    <h2 className="font-display text-brand-black mt-2 text-xl font-bold">
                       {guide.title}
                     </h2>
                     <p className="text-brand-gray-dark/80 mt-3 flex-1">{guide.description}</p>

@@ -2,13 +2,11 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
-import { WORDMARK } from "./wordmark-paths";
-
 /**
- * Logo FORTUNA AUTO (FA-011, FA-012, section 1.3), trois déclinaisons :
+ * Logo FORTUNA AUTO (FA-011, FA-012, section 1.3, FA-235), trois déclinaisons :
  * - `full` : logo complet officiel (image transmise, sur fond clair uniquement) ;
- * - `wordmark` : logotype horizontal, pour l'en-tête et le pied de page, dessiné en SVG (FA-227) :
- *   mêmes contours que l'ancien texte en Archivo italique, sans police à télécharger ;
+ * - `wordmark` : logotype horizontal, pour l'en-tête et le pied de page : icône « FA » et
+ *   nom en Playfair Display (police des titres, déjà chargée), « AUTO » en or dégradé ;
  * - `icon` : icône de marque.
  * Le logotype et l'icône sont PROVISOIRES jusqu'à réception du fichier original.
  */
@@ -48,41 +46,38 @@ export function Logo(props: LogoProps) {
   const { tone = "dark", tagline = false, className } = props;
   return (
     <span
-      // align-top : sans texte, le bloc n'a plus de ligne de base ; aligné en haut, il garde la
-      // place et la position de l'ancien logotype texte dans une ligne (lien de l'en-tête).
-      className={cn("inline-flex flex-col align-top leading-none", className)}
+      className={cn("inline-flex items-center gap-2 align-top leading-none", className)}
       aria-label="FORTUNA AUTO"
       role="img"
     >
-      {/* Même boîte que l'ancien texte : lettres de 20 px (text-xl), 24 px dès sm (text-2xl), et
-          4 px de part et d'autre, soit les hauteurs de ligne 28 px et 32 px de ces classes. */}
-      <svg
-        viewBox={`0 0 ${WORDMARK.width} ${WORDMARK.height}`}
-        className="box-content block h-5 w-auto self-start py-1 sm:h-6"
-        aria-hidden
-        focusable="false"
-      >
-        <path
-          d={WORDMARK.fortuna}
-          className={tone === "dark" ? "fill-brand-black" : "fill-white"}
-        />
-        <path d={WORDMARK.auto} className="fill-brand-gold" />
-      </svg>
-      <span
-        aria-hidden
-        className="from-brand-gold mt-1 h-px w-full bg-linear-to-r to-transparent"
+      {/* Icône décorative : le nom est donné par l'étiquette du bloc. */}
+      <Image
+        src="/logos/fortuna-auto-icone.svg"
+        alt=""
+        width={36}
+        height={36}
+        className="size-9 shrink-0"
       />
-      {tagline && (
+      <span className="flex flex-col" aria-hidden>
         <span
-          aria-hidden
           className={cn(
-            "mt-1.5 text-[0.6rem] font-semibold tracking-[0.3em] uppercase",
-            tone === "dark" ? "text-brand-gray-dark" : "text-white/70",
+            "font-display text-xl font-bold tracking-wide whitespace-nowrap",
+            tone === "dark" ? "text-brand-black" : "text-white",
           )}
         >
-          Vente · Courtage · Importation
+          FORTUNA <span className="text-gold-gradient">AUTO</span>
         </span>
-      )}
+        {tagline && (
+          <span
+            className={cn(
+              "mt-1.5 text-[0.6rem] font-semibold tracking-[0.3em] uppercase",
+              tone === "dark" ? "text-brand-gray-dark" : "text-white/70",
+            )}
+          >
+            Vente · Courtage · Importation
+          </span>
+        )}
+      </span>
     </span>
   );
 }

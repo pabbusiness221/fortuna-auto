@@ -4,13 +4,13 @@
  * Doit rester identique aux tokens `--color-brand-*` de src/app/globals.css.
  */
 export const brandColors = {
-  black: "#101010",
-  gold: "#C99A32",
-  champagne: "#D8B66A",
+  black: "#111111",
+  gold: "#D3AC41",
+  champagne: "#E3C566",
   white: "#FFFFFF",
-  grayLight: "#F4F4F2",
+  grayLight: "#F4F3F0",
   grayDark: "#292929",
-  goldDeep: "#7D5F1C",
+  goldDeep: "#8A6000",
 } as const;
 
 export type BrandColor = keyof typeof brandColors;

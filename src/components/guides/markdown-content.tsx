@@ -13,7 +13,7 @@ export function MarkdownContent({ blocks }: { blocks: Block[] }) {
               <h2
                 key={i}
                 id={block.id}
-                className="font-display-wide text-brand-black scroll-mt-28 pt-6 text-2xl font-extrabold"
+                className="font-display text-brand-black scroll-mt-28 pt-6 text-2xl font-bold"
               >
                 {block.text}
               </h2>
