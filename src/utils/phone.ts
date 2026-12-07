@@ -54,11 +54,14 @@ export function telLink(e164: string): string {
   return `tel:${e164}`;
 }
 
-/** Affichage local d'un numéro sénégalais, au format de la marque : « 781 813 043 ». */
+/**
+ * Affichage local d'un numéro sénégalais, au format national en usage au Sénégal
+ * (groupes 2-3-2-2) : « 78 181 30 43 » (FA-239).
+ */
 export function formatSenegalDisplay(e164: string): string {
   const national = e164.startsWith(`+${SENEGAL_COUNTRY_CODE}`)
     ? e164.slice(SENEGAL_COUNTRY_CODE.length + 1)
     : null;
   if (!national || !SENEGAL_NATIONAL_NUMBER.test(national)) return e164;
-  return `${national.slice(0, 3)} ${national.slice(3, 6)} ${national.slice(6)}`;
+  return `${national.slice(0, 2)} ${national.slice(2, 5)} ${national.slice(5, 7)} ${national.slice(7)}`;
 }

@@ -12,7 +12,7 @@
 - NINEA : [À COMPLÉTER]
 - RCCM : [À COMPLÉTER]
 - Siège / point de vente : [À COMPLÉTER]
-- Téléphone : +221 781 813 043
+- Téléphone : +221 78 181 30 43
 - E-mail : [À COMPLÉTER]
 - Directeur de la publication : [À COMPLÉTER – nom et fonction]
 
