@@ -43,7 +43,7 @@ async function ImportContent({ params }: Pick<PageProps<"/compte/importations/[i
     <>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display-wide text-brand-black text-2xl font-black tracking-tight sm:text-3xl">
+          <h1 className="font-display text-brand-black text-2xl font-bold tracking-tight sm:text-3xl">
             {[file.requested_brand, file.requested_model].filter(Boolean).join(" ") ||
               "Importation"}
           </h1>

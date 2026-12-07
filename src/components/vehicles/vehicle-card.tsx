@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, Calendar, Fuel, Gauge, Settings2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -42,33 +42,38 @@ interface VehicleCardProps {
 
 export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) {
   const title = `${vehicle.brand} ${vehicle.model}`;
+  // Caractéristiques en deux colonnes, chacune avec son icône dorée (FA-235).
   const specs = [
-    String(vehicle.year),
-    vehicle.condition === "new" ? "Neuf" : "Occasion",
-    vehicle.mileageKm !== undefined ? `${kmFormatter.format(vehicle.mileageKm)} km` : null,
-    vehicle.fuel,
-    vehicle.transmission,
-  ].filter(Boolean);
+    { icon: Calendar, label: "Année", value: String(vehicle.year) },
+    vehicle.mileageKm !== undefined
+      ? { icon: Gauge, label: "Kilométrage", value: `${kmFormatter.format(vehicle.mileageKm)} km` }
+      : null,
+    { icon: Fuel, label: "Carburant", value: vehicle.fuel },
+    { icon: Settings2, label: "Boîte de vitesses", value: vehicle.transmission },
+  ].filter((spec) => spec !== null);
 
   return (
-    <Card className="group relative w-full gap-0 overflow-hidden rounded-xl border-black/5 py-0 shadow-sm transition-[box-shadow,translate] duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:hover:translate-y-0">
-      <div className="bg-brand-black relative aspect-4/3 overflow-hidden">
+    <Card className="group hover:shadow-gold relative w-full gap-0 overflow-hidden rounded-xl py-0 shadow-none transition-shadow duration-300">
+      <div className="bg-muted relative aspect-4/3 overflow-hidden">
         <Image
           src={vehicle.coverImageUrl ?? "/images/vehicule-placeholder.svg"}
           alt={vehicle.coverImageAlt ?? title}
           fill
           loading={eager ? "eager" : "lazy"}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06] motion-reduce:group-hover:scale-100"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
         />
+        <span className="bg-background/95 text-foreground absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold tracking-wide uppercase">
+          {vehicle.condition === "new" ? "Neuf" : "Occasion"}
+        </span>
         <CommercialStatusBadge
           status={vehicle.commercialStatus}
-          className="absolute top-3 left-3"
+          className="absolute top-3 right-3"
         />
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className="flex flex-1 flex-col gap-4 p-5">
         <div>
-          <h3 className="font-display text-brand-black text-lg leading-tight font-bold">
+          <h3 className="font-display text-foreground text-xl leading-tight font-semibold">
             {href ? (
               // Lien étiré sur toute la carte : une seule cible, un seul intitulé lu.
               <Link
@@ -81,31 +86,35 @@ export function VehicleCard({ vehicle, href, eager = false }: VehicleCardProps) 
               title
             )}
           </h3>
-          {vehicle.version && <p className="text-brand-gray-dark/70 text-sm">{vehicle.version}</p>}
-          <p className="text-brand-gray-dark/60 mt-1 text-xs">Réf. {vehicle.reference}</p>
+          {vehicle.version && <p className="text-muted-foreground text-sm">{vehicle.version}</p>}
+          <p className="text-muted-foreground mt-1 text-xs">Réf. {vehicle.reference}</p>
         </div>
-        <p className="text-brand-gray-dark/80 text-sm">{specs.join(" · ")}</p>
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-black/5 pt-4">
+        <dl className="grid grid-cols-2 gap-2 text-sm">
+          {specs.map(({ icon: Icon, label, value }) => (
+            <div key={label} className="flex items-center gap-2">
+              <Icon aria-hidden className="text-brand-gold-deep size-4 shrink-0" />
+              <dt className="sr-only">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-auto flex flex-col gap-3">
           <Price
             amountMinor={vehicle.priceMinor}
             currency={vehicle.currency}
-            className="text-brand-black"
+            className="text-foreground text-2xl"
           />
           {href ? (
+            // Repère visuel seulement : toute la carte est déjà le lien vers la fiche.
             <span
               aria-hidden
-              className="group-hover:bg-brand-gold group-hover:border-brand-gold grid size-9 shrink-0 place-items-center rounded-full border border-black/10 transition-colors duration-300"
+              className="bg-primary text-primary-foreground group-hover:bg-primary/85 inline-flex items-center justify-center gap-2 rounded-md py-2.5 text-sm font-semibold transition-colors"
             >
-              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:rotate-45" />
+              Voir le véhicule <ArrowRight className="size-4" />
             </span>
           ) : null}
         </div>
       </div>
-      {/* Filet doré qui se déploie au survol. */}
-      <span
-        aria-hidden
-        className="bg-brand-gold absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
-      />
     </Card>
   );
 }

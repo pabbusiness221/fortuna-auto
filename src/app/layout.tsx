@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Great_Vibes, Manrope } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 
 import { brandColors } from "@/lib/brand";
 import { businessDefaults } from "@/lib/business-defaults";
@@ -15,39 +15,22 @@ import { siteUrlFromEnv } from "@/lib/env";
 import "./globals.css";
 
 /*
- * Typographies (FA-014) – voir docs/charte-graphique.md.
- * - Archivo (axe de largeur) : titres, version étendue proche du lettrage du logo.
- * - Manrope : textes courants, lisible sur mobile.
- * - Great Vibes : réservée au slogan, en écho au lettrage manuscrit du logo.
- *
- * Inventaire (FA-225, FA-227) : tout ce qui est chargé sert.
- * - Archivo normal (fichier variable wght + wdth) : titres en `font-display` (largeur 100 %)
- *   et `font-display-wide` (largeur 125 %, globals.css), graisses 600 à 900.
- * - Archivo italique : plus chargée (FA-227). Le logotype, seul texte qui l'utilisait, est
- *   désormais un SVG aux mêmes contours (components/layout/wordmark-paths.ts).
- * - Manrope (variable wght) : textes courants.
- * - Great Vibes 400 : slogan seulement (accueil, charte, documents commerciaux).
- * Préchargement : Archivo (titre du héros) et Manrope (menu, textes) s'affichent dès
- * le premier écran sur toutes les pages. Great Vibes n'est pas préchargée : le navigateur ne la
- * télécharge que sur les pages qui affichent le slogan.
+ * Typographies (FA-014, FA-235) – voir docs/charte-graphique.md.
+ * - Playfair Display : titres (`font-display`), graisses 600 et 700, et mots mis en avant.
+ * - Inter : textes courants, lisible sur mobile.
+ * Les deux s'affichent dès le premier écran sur toutes les pages : elles sont préchargées.
+ * Seul le sous-ensemble latin est chargé.
  */
-const display = Archivo({
-  variable: "--font-archivo",
+const display = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
-  axes: ["wdth"],
+  weight: ["600", "700"],
   style: "normal",
 });
 
-const sans = Manrope({
-  variable: "--font-manrope",
+const sans = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
-});
-
-const script = Great_Vibes({
-  variable: "--font-great-vibes",
-  subsets: ["latin"],
-  weight: "400",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -80,10 +63,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="fr"
-      className={`${display.variable} ${sans.variable} ${script.variable} h-full antialiased`}
-    >
+    <html lang="fr" className={`${display.variable} ${sans.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

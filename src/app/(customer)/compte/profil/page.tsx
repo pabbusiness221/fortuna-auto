@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Mon profil" };
 export default function ProfilePage() {
   return (
     <div className="grid max-w-3xl gap-6">
-      <h1 className="font-display-wide text-brand-black text-3xl font-black tracking-tight">
+      <h1 className="font-display text-brand-black text-3xl font-bold tracking-tight">
         Mon profil
       </h1>
       <Suspense fallback={<div className="bg-muted h-80 animate-pulse rounded-2xl" />}>

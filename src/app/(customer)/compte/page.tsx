@@ -47,7 +47,7 @@ async function AccountContent() {
   return (
     <div className="grid gap-8">
       <header>
-        <h1 className="font-display-wide text-brand-black text-3xl font-black tracking-tight">
+        <h1 className="font-display text-brand-black text-3xl font-bold tracking-tight">
           Bonjour{customer ? ` ${customer.first_name}` : ""}
         </h1>
         <p className="text-brand-gray-dark/70 mt-1 text-sm">

@@ -18,10 +18,10 @@ export function SiteHeader({ phoneE164, companyName }: { phoneE164: string; comp
   const whatsapp = whatsappLink(phoneE164, `Bonjour ${companyName}, je souhaite des informations.`);
 
   return (
-    <header className="dark bg-brand-black sticky top-0 z-40 border-b border-white/10 text-white">
-      <div className="container-page relative flex h-16 items-center justify-between gap-4 lg:h-20">
+    <header className="bg-background/90 text-foreground sticky top-0 z-40 border-b backdrop-blur">
+      <div className="container-page relative flex h-16 items-center justify-between gap-4 lg:h-18">
         <Link href="/" aria-label={`${companyName} – accueil`} className="shrink-0">
-          <Logo variant="wordmark" tone="light" />
+          <Logo variant="wordmark" />
         </Link>
         <DesktopNav />
         <div className="flex items-center gap-2">
@@ -29,19 +29,20 @@ export function SiteHeader({ phoneE164, companyName }: { phoneE164: string; comp
             href={CUSTOMER_AREA.href}
             aria-label={CUSTOMER_AREA.label}
             title={CUSTOMER_AREA.label}
-            className="hidden items-center gap-2 rounded-md px-2 py-2 text-sm whitespace-nowrap text-white/85 hover:text-white lg:inline-flex"
+            className="text-muted-foreground hover:text-foreground hidden items-center gap-2 rounded-md px-2 py-2 text-sm font-medium whitespace-nowrap transition-colors lg:inline-flex"
           >
+            {/* Icône seule : le nom vient de l'étiquette ; le libellé est dans le menu mobile. */}
             <UserRound className="size-4" aria-hidden />
-            <span className="hidden xl:inline">{CUSTOMER_AREA.label}</span>
           </Link>
           <a
             href={telLink(phoneE164)}
-            className="hidden items-center gap-2 text-sm text-white/85 hover:text-white xl:inline-flex"
+            className="bg-gold-gradient shadow-gold text-brand-black hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap sm:inline-flex lg:max-xl:px-2.5"
           >
             <Phone className="size-4" aria-hidden />
-            {formatSenegalDisplay(phoneE164)}
+            {/* Entre lg et xl, la navigation occupe la place : l'icône seule reste visible. */}
+            <span className="lg:max-xl:sr-only">{formatSenegalDisplay(phoneE164)}</span>
           </a>
-          <Button asChild size="sm" className="hidden sm:inline-flex">
+          <Button asChild size="sm" className="hidden rounded-full xl:inline-flex">
             <a href={whatsapp} target="_blank" rel="noopener">
               <WhatsAppIcon />
               WhatsApp

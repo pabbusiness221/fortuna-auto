@@ -4,46 +4,42 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { Logo } from "@/components/layout/logo";
-import { WORDMARK } from "@/components/layout/wordmark-paths";
 import { parseCatalogueSearch } from "@/features/catalogue/filters";
 import { CATALOGUE_DESCRIPTION, CONDITION_PAGES, catalogueSeo } from "@/features/seo/catalogue";
 import { GUIDES_DESCRIPTION, PAGE_DESCRIPTION_MAX } from "@/features/seo/metadata";
 
 // Finitions SEO et performance (FA-227 à FA-230).
 
-describe("logotype en SVG (FA-227)", () => {
-  it("dessine le logotype sans texte, donc sans police à télécharger", () => {
+describe("logotype (FA-227, FA-235)", () => {
+  it("se lit comme une seule image nommée FORTUNA AUTO", () => {
     const html = renderToStaticMarkup(<Logo variant="wordmark" tone="light" />);
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="FORTUNA AUTO"');
-    expect(html).toContain(`viewBox="0 0 ${WORDMARK.width} ${WORDMARK.height}"`);
-    expect(html).toContain(`d="${WORDMARK.fortuna}"`);
-    expect(html).toContain(`d="${WORDMARK.auto}"`);
-    // Plus de texte visible ni de classe de police dans le logotype.
-    expect(html.replace(/<[^>]+>/g, "")).toBe("");
-    expect(html).not.toMatch(/font-display|italic/);
+    // L'icône est décorative et le nom visible n'est pas relu une seconde fois.
+    expect(html).toContain('alt=""');
+    expect(html).toMatch(/<span class="flex flex-col" aria-hidden="true">/);
   });
 
-  it("garde les couleurs de la marque selon le fond", () => {
-    expect(renderToStaticMarkup(<Logo variant="wordmark" tone="light" />)).toContain("fill-white");
-    expect(renderToStaticMarkup(<Logo variant="wordmark" />)).toContain("fill-brand-black");
-    expect(renderToStaticMarkup(<Logo variant="wordmark" />)).toContain("fill-brand-gold");
-  });
-
-  it("garde la boîte de l'ancien texte : 20 px puis 24 px de lettres, 4 px au-dessus et au-dessous", () => {
+  it("associe l'icône « FA » et le nom en police des titres, « AUTO » en or dégradé", () => {
     const html = renderToStaticMarkup(<Logo variant="wordmark" />);
-    expect(html).toMatch(/class="[^"]*\bh-5\b[^"]*\bpy-1\b[^"]*\bsm:h-6\b/);
-    expect(html).toContain("align-top");
+    expect(html).toContain("fortuna-auto-icone.svg");
+    expect(html).toContain("font-display");
+    expect(html).toMatch(/<span class="text-gold-gradient">AUTO<\/span>/);
   });
 
-  it("ne charge plus Archivo en italique", () => {
+  it("garde un nom lisible selon le fond", () => {
+    expect(renderToStaticMarkup(<Logo variant="wordmark" tone="light" />)).toContain("text-white");
+    expect(renderToStaticMarkup(<Logo variant="wordmark" />)).toContain("text-brand-black");
+  });
+
+  it("n'utilise que des polices déjà chargées (pas d'italique)", () => {
     const layout = readFileSync("src/app/layout.tsx", "utf8");
-    const archivo = layout.slice(
-      layout.indexOf("Archivo({"),
-      layout.indexOf("});", layout.indexOf("Archivo({")),
+    const display = layout.slice(
+      layout.indexOf("Playfair_Display({"),
+      layout.indexOf("});", layout.indexOf("Playfair_Display({")),
     );
-    expect(archivo).toContain('style: "normal"');
-    expect(archivo).not.toContain("italic");
+    expect(display).toContain('style: "normal"');
+    expect(renderToStaticMarkup(<Logo variant="wordmark" />)).not.toContain("italic");
   });
 });
 

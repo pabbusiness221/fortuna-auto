@@ -25,7 +25,7 @@ export function ErrorScreen({ error, retry, home }: ErrorScreenProps) {
       <p className="text-brand-gold-deep text-xs font-bold tracking-[0.3em] uppercase">
         Erreur inattendue
       </p>
-      <h1 className="font-display-wide text-brand-black mt-3 text-3xl font-black sm:text-4xl">
+      <h1 className="font-display text-brand-black mt-3 text-3xl font-bold sm:text-4xl">
         Un problème est survenu
       </h1>
       <p className="text-brand-gray-dark/80 mt-4 max-w-md">

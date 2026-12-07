@@ -1,4 +1,13 @@
-import { ArrowRight, ArrowUpRight, BadgeCheck, Globe2, SearchCheck, Star } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Globe2,
+  Handshake,
+  SearchCheck,
+  Ship,
+  Star,
+  type LucideIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Image from "next/image";
@@ -63,11 +72,11 @@ export default async function HomePage() {
   return (
     <>
       {/* Bannière (section 4.1, points 3 à 5) : photo de fond, message à gauche, recherche rapide à droite. */}
-      <section className="dark bg-brand-black relative overflow-hidden text-white">
-        {/* Photo de fond : décorative ; voiles sombres pour garder le texte lisible.
+      <section className="bg-background text-foreground relative overflow-hidden">
+        {/* Photo de fond : décorative ; voile clair à gauche pour garder le texte lisible (FA-235).
             Image principale (LCP, FA-224) : chargée sans attendre et en priorité haute ; React
             la précharge avec la même priorité, si bien qu'elle n'est demandée qu'une fois.
-            Qualité 60 : suffisante sous les voiles sombres, nettement plus légère sur mobile. */}
+            Qualité 60 : suffisante sous le voile, nettement plus légère sur mobile. */}
         <Image
           src={heroBackground}
           alt=""
@@ -81,28 +90,28 @@ export default async function HomePage() {
         />
         <div
           aria-hidden
-          className="from-brand-black/90 via-brand-black/55 max-lg:to-brand-black/50 pointer-events-none absolute inset-0 bg-linear-to-r to-transparent"
+          className="from-background via-background/85 to-background/10 max-lg:to-background/60 pointer-events-none absolute inset-0 bg-linear-to-r"
         />
         <div
           aria-hidden
-          className="from-brand-black pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t to-transparent"
+          className="from-background pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-linear-to-t to-transparent"
         />
         <div className="container-page relative py-12 md:py-16 lg:pt-0 lg:pb-16">
           {/* Grand écran : le texte occupe le premier écran ; seuls le titre et le nombre de
               véhicules de la recherche dépassent en bas (en-tête 5 rem + 6 rem de panneau). */}
           <div className="max-w-2xl lg:flex lg:min-h-[calc(100svh-11rem)] lg:flex-col lg:justify-center">
             {/* Titre de la page (FA-211) : le mot-clé, discret ; l'accroche reste affichée en grand. */}
-            <h1 className="text-brand-gold animate-rise text-xs font-bold tracking-[0.3em] uppercase">
+            <h1 className="text-brand-gold-deep animate-rise text-sm font-semibold tracking-[0.25em] uppercase">
               Voitures neuves et d&apos;occasion au Sénégal
             </h1>
-            <p className="font-display-wide animate-rise mt-4 text-4xl leading-[1.05] font-black tracking-tight [--step:1] sm:text-5xl xl:text-6xl">
+            <p className="font-display animate-rise mt-4 text-4xl leading-tight font-bold [--step:1] sm:text-5xl xl:text-6xl">
               La voiture qui vous ressemble,{" "}
-              <span className="text-brand-champagne">sans compromis.</span>
+              <span className="text-gold-gradient">sans compromis.</span>
             </p>
-            <p className="font-script text-brand-champagne animate-rise mt-4 text-3xl [--step:2] sm:text-4xl">
+            <p className="font-display text-gold-gradient animate-rise mt-4 text-2xl font-semibold [--step:2] sm:text-3xl">
               {settings.slogan}
             </p>
-            <p className="animate-rise mt-6 max-w-lg text-white/75 [--step:3]">
+            <p className="text-muted-foreground animate-rise mt-6 max-w-lg text-lg [--step:3]">
               Vente, courtage et importation de véhicules neufs et d&apos;occasion, sélectionnés et
               importés d&apos;Europe, d&apos;Asie, d&apos;Amérique et des Émirats.
             </p>
@@ -119,7 +128,7 @@ export default async function HomePage() {
             method="get"
             role="search"
             aria-labelledby="recherche-rapide"
-            className="ring-brand-gold/30 bg-brand-black/60 animate-rise mt-10 rounded-2xl p-5 shadow-2xl ring-1 backdrop-blur-md [--step:5] sm:p-8 lg:mt-0 lg:p-6"
+            className="bg-background/95 shadow-gold animate-rise mt-10 rounded-2xl border p-5 backdrop-blur-md [--step:5] sm:p-8 lg:mt-0 lg:p-6"
           >
             <QuickSearchPanel
               titleId="recherche-rapide"
@@ -132,7 +141,7 @@ export default async function HomePage() {
             >
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:mt-4 lg:grid-cols-[1.3fr_1fr_1fr_auto] lg:items-end">
                 <div className="grid gap-1.5 sm:col-span-2 lg:col-span-1">
-                  <label className="text-xs font-semibold text-white/80" htmlFor="q-marque">
+                  <label className="text-muted-foreground text-xs font-semibold" htmlFor="q-marque">
                     Marque
                   </label>
                   <NativeSelect id="q-marque" name="marque" defaultValue="">
@@ -146,7 +155,7 @@ export default async function HomePage() {
                   </NativeSelect>
                 </div>
                 <div className="grid gap-1.5">
-                  <label className="text-xs font-semibold text-white/80" htmlFor="q-etat">
+                  <label className="text-muted-foreground text-xs font-semibold" htmlFor="q-etat">
                     État
                   </label>
                   <NativeSelect id="q-etat" name="etat" defaultValue="">
@@ -159,7 +168,7 @@ export default async function HomePage() {
                   </NativeSelect>
                 </div>
                 <div className="grid gap-1.5">
-                  <label className="text-xs font-semibold text-white/80" htmlFor="q-prix">
+                  <label className="text-muted-foreground text-xs font-semibold" htmlFor="q-prix">
                     Budget maximum
                   </label>
                   <NativeSelect id="q-prix" name="prixMax" defaultValue="">
@@ -181,7 +190,7 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/vehicules"
-                className="text-brand-champagne mt-4 inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
+                className="decoration-brand-gold mt-4 inline-flex items-center gap-1 text-sm font-semibold underline decoration-2 underline-offset-4"
               >
                 Voir tout le catalogue <ArrowRight aria-hidden className="size-4" />
               </Link>
@@ -190,7 +199,7 @@ export default async function HomePage() {
         </div>
 
         {/* Repères : les trois métiers, en une ligne sous la bannière. */}
-        <div className="relative border-t border-white/10">
+        <div className="relative border-t">
           <ul className="container-page grid gap-4 py-6 text-sm sm:grid-cols-3">
             {(
               [
@@ -206,10 +215,10 @@ export default async function HomePage() {
                 style={{ "--step": i } as CSSProperties}
                 className="flex items-center gap-3"
               >
-                <Icon aria-hidden className="text-brand-gold size-6 shrink-0" />
+                <Icon aria-hidden className="text-brand-gold-deep size-6 shrink-0" />
                 <span>
                   <span className="block font-semibold">{title}</span>
-                  <span className="block text-white/60">{text}</span>
+                  <span className="text-muted-foreground block">{text}</span>
                 </span>
               </li>
             ))}
@@ -270,7 +279,7 @@ export default async function HomePage() {
                 className="bg-brand-gold absolute inset-0 -z-10 origin-bottom scale-y-0 transition-transform duration-500 ease-out group-hover:scale-y-100 motion-reduce:transition-none"
               />
               <span>
-                <span className="font-display-wide group-hover:text-brand-black block text-2xl font-extrabold transition-colors duration-500">
+                <span className="font-display group-hover:text-brand-black block text-2xl font-bold transition-colors duration-500">
                   {title}
                 </span>
                 <span className="group-hover:text-brand-black/75 mt-2 block text-white/70 transition-colors duration-500">
@@ -297,12 +306,14 @@ export default async function HomePage() {
           <ServiceTeaser
             step={0}
             href="/importation"
+            icon={Ship}
             title="Importation automobile"
             text="Europe, Asie, Amérique, Émirats arabes unis : nous recherchons, achetons, expédions et dédouanons votre véhicule, puis vous le remettons au Sénégal."
           />
           <ServiceTeaser
             step={1}
             href="/courtage"
+            icon={Handshake}
             title="Courtage automobile"
             text="Marque, modèle, année, budget, carburant : confiez-nous vos critères, nous trouvons le véhicule qui y répond et vous le proposons."
           />
@@ -382,7 +393,7 @@ export default async function HomePage() {
           <div>
             <a
               href={telLink(settings.phoneE164)}
-              className="font-display-wide hover:text-brand-gold inline-block text-4xl font-black tracking-tight text-white tabular-nums transition-colors sm:text-6xl"
+              className="font-display hover:text-brand-gold inline-block text-4xl font-bold tracking-tight text-white tabular-nums transition-colors sm:text-6xl"
             >
               {formatSenegalDisplay(settings.phoneE164)}
             </a>
@@ -425,11 +436,13 @@ function SeeAll() {
 function ServiceTeaser({
   step,
   href,
+  icon: Icon,
   title,
   text,
 }: {
   step: number;
   href: string;
+  icon: LucideIcon;
   title: string;
   text: string;
 }) {
@@ -439,21 +452,16 @@ function ServiceTeaser({
       data-reveal
       suppressHydrationWarning
       style={{ "--step": step } as CSSProperties}
-      className="group hover:border-brand-gold/60 flex flex-col rounded-2xl border border-black/10 bg-white p-8 transition-[border-color,box-shadow] duration-300 hover:shadow-xl sm:p-10"
+      className="group bg-background hover:shadow-gold flex flex-col rounded-xl border p-8 transition-shadow duration-300 sm:p-10"
     >
-      <span className="flex justify-end">
-        <span
-          aria-hidden
-          className="group-hover:bg-brand-gold group-hover:border-brand-gold grid size-11 place-items-center rounded-full border border-black/10 transition-colors duration-300"
-        >
-          <ArrowUpRight className="size-5 transition-transform duration-300 group-hover:rotate-45" />
-        </span>
-      </span>
-      <h3 className="font-display-wide text-brand-black mt-8 text-2xl font-extrabold sm:text-3xl">
+      <Icon aria-hidden className="text-brand-gold-deep size-10" />
+      <h3 className="font-display text-foreground mt-5 text-2xl font-semibold sm:text-3xl">
         {title}
       </h3>
-      <p className="text-brand-gray-dark/80 mt-3">{text}</p>
-      <p className="text-brand-gold-deep mt-6 text-sm font-semibold">En savoir plus</p>
+      <p className="text-muted-foreground mt-2">{text}</p>
+      <p className="decoration-brand-gold mt-5 inline-block text-sm font-semibold underline decoration-2 underline-offset-4">
+        Découvrir
+      </p>
     </Link>
   );
 }

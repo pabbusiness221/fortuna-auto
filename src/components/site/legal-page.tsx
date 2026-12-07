@@ -30,7 +30,7 @@ export function LegalPage({
             en service définitive du site.
           </p>
         )}
-        <div className="text-brand-gray-dark [&_h2]:font-display-wide [&_h2]:text-brand-black max-w-3xl space-y-10 [&_h2]:text-xl [&_h2]:font-extrabold [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:space-y-1">
+        <div className="text-brand-gray-dark [&_h2]:font-display [&_h2]:text-brand-black max-w-3xl space-y-10 [&_h2]:text-xl [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:space-y-1">
           {children}
         </div>
       </div>

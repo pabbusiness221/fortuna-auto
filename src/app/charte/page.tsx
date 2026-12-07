@@ -133,7 +133,7 @@ export default function CharteGraphiquePage() {
             <p className="text-brand-gold text-xs font-bold tracking-[0.3em] uppercase">
               Vente · Courtage · Importation
             </p>
-            <h1 className="font-display-wide mt-4 text-4xl leading-[1.05] font-black tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="font-display mt-4 text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl lg:text-6xl">
               Le véhicule qui vous ressemble,{" "}
               <span className="text-brand-champagne">sans compromis.</span>
             </h1>
@@ -190,7 +190,7 @@ export default function CharteGraphiquePage() {
         <div className="grid gap-8 md:grid-cols-3">
           <div>
             <p className="text-brand-gray-dark/60 text-xs">Titres – Archivo élargi</p>
-            <p className="font-display-wide text-brand-black mt-2 text-3xl font-black tracking-tight">
+            <p className="font-display text-brand-black mt-2 text-3xl font-bold tracking-tight">
               Importation premium
             </p>
           </div>

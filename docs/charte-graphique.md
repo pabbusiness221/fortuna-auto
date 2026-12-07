@@ -25,34 +25,43 @@ Règles :
 > Mercedes-Benz). L'usage d'une marque tierce dans un logo commercial doit être vérifié
 > (droit des marques) avant la mise en production.
 
-## 2. Couleurs (FA-013)
+## 2. Couleurs (FA-013, FA-235)
 
-| Token Tailwind     | Code    | Usage                                                                 |
-| ------------------ | ------- | --------------------------------------------------------------------- |
-| `brand-black`      | #101010 | Fonds premium, navigation, en-têtes de tableaux                       |
-| `brand-gold`       | #C99A32 | Accents de marque, filets, focus — **jamais en texte sur fond clair** |
-| `brand-champagne`  | #D8B66A | Boutons principaux (texte noir), statut « Disponible »                |
-| `brand-white`      | #FFFFFF | Fonds, texte sur fond sombre                                          |
-| `brand-gray-light` | #F4F4F2 | Sections secondaires                                                  |
-| `brand-gray-dark`  | #292929 | Texte courant, surfaces secondaires                                   |
-| `brand-gold-deep`  | #7D5F1C | _Ajout d'accessibilité_ : petits textes dorés sur fond clair          |
+Palette alignée sur la maquette de référence (FA-235) : noir, or en dégradé, fonds clairs chauds.
+
+| Token Tailwind     | Code    | Usage                                                                       |
+| ------------------ | ------- | --------------------------------------------------------------------------- |
+| `brand-black`      | #111111 | Texte, boutons principaux, bandeaux de titre, pied de page                  |
+| `brand-gold`       | #D3AC41 | Accents de marque, filets, focus — **jamais en texte sur fond clair**       |
+| `brand-champagne`  | #E3C566 | Début du dégradé doré, statut « Disponible »                                |
+| `brand-white`      | #FFFFFF | Fonds, texte sur fond sombre                                                |
+| `brand-gray-light` | #F4F3F0 | Sections secondaires                                                        |
+| `brand-gray-dark`  | #292929 | Texte secondaire, surfaces secondaires                                      |
+| `brand-gold-deep`  | #8A6000 | _Ajout d'accessibilité_ : petits textes et icônes dorés sur fond clair (AA) |
+
+Utilitaires (`globals.css`) :
+
+- `bg-gold-gradient` : or en dégradé (#E3C566 → #D3AC41 → #AC7D1B), pour les appels à l'action
+  (téléphone de l'en-tête, bouton `variant="gold"`).
+- `text-gold-gradient` : mot mis en avant en or dégradé ; sur fond clair, le dégradé est assombri
+  (#B08A2A → #8A6000) pour garder un contraste de 3:1 sur les grands titres.
+- `shadow-gold` : halo doré des cartes au survol et des cartouches mis en avant.
 
 - L'or est un **accent** : il ne couvre jamais une grande surface (pas de fond doré de section).
 - Contrastes vérifiés automatiquement (WCAG AA, 4,5:1) par `tests/unit/brand.test.ts`.
 - Les variables shadcn/ui (`--primary`, `--ring`…) sont alignées sur cette palette ; la classe
-  `.dark` sur un conteneur bascule ses composants en version sombre.
+  `.dark` sur un conteneur bascule ses composants en version sombre (boutons dorés).
 
-## 3. Typographies (FA-014)
+## 3. Typographies (FA-014, FA-235)
 
-| Rôle              | Police                               | Classe                                                     |
-| ----------------- | ------------------------------------ | ---------------------------------------------------------- |
-| Titres, logotype  | Archivo, largeur 125 %, gras 800-900 | `font-display-wide` (ou `font-display` sans élargissement) |
-| Texte courant     | Manrope                              | `font-sans` (par défaut)                                   |
-| Slogan uniquement | Great Vibes                          | `font-script`                                              |
+| Rôle                     | Police                   | Classe                   |
+| ------------------------ | ------------------------ | ------------------------ |
+| Titres, logotype, slogan | Playfair Display 600-700 | `font-display`           |
+| Texte courant            | Inter                    | `font-sans` (par défaut) |
 
-Polices servies par `next/font` (auto-hébergées, aucune requête vers Google côté visiteur).
-Le logotype horizontal est un SVG (FA-227) : ce sont les contours d'Archivo italique, graisse 900 et
-largeur 125 %, déjà dessinés. Archivo italique n'est donc plus chargée.
+Polices servies par `next/font` (auto-hébergées, aucune requête vers Google côté visiteur),
+préchargées toutes les deux. `font-script` pointe désormais aussi vers Playfair Display.
+Le logotype horizontal associe l'icône « FA » et le nom en Playfair Display, « AUTO » en or dégradé.
 Tailles minimales sur mobile : 16 px pour le texte courant, 12 px pour les mentions.
 
 ## 4. Espacements (FA-015)
@@ -62,7 +71,7 @@ Tailles minimales sur mobile : 16 px pour le texte courant, 12 px pour les menti
 | `container-page`  | largeur max 80 rem (1 280 px), marges 20 px (mobile) / 32 px (≥ 1 024 px) |
 | `section-y`       | 64 px (mobile) / 96 px (≥ 768 px) entre le haut et le bas d'une section   |
 | Grilles de cartes | `gap-6` (24 px)                                                           |
-| Rayon             | 10 px (boutons, champs), 12 px (cartes), 16 px (cartouches)               |
+| Rayon             | 8 px (boutons, champs), 12 px (cartes), 16 px (cartouches)                |
 
 Composant `<Section tone="light | muted | dark">` : alternance blanc / gris clair / noir.
 

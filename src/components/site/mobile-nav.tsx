@@ -21,7 +21,7 @@ export function MobileNav({ children }: { children?: React.ReactNode }) {
   return (
     <details ref={ref} className="group lg:hidden">
       <summary
-        className="flex size-11 cursor-pointer list-none items-center justify-center rounded-md text-white hover:bg-white/10 [&::-webkit-details-marker]:hidden"
+        className="text-foreground hover:bg-muted flex size-11 cursor-pointer list-none items-center justify-center rounded-md [&::-webkit-details-marker]:hidden"
         aria-label="Menu"
       >
         <Menu className="size-6 group-open:hidden" aria-hidden />
@@ -29,7 +29,7 @@ export function MobileNav({ children }: { children?: React.ReactNode }) {
       </summary>
       <nav
         aria-label="Navigation principale"
-        className="bg-brand-black absolute inset-x-0 top-full z-40 border-t border-white/10 shadow-2xl"
+        className="bg-background absolute inset-x-0 top-full z-40 border-y shadow-xl"
       >
         <ul className="container-page flex flex-col py-3">
           {MAIN_NAV.map((item) => {
@@ -41,8 +41,9 @@ export function MobileNav({ children }: { children?: React.ReactNode }) {
                   onClick={close}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "block rounded-md px-3 py-3 text-base text-white/85 hover:bg-white/5 hover:text-white",
-                    active && "text-brand-gold",
+                    "text-muted-foreground hover:bg-muted hover:text-foreground block rounded-md px-3 py-3 text-base font-medium",
+                    active &&
+                      "text-foreground decoration-brand-gold underline decoration-2 underline-offset-8",
                   )}
                 >
                   {item.label}
@@ -50,18 +51,18 @@ export function MobileNav({ children }: { children?: React.ReactNode }) {
               </li>
             );
           })}
-          <li className="mt-2 border-t border-white/10 pt-2">
+          <li className="mt-2 border-t pt-2">
             <Link
               href={CUSTOMER_AREA.href}
               onClick={close}
-              className="flex items-center gap-2 rounded-md px-3 py-3 text-base text-white/85 hover:bg-white/5 hover:text-white"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2 rounded-md px-3 py-3 text-base font-medium"
             >
               <UserRound className="size-5" aria-hidden />
               {CUSTOMER_AREA.label}
             </Link>
           </li>
         </ul>
-        {children && <div className="container-page border-t border-white/10 py-4">{children}</div>}
+        {children && <div className="container-page border-t py-4">{children}</div>}
       </nav>
     </details>
   );

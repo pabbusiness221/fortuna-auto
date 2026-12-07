@@ -11,10 +11,7 @@ interface PriceProps {
 export function Price({ amountMinor, currency, className }: PriceProps) {
   return (
     <span
-      className={cn(
-        "font-display text-lg font-extrabold whitespace-nowrap tabular-nums",
-        className,
-      )}
+      className={cn("font-display text-lg font-bold whitespace-nowrap tabular-nums", className)}
     >
       {formatMoney(amountMinor, currency)}
     </span>

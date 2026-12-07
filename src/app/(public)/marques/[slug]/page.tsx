@@ -97,7 +97,7 @@ async function BrandContent({ params }: { params: PageProps<"/marques/[slug]">["
       />
       <div className="bg-brand-gray-light">
         <div className="container-page py-10 md:py-14">
-          <h2 className="font-display-wide text-brand-black mb-6 text-2xl font-extrabold">
+          <h2 className="font-display text-brand-black mb-6 text-2xl font-bold">
             {total > 0
               ? `${total} voiture${total > 1 ? "s" : ""} ${name} au catalogue`
               : `Aucune voiture ${name} publiée pour le moment`}

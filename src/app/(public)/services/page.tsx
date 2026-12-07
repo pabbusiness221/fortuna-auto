@@ -60,9 +60,7 @@ export default function ServicesPage() {
                 href={s.href}
                 className="group hover:border-brand-gold/60 flex h-full flex-col rounded-2xl border border-black/10 p-8 transition-colors"
               >
-                <h2 className="font-display-wide text-brand-black text-2xl font-extrabold">
-                  {s.title}
-                </h2>
+                <h2 className="font-display text-brand-black text-2xl font-bold">{s.title}</h2>
                 <p className="text-brand-gray-dark/80 mt-3 flex-1">{s.text}</p>
                 <p className="text-brand-gold-deep mt-6 inline-flex items-center gap-2 font-semibold">
                   {s.cta}
