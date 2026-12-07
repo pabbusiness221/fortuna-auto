@@ -3,6 +3,7 @@
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useSyncExternalStore, type ReactNode } from "react";
 
+import { NotificationBell } from "@/components/admin/notifications/notification-bell";
 import { cn } from "@/lib/utils";
 
 /**
@@ -55,6 +56,8 @@ export function AdminShell({ sidebar, children }: { sidebar: ReactNode; children
           )}
           <span className="sr-only">{hidden ? "Afficher le menu" : "Masquer le menu"}</span>
         </button>
+        {/* Sur mobile, la cloche est dans le bandeau du menu (AdminSidebar). */}
+        <NotificationBell className="absolute top-2 right-3 hidden lg:block" />
         {children}
       </main>
     </div>

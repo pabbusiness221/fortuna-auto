@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { AdminShell } from "@/components/admin/admin-shell";
+import { AdminNewCountsProvider } from "@/components/admin/notifications/admin-new-counts";
 import { AdminSidebar, AdminSidebarSkeleton } from "@/components/admin/admin-sidebar";
 
 export const metadata: Metadata = {
@@ -16,14 +17,16 @@ export const metadata: Metadata = {
  */
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <AdminShell
-      sidebar={
-        <Suspense fallback={<AdminSidebarSkeleton />}>
-          <AdminSidebar />
-        </Suspense>
-      }
-    >
-      {children}
-    </AdminShell>
+    <AdminNewCountsProvider>
+      <AdminShell
+        sidebar={
+          <Suspense fallback={<AdminSidebarSkeleton />}>
+            <AdminSidebar />
+          </Suspense>
+        }
+      >
+        {children}
+      </AdminShell>
+    </AdminNewCountsProvider>
   );
 }
