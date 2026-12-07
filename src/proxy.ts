@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { loginPath } from "@/features/auth/redirect";
+import { outOfRangeCatalogueRedirect } from "@/features/catalogue/page-bounds";
 
 /**
  * Proxy Next.js 16 (ex-middleware) – FA-050, FA-052.
@@ -11,6 +12,8 @@ import { loginPath } from "@/features/auth/redirect";
  * 2. Redirige de façon OPTIMISTE les visiteurs sans session : l'administration vers /connexion,
  *    l'espace client vers /inscription (code e-mail). Ce n'est pas le contrôle d'accès : chaque page et
  *    chaque Server Action revérifie la session et le rôle (src/features/auth/session.ts).
+ * 3. Redirige en 308 une page du catalogue au-delà de la dernière (FA-230) : la page, rendue en
+ *    streaming, ne peut plus changer son statut une fois la réponse commencée.
  */
 
 const PROTECTED_PREFIXES = ["/admin", "/compte"];
@@ -56,6 +59,16 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl;
+  const lastPage = await outOfRangeCatalogueRedirect(request.nextUrl);
+  if (lastPage) {
+    const redirect = NextResponse.redirect(new URL(lastPage, request.url), 308);
+    // Permanente pour les moteurs, mais jamais gardée en cache : la page redevient valide dès
+    // que le catalogue s'agrandit.
+    redirect.headers.set("Cache-Control", "no-store");
+    for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
+    return redirect;
+  }
+
   if (!hasSession && isProtected(pathname)) {
     const redirect = NextResponse.redirect(new URL(loginPath(`${pathname}${search}`), request.url));
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);

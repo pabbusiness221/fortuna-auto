@@ -17,10 +17,10 @@ import {
   activeFilterCount,
   CATALOGUE_PAGE_SIZE,
   catalogueHref,
-  pageCount,
   parseCatalogueSearch,
   rawSearchQuery,
 } from "@/features/catalogue/filters";
+import { lastPageRedirect } from "@/features/catalogue/page-bounds";
 import { getCatalogueFacets, searchCatalogue } from "@/features/catalogue/queries";
 import { vehicleDisplayName } from "@/features/catalogue/vehicle-title";
 import { vehiclePath } from "@/features/catalogue/vehicle-url";
@@ -34,8 +34,9 @@ export async function generateMetadata({
   searchParams,
 }: PageProps<"/vehicules">): Promise<Metadata> {
   const search = parseCatalogueSearch(await searchParams);
-  // Une page par état n'est indexée que si elle liste au moins un véhicule (FA-222).
-  const results = conditionPageOf(search) ? await searchCatalogue(search) : null;
+  // Une page par état n'est indexée que si elle liste au moins un véhicule (FA-222), une page
+  // au-delà de la dernière jamais (FA-230) : le nombre de résultats n'est lu que dans ces cas.
+  const results = conditionPageOf(search) || search.page > 1 ? await searchCatalogue(search) : null;
   const seo = catalogueSeo(search, results?.ok ? results.data.total : null);
   return {
     ...pageMetadata({ title: seo.title, description: seo.description, path: seo.canonical }),
@@ -69,9 +70,11 @@ async function CatalogueResults({
     getCatalogueFacets(),
     getPublicSettings(),
   ]);
-  if (results.ok && search.page > pageCount(results.data.total)) {
-    redirect(catalogueHref({ ...search, page: pageCount(results.data.total) }));
-  }
+  // Le proxy redirige déjà en 308 (FA-230). Filet de sécurité si la page est tout de même rendue
+  // (base injoignable pour le proxy, résultats en cache plus anciens) : redirection différée
+  // dans le navigateur, et page non indexée (generateMetadata).
+  const lastPage = results.ok ? lastPageRedirect(search, results.data.total) : null;
+  if (lastPage) redirect(lastPage);
   const active = activeFilterCount(search);
   const seo = catalogueSeo(search, results.ok ? results.data.total : null);
 
