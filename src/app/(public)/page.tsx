@@ -74,7 +74,8 @@ export default async function HomePage() {
     <>
       {/* Bannière (section 4.1, points 3 à 5) : photo de fond, message à gauche, recherche rapide à droite. */}
       <section className="bg-background text-foreground relative overflow-hidden">
-        {/* Photo de fond : décorative ; voile clair à gauche pour garder le texte lisible (FA-235).
+        {/* Photo de fond : décorative ; voile clair à gauche pour garder le texte lisible (FA-235),
+            dégagé à droite pour laisser voir le coucher de soleil et le véhicule (FA-240).
             Image principale (LCP, FA-224) : chargée sans attendre et en priorité haute ; React
             la précharge avec la même priorité, si bien qu'elle n'est demandée qu'une fois.
             Qualité 60 : suffisante sous le voile, nettement plus légère sur mobile. */}
@@ -87,11 +88,11 @@ export default async function HomePage() {
           quality={60}
           sizes="100vw"
           placeholder="blur"
-          className="animate-settle pointer-events-none object-cover object-[70%_center]"
+          className="animate-settle pointer-events-none object-cover object-[72%_45%]"
         />
         <div
           aria-hidden
-          className="from-background via-background/85 to-background/10 max-lg:to-background/60 pointer-events-none absolute inset-0 bg-linear-to-r"
+          className="from-background via-background/75 max-lg:to-background/60 pointer-events-none absolute inset-0 bg-linear-to-r lg:from-30% lg:via-55% lg:to-transparent lg:to-80%"
         />
         <div
           aria-hidden
@@ -105,9 +106,10 @@ export default async function HomePage() {
             <h1 className="text-brand-gold-deep animate-rise text-sm font-semibold tracking-[0.25em] uppercase">
               Voitures neuves et d&apos;occasion au Sénégal
             </h1>
-            <p className="font-display animate-rise mt-4 text-4xl leading-tight font-bold [--step:1] sm:text-5xl xl:text-6xl">
+            {/* Retours à la ligne équilibrés ; « sans compromis. » reste sur une seule ligne (FA-240). */}
+            <p className="font-display animate-rise mt-4 max-w-xl text-4xl leading-tight font-bold text-balance [--step:1] sm:text-5xl xl:text-6xl">
               La voiture qui vous ressemble,{" "}
-              <span className="text-gold-gradient">sans compromis.</span>
+              <span className="text-gold-gradient whitespace-nowrap">sans compromis.</span>
             </p>
             <p className="font-script text-brand-gold-deep animate-rise mt-4 text-3xl [--step:2] sm:text-4xl">
               {settings.slogan}
