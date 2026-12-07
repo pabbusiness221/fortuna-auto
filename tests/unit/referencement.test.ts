@@ -13,6 +13,7 @@ import {
   parseMarkdown,
   wordCount,
 } from "@/features/guides/markdown";
+import { IMPORT_STEPS } from "@/features/imports/labels";
 import { evaluateReadiness, readServerConfig, type LaunchData } from "@/features/launch/readiness";
 import {
   filledSocialLinks,
@@ -515,18 +516,31 @@ describe("rubrique Guides (FA-214)", () => {
     .filter((f) => f.endsWith(".md"))
     .map((f) => ({ file: f, ...parseFrontmatter(readFileSync(join(dir, f), "utf8")) }));
 
-  it("fournit trois brouillons valides, sans chiffre inventé", () => {
+  it("publie trois articles valides, sans chiffre inventé (FA-233)", () => {
     expect(guides).toHaveLength(3);
     for (const g of guides) {
-      expect(guideFrontmatterSchema.parse(g.data).draft, g.file).toBe(true);
-      // Les numéros de liste Markdown (« 1. ») ne sont pas des données.
-      expect(g.body.replace(/^\s*\d+\.\s/gm, ""), g.file).not.toMatch(/\d/);
+      expect(guideFrontmatterSchema.parse(g.data).draft, g.file).toBe(false);
+      const text = g.body
+        // Les numéros de liste Markdown (« 1. ») ne sont pas des données.
+        .replace(/^\s*\d+\.\s/gm, "")
+        // Seul chiffre admis : le nombre d'étapes du suivi d'importation, lu dans le code.
+        .replaceAll(`${IMPORT_STEPS.length} étapes`, "");
+      expect(text, g.file).not.toMatch(/\d/);
       expect(wordCount(g.body), g.file).toBeGreaterThan(400);
     }
   });
 
   it("ne relie les articles qu'à des pages existantes du site", () => {
-    const pages = new Set(["/vehicules", "/importation", "/courtage", "/services", "/contact"]);
+    const pages = new Set([
+      "/vehicules",
+      "/vehicules?etat=neuf",
+      "/vehicules?etat=occasion",
+      "/importation",
+      "/courtage",
+      "/services",
+      "/contact",
+      ...guides.map((g) => `/guides/${g.file.slice(0, -3)}`),
+    ]);
     for (const g of guides) {
       const links = parseMarkdown(g.body)
         .flatMap((b) => (b.type === "paragraph" ? [b.content] : b.type === "list" ? b.items : []))
