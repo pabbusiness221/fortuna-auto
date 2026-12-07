@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormField, FormMessage, fieldAria } from "@/components/forms/form-field";
+import { useReveal } from "@/components/forms/use-reveal";
 import { Turnstile } from "@/components/site/turnstile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,9 +38,13 @@ export function ReservationForm({
   signedIn: boolean;
   turnstileSiteKey: string | undefined;
 }) {
+  // Erreurs de saisie : résumé en tête (le premier champ fautif reçoit le focus). Refus du
+  // serveur : message près du bouton, amené à l'écran.
   const [error, setError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
   const [reference, setReference] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const serverRef = useReveal<HTMLParagraphElement>(serverError, !pending);
   const [captchaReset, setCaptchaReset] = useState(0);
   const mountedAt = useRef(0);
   useEffect(() => {
@@ -69,15 +74,19 @@ export function ReservationForm({
   const onSubmit = handleSubmit(
     () => {
       setError(null);
+      setServerError(null);
       const values = getValues();
       startTransition(async () => {
         const res = await submitReservation(values);
         setCaptchaReset((n) => n + 1);
         if (res.ok) setReference(res.reference);
-        else setError(res.error);
+        else setServerError(res.error);
       });
     },
-    () => setError("Vérifiez les champs signalés."),
+    () => {
+      setServerError(null);
+      setError("Vérifiez les champs signalés.");
+    },
   );
 
   if (reference) {
@@ -228,6 +237,11 @@ export function ReservationForm({
           </a>
           .
         </p>
+        {serverError ? (
+          <FormMessage tone="error" ref={serverRef}>
+            {serverError}
+          </FormMessage>
+        ) : null}
         <Button type="submit" size="lg" className="h-12 text-base">
           {pending ? "Envoi…" : "Envoyer ma demande de réservation"}
         </Button>

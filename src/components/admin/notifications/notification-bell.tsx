@@ -65,8 +65,10 @@ export function NotificationBellView({
   if (counts && kinds.length === 0) return null;
 
   const total = totalNew(counts);
-  const label =
-    total > 0
+  // Avant la première réponse, ne rien affirmer : « aucune » serait faux s'il y en a.
+  const label = !counts
+    ? "Notifications"
+    : total > 0
       ? `Notifications : ${total} ${total > 1 ? "nouvelles demandes" : "nouvelle demande"}`
       : "Notifications : aucune nouvelle demande";
 

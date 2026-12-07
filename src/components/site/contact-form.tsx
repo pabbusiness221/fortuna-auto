@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormField, FormMessage, fieldAria } from "@/components/forms/form-field";
+import { useReveal } from "@/components/forms/use-reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { submitContact } from "@/features/contact/actions";
@@ -23,8 +24,15 @@ export function ContactForm({
   defaultSubject: string;
   turnstileSiteKey: string | undefined;
 }) {
-  const [result, setResult] = useState<{ tone: "error" | "success"; text: string } | null>(null);
+  // `server` : réponse du serveur, affichée près du bouton et amenée à l'écran. Sinon, résumé
+  // des erreurs de saisie en tête (le premier champ fautif reçoit déjà le focus).
+  const [result, setResult] = useState<{
+    tone: "error" | "success";
+    text: string;
+    server: boolean;
+  } | null>(null);
   const [pending, startTransition] = useTransition();
+  const serverRef = useReveal<HTMLParagraphElement>(result?.server ? result : null, !pending);
   const [captchaReset, setCaptchaReset] = useState(0);
   const mountedAt = useRef(0);
   useEffect(() => {
@@ -66,12 +74,13 @@ export function ContactForm({
             ? {
                 tone: "success",
                 text: "Merci, votre message a bien été envoyé. Nous vous recontactons rapidement.",
+                server: true,
               }
-            : { tone: "error", text: res.error },
+            : { tone: "error", text: res.error, server: true },
         );
       });
     },
-    () => setResult({ tone: "error", text: "Vérifiez les champs signalés." }),
+    () => setResult({ tone: "error", text: "Vérifiez les champs signalés.", server: false }),
   );
 
   return (
@@ -85,7 +94,9 @@ export function ContactForm({
       className="grid gap-5"
       aria-label="Formulaire de contact"
     >
-      {result ? <FormMessage tone={result.tone}>{result.text}</FormMessage> : null}
+      {result && !result.server ? (
+        <FormMessage tone={result.tone}>{result.text}</FormMessage>
+      ) : null}
       <fieldset disabled={pending} className="grid gap-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField id="contact-name" label="Nom et prénom" error={errors.name?.message}>
@@ -154,6 +165,11 @@ export function ContactForm({
           </a>
           .
         </p>
+        {result?.server ? (
+          <FormMessage tone={result.tone} ref={serverRef}>
+            {result.text}
+          </FormMessage>
+        ) : null}
         <Button type="submit" size="lg" className="h-12 text-base">
           {pending ? "Envoi…" : "Envoyer le message"}
         </Button>
