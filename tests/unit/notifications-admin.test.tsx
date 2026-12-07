@@ -181,6 +181,12 @@ describe("cloche de notification", () => {
     expect(html).not.toContain("bg-brand-gold");
   });
 
+  it("ne dit pas « aucune » tant que les compteurs ne sont pas chargés", () => {
+    const html = renderToStaticMarkup(<NotificationBellView counts={null} />);
+    expect(html).toContain('aria-label="Notifications"');
+    expect(html).not.toContain("aucune");
+  });
+
   it("n'apparaît pas pour un rôle sans accès aux demandes", () => {
     const blind = { messages: null, brokerage: null, reservations: null, imports: null };
     expect(renderToStaticMarkup(<NotificationBellView counts={blind} />)).toBe("");
