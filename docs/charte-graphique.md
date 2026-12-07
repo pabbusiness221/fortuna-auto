@@ -54,13 +54,15 @@ Utilitaires (`globals.css`) :
 
 ## 3. Typographies (FA-014, FA-235)
 
-| Rôle                     | Police                   | Classe                   |
-| ------------------------ | ------------------------ | ------------------------ |
-| Titres, logotype, slogan | Playfair Display 600-700 | `font-display`           |
-| Texte courant            | Inter                    | `font-sans` (par défaut) |
+| Rôle              | Police                   | Classe                   |
+| ----------------- | ------------------------ | ------------------------ |
+| Titres            | Playfair Display 600-700 | `font-display`           |
+| Texte courant     | Inter                    | `font-sans` (par défaut) |
+| Slogan uniquement | Great Vibes              | `font-script`            |
 
 Polices servies par `next/font` (auto-hébergées, aucune requête vers Google côté visiteur),
-préchargées toutes les deux. `font-script` pointe désormais aussi vers Playfair Display.
+Playfair Display et Inter sont préchargées ; Great Vibes, réservée au slogan (en écho au slogan
+manuscrit du logo officiel), ne l'est pas.
 Le logo est conservé tel quel (FA-235) : le logotype horizontal reste un SVG (FA-227, contours
 d'Archivo italique déjà dessinés, or #C99A32), sans police à télécharger.
 Tailles minimales sur mobile : 16 px pour le texte courant, 12 px pour les mentions.
