@@ -2,10 +2,13 @@ import Image from "next/image";
 
 import { cn } from "@/lib/utils";
 
+import { WORDMARK } from "./wordmark-paths";
+
 /**
  * Logo FORTUNA AUTO (FA-011, FA-012, section 1.3), trois déclinaisons :
  * - `full` : logo complet officiel (image transmise, sur fond clair uniquement) ;
- * - `wordmark` : logotype horizontal, pour l'en-tête et le pied de page ;
+ * - `wordmark` : logotype horizontal, pour l'en-tête et le pied de page, dessiné en SVG (FA-227) :
+ *   mêmes contours que l'ancien texte en Archivo italique, sans police à télécharger ;
  * - `icon` : icône de marque.
  * Le logotype et l'icône sont PROVISOIRES jusqu'à réception du fichier original.
  */
@@ -45,14 +48,26 @@ export function Logo(props: LogoProps) {
   const { tone = "dark", tagline = false, className } = props;
   return (
     <span
-      className={cn("inline-flex flex-col leading-none", className)}
+      // align-top : sans texte, le bloc n'a plus de ligne de base ; aligné en haut, il garde la
+      // place et la position de l'ancien logotype texte dans une ligne (lien de l'en-tête).
+      className={cn("inline-flex flex-col align-top leading-none", className)}
       aria-label="FORTUNA AUTO"
       role="img"
     >
-      <span className="font-display-wide text-xl font-black tracking-tight italic sm:text-2xl">
-        <span className={tone === "dark" ? "text-brand-black" : "text-white"}>FORTUNA</span>{" "}
-        <span className="text-brand-gold">AUTO</span>
-      </span>
+      {/* Même boîte que l'ancien texte : lettres de 20 px (text-xl), 24 px dès sm (text-2xl), et
+          4 px de part et d'autre, soit les hauteurs de ligne 28 px et 32 px de ces classes. */}
+      <svg
+        viewBox={`0 0 ${WORDMARK.width} ${WORDMARK.height}`}
+        className="box-content block h-5 w-auto self-start py-1 sm:h-6"
+        aria-hidden
+        focusable="false"
+      >
+        <path
+          d={WORDMARK.fortuna}
+          className={tone === "dark" ? "fill-brand-black" : "fill-white"}
+        />
+        <path d={WORDMARK.auto} className="fill-brand-gold" />
+      </svg>
       <span
         aria-hidden
         className="from-brand-gold mt-1 h-px w-full bg-linear-to-r to-transparent"

@@ -284,7 +284,7 @@ describe("polices (FA-225)", () => {
     expect(call("Great_Vibes")).toContain("preload: false");
   });
 
-  it("précharge les polices du premier écran : Archivo (titres, logotype) et Manrope (textes)", () => {
+  it("précharge les polices du premier écran : Archivo (titres) et Manrope (textes)", () => {
     expect(call("Archivo")).not.toContain("preload: false");
     expect(call("Manrope")).not.toContain("preload: false");
   });
