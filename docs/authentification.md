@@ -39,9 +39,13 @@ Messages d'erreur génériques : on ne révèle jamais si une adresse possède u
 
 ## 4. Règles sur les comptes
 
-- Espace client : le compte est créé au premier code reçu par e-mail (`/inscription`). Il exige
-  « Allow new users to sign up » activé dans Supabase. Sans session, `/compte` mène à `/inscription`,
-  `/admin` à `/connexion`.
+- Espace client : le compte est créé à la première connexion sur `/inscription`, avec Google
+  (FA-245) ou par code reçu par e-mail. Il exige « Allow new users to sign up » activé dans
+  Supabase. Sans session, `/compte` mène à `/inscription`, `/admin` à `/connexion`.
+- Connexion Google : `/auth/google` lance la connexion, `/auth/callback` ouvre la session puis
+  rattache les dossiers soumis avec la même adresse (Google garantit qu'elle appartient au client).
+  Elle est réservée aux clients : un compte du personnel est déconnecté de cet appareil et renvoyé
+  vers `/connexion` (mot de passe) ; un compte désactivé n'ouvre aucune session.
 - Tout compte est créé « client » ; seul un super administrateur attribue un rôle.
 - Il reste toujours au moins un super administrateur actif (trigger, même en `service_role`).
 - On ne modifie ni son propre rôle ni sa propre activation (contrôle serveur).
@@ -58,10 +62,18 @@ super administrateur, pour que la RLS, les triggers et le journal s'appliquent.
 ## 6. Mise en service
 
 1. Supabase hébergé → _Authentication_ :
-   - _Sign In / Providers_ : **activer** « Allow new users to sign up » (création des comptes
-     clients par code e-mail ; un compte créé ainsi est toujours « client ») ; mot de passe
-     10 caractères, lettres et chiffres ;
-   - _URL Configuration_ : Site URL = URL du site ; Redirect URLs = `https://<domaine>/**` ;
+   - _Sign In / Providers_ : **activer « Confirm email » avant** « Allow new users to sign up »
+     (création des comptes clients ; un compte créé ainsi est toujours « client »). Sans
+     confirmation, une inscription par mot de passe via l'API publique obtiendrait une adresse
+     « vérifiée » sans preuve et pourrait se faire rattacher les dossiers d'un autre client.
+     Mot de passe 10 caractères, lettres et chiffres ;
+   - _Sign In / Providers → Google_ (FA-245) : activer, puis saisir l'identifiant et le secret du
+     client OAuth créé dans Google Cloud (_APIs & Services → Credentials → OAuth client ID_, type
+     « Web application »). Dans Google Cloud, _Authorized redirect URIs_ =
+     `https://<projet>.supabase.co/auth/v1/callback` ; écran de consentement : nom « FORTUNA
+     AUTO », portées `openid`, `email`, `profile` uniquement (pas de validation Google requise) ;
+   - _URL Configuration_ : Site URL = URL du site ; Redirect URLs = `https://<domaine>/**` (le
+     retour de Google arrive sur `/auth/callback` de l'adresse où le client a cliqué) ;
    - _Email Templates_ : copier `supabase/templates/recuperation.html` (Reset password),
      `invitation.html` (Invite user) et `code-client.html` dans **Magic Link** et **Confirm
      signup** : il affiche le code `{{ .Token }}` que le client saisit dans l'espace client ;
@@ -69,7 +81,8 @@ super administrateur, pour que la RLS, les triggers et le journal s'appliquent.
      fortement le nombre d'e-mails et, sur le plan gratuit, **refuse les modèles personnalisés** :
      le modèle par défaut ne pointe pas vers `/auth/confirm`, donc les liens d'invitation et de
      récupération ne fonctionnent qu'une fois le SMTP et les modèles en place.
-   - Réglages Auth (inscriptions fermées, mot de passe, URL) : `npx.cmd supabase config push`
+   - Réglages Auth (inscriptions, confirmation, mot de passe, URL) : `npx.cmd supabase config push`
+     (le fournisseur Google se règle dans le tableau de bord, pas par `config.jsonc`)
      après `supabase login` et `supabase link`.
 2. Créer le premier super administrateur :
 

@@ -55,11 +55,14 @@ contient des véhicules de démonstration. Créer ensuite le premier super admin
 Dans Supabase, ouvrir _Authentication → URL Configuration_ :
 
 - _Site URL_ : `https://<domaine>`.
-- _Redirect URLs_ : `https://<domaine>/auth/confirm`.
+- _Redirect URLs_ : `https://<domaine>/**` (liens des e-mails sur `/auth/confirm`, retour de
+  Google sur `/auth/callback`).
 
 Les modèles d'e-mails sont dans `supabase/templates/` (voir [authentification](authentification.md),
-section 6). Pour l'espace client, activer « Allow new users to sign up » et coller
-`code-client.html` dans les modèles _Magic Link_ et _Confirm signup_.
+section 6). Pour l'espace client, activer « Confirm email » puis « Allow new users to sign up »,
+activer le fournisseur Google (identifiants OAuth de Google Cloud) et coller `code-client.html`
+dans les modèles _Magic Link_ et _Confirm signup_. La connexion Google fonctionne sans domaine
+ni SMTP ; le code par e-mail exige le SMTP de Resend sur un domaine vérifié.
 
 ## 3. Domaine et HTTPS (FA-167, FA-168) 👤
 
