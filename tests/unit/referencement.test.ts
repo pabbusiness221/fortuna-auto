@@ -45,6 +45,7 @@ describe("données de l'entreprise (FA-209)", () => {
     companyName: "FORTUNA AUTO",
     slogan: "Roulez vers un avenir meilleur",
     phone: "78 181 30 43",
+    phoneSecondary: "",
     contactEmail: "",
     openingHours: "",
     publicationDirector: "",
@@ -59,6 +60,18 @@ describe("données de l'entreprise (FA-209)", () => {
     tiktokUrl: "",
     youtubeUrl: "",
   };
+
+  it("accepte un second numéro facultatif, différent du principal (FA-247)", () => {
+    expect(generalSettingsSchema.parse(base).phoneSecondary).toBeNull();
+    expect(generalSettingsSchema.parse({ ...base, phoneSecondary: "77 513 42 72" })).toMatchObject({
+      phone: "+221781813043",
+      phoneSecondary: "+221775134272",
+    });
+    const same = generalSettingsSchema.safeParse({ ...base, phoneSecondary: "781813043" });
+    expect(same.success).toBe(false);
+    expect(same.error?.issues[0]?.path).toEqual(["phoneSecondary"]);
+    expect(generalSettingsSchema.safeParse({ ...base, phoneSecondary: "12" }).success).toBe(false);
+  });
 
   it("laisse chaque donnée SEO vide à null, sans valeur inventée", () => {
     expect(generalSettingsSchema.parse(base)).toMatchObject({
@@ -163,6 +176,7 @@ describe("données structurées (FA-210)", () => {
     companyName: "FORTUNA AUTO",
     slogan: "Roulez vers un avenir meilleur",
     phoneE164: "+221781813043",
+    phoneSecondaryE164: null,
     contactEmail: null,
     legalName: null,
     legalForm: null,

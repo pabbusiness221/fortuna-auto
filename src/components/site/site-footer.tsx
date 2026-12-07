@@ -58,6 +58,13 @@ export async function SiteFooter({
                 Tél. {formatSenegalDisplay(settings.phoneE164)}
               </a>
             </li>
+            {settings.phoneSecondaryE164 ? (
+              <li>
+                <a href={telLink(settings.phoneSecondaryE164)} className="hover:text-white">
+                  Tél. {formatSenegalDisplay(settings.phoneSecondaryE164)}
+                </a>
+              </li>
+            ) : null}
             <li>
               <a
                 href={whatsappLink(settings.phoneE164)}

@@ -22,7 +22,11 @@ export default async function PublicLayout({ children }: LayoutProps<"/">) {
       >
         Aller au contenu
       </a>
-      <SiteHeader phoneE164={settings.phoneE164} companyName={settings.companyName} />
+      <SiteHeader
+        phoneE164={settings.phoneE164}
+        phoneSecondaryE164={settings.phoneSecondaryE164}
+        companyName={settings.companyName}
+      />
       <main id="contenu" className="flex-1">
         {children}
       </main>

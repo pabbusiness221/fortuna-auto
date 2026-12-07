@@ -21,6 +21,8 @@ export interface PublicSettings {
   companyName: string;
   slogan: string;
   phoneE164: string;
+  /** FA-247 : second numéro, affiché à côté du principal ; WhatsApp reste sur le principal. */
+  phoneSecondaryE164: string | null;
   contactEmail: string | null;
   legalName: string | null;
   legalForm: string | null;
@@ -43,6 +45,7 @@ const FALLBACK: PublicSettings = {
   companyName: businessDefaults.name,
   slogan: businessDefaults.slogan,
   phoneE164: businessDefaults.phoneE164,
+  phoneSecondaryE164: null,
   contactEmail: null,
   legalName: null,
   legalForm: null,
@@ -63,6 +66,7 @@ type Row = {
   company_name: string;
   slogan: string;
   phone_e164: string;
+  phone_secondary_e164: string | null;
   contact_email: string | null;
   legal_name: string | null;
   legal_form: string | null;
@@ -98,7 +102,7 @@ export async function getPublicSettings(): Promise<PublicSettings> {
   const { data, error } = await createSupabasePublicClient()
     .from("business_settings_public")
     .select(
-      "company_name, slogan, phone_e164, contact_email, legal_name, legal_form, ninea, rccm, address, opening_hours, publication_director, cancellation_terms, refund_terms, city, latitude, longitude, opening_hours_spec, facebook_url, instagram_url, tiktok_url, youtube_url",
+      "company_name, slogan, phone_e164, phone_secondary_e164, contact_email, legal_name, legal_form, ninea, rccm, address, opening_hours, publication_director, cancellation_terms, refund_terms, city, latitude, longitude, opening_hours_spec, facebook_url, instagram_url, tiktok_url, youtube_url",
     )
     .maybeSingle<Row>();
   if (error || !data) {
@@ -110,6 +114,7 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     companyName: data.company_name,
     slogan: data.slogan,
     phoneE164: data.phone_e164,
+    phoneSecondaryE164: blank(data.phone_secondary_e164),
     contactEmail: blank(data.contact_email),
     legalName: blank(data.legal_name),
     legalForm: blank(data.legal_form),

@@ -14,7 +14,16 @@ import { WhatsAppIcon } from "./whatsapp-icon";
  * En-tête du site public (FA-020, FA-027, FA-028) : logo, navigation, téléphone et WhatsApp.
  * Le numéro vient des paramètres de l'entreprise (FA-177), jamais d'une valeur codée en dur.
  */
-export function SiteHeader({ phoneE164, companyName }: { phoneE164: string; companyName: string }) {
+export function SiteHeader({
+  phoneE164,
+  phoneSecondaryE164,
+  companyName,
+}: {
+  phoneE164: string;
+  /** FA-247 : second numéro, proposé dans le menu mobile. */
+  phoneSecondaryE164?: string | null;
+  companyName: string;
+}) {
   const whatsapp = whatsappLink(phoneE164, `Bonjour ${companyName}, je souhaite des informations.`);
 
   return (
@@ -62,6 +71,14 @@ export function SiteHeader({ phoneE164, companyName }: { phoneE164: string; comp
                   Appeler le {formatSenegalDisplay(phoneE164)}
                 </a>
               </Button>
+              {phoneSecondaryE164 ? (
+                <Button asChild size="lg" variant="outline">
+                  <a href={telLink(phoneSecondaryE164)}>
+                    <Phone aria-hidden />
+                    Appeler le {formatSenegalDisplay(phoneSecondaryE164)}
+                  </a>
+                </Button>
+              ) : null}
             </div>
           </MobileNav>
         </div>

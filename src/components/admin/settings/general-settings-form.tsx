@@ -39,6 +39,7 @@ export function GeneralSettingsForm({ defaults }: { defaults: GeneralSettings })
             companyName: field(data, "companyName"),
             slogan: field(data, "slogan"),
             phone: field(data, "phone"),
+            phoneSecondary: field(data, "phoneSecondary"),
             contactEmail: field(data, "contactEmail"),
             openingHours: field(data, "openingHours"),
             publicationDirector: field(data, "publicationDirector"),
@@ -88,6 +89,19 @@ export function GeneralSettingsForm({ defaults }: { defaults: GeneralSettings })
             required
             autoComplete="off"
             defaultValue={defaults.phoneE164}
+          />
+        </FormField>
+        <FormField
+          id="set-phone-2"
+          label="Second numéro (facultatif)"
+          hint="Affiché à côté du numéro principal. WhatsApp reste sur le numéro principal."
+        >
+          <Input
+            {...fieldAria("set-phone-2", undefined, "hint")}
+            name="phoneSecondary"
+            type="tel"
+            autoComplete="off"
+            defaultValue={defaults.phoneSecondaryE164 ?? ""}
           />
         </FormField>
         <FormField id="set-email" label="E-mail de contact (facultatif)">

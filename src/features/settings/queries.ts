@@ -13,6 +13,7 @@ export interface GeneralSettings {
   companyName: string;
   slogan: string;
   phoneE164: string;
+  phoneSecondaryE164: string | null;
   contactEmail: string | null;
   openingHours: string | null;
   publicationDirector: string | null;
@@ -31,12 +32,13 @@ export async function getGeneralSettings(): Promise<GeneralSettings | null> {
   const { data } = await supabase
     .from("business_settings")
     .select(
-      "company_name, slogan, phone_e164, contact_email, opening_hours, publication_director, wave_account, orange_money_account, city, latitude, longitude, opening_hours_spec, facebook_url, instagram_url, tiktok_url, youtube_url, updated_at",
+      "company_name, slogan, phone_e164, phone_secondary_e164, contact_email, opening_hours, publication_director, wave_account, orange_money_account, city, latitude, longitude, opening_hours_spec, facebook_url, instagram_url, tiktok_url, youtube_url, updated_at",
     )
     .maybeSingle<{
       company_name: string;
       slogan: string;
       phone_e164: string;
+      phone_secondary_e164: string | null;
       contact_email: string | null;
       opening_hours: string | null;
       publication_director: string | null;
@@ -57,6 +59,7 @@ export async function getGeneralSettings(): Promise<GeneralSettings | null> {
     companyName: data.company_name,
     slogan: data.slogan,
     phoneE164: data.phone_e164,
+    phoneSecondaryE164: data.phone_secondary_e164,
     contactEmail: data.contact_email,
     openingHours: data.opening_hours,
     publicationDirector: data.publication_director,

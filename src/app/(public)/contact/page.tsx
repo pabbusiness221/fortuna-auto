@@ -11,6 +11,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { contactTitle, pageMetadata } from "@/features/seo/metadata";
 import { getPublicSettings } from "@/features/site/settings";
 import { subjectForVehicle } from "@/schemas/contact";
+import { formatSenegalDisplay, telLink } from "@/utils/phone";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -57,6 +58,14 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
                 whatsappMessage={`Bonjour ${settings.companyName}, je souhaite des informations.`}
                 className="mt-5 sm:flex-col"
               />
+              {settings.phoneSecondaryE164 ? (
+                <p className="mt-4 text-sm">
+                  Autre numéro :{" "}
+                  <a href={telLink(settings.phoneSecondaryE164)} className="underline">
+                    {formatSenegalDisplay(settings.phoneSecondaryE164)}
+                  </a>
+                </p>
+              ) : null}
               {settings.contactEmail && (
                 <p className="mt-4 text-sm">
                   E-mail :{" "}
