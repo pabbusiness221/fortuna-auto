@@ -12,7 +12,7 @@ export function DesktopNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Navigation principale" className="hidden lg:block">
-      <ul className="flex items-center gap-5 text-sm font-medium xl:gap-7">
+      <ul className="flex items-center gap-5 text-sm font-medium xl:gap-6">
         {MAIN_NAV.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
