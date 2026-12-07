@@ -61,7 +61,8 @@ Utilitaires (`globals.css`) :
 
 Polices servies par `next/font` (auto-hébergées, aucune requête vers Google côté visiteur),
 préchargées toutes les deux. `font-script` pointe désormais aussi vers Playfair Display.
-Le logotype horizontal associe l'icône « FA » et le nom en Playfair Display, « AUTO » en or dégradé.
+Le logo est conservé tel quel (FA-235) : le logotype horizontal reste un SVG (FA-227, contours
+d'Archivo italique déjà dessinés, or #C99A32), sans police à télécharger.
 Tailles minimales sur mobile : 16 px pour le texte courant, 12 px pour les mentions.
 
 ## 4. Espacements (FA-015)
