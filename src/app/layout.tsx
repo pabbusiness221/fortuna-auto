@@ -19,9 +19,18 @@ import "./globals.css";
  * - Archivo (axe de largeur) : titres et logotype, version étendue proche du lettrage du logo.
  * - Manrope : textes courants, lisible sur mobile.
  * - Great Vibes : réservée au slogan, en écho au lettrage manuscrit du logo.
- * Archivo garde son style italique (logotype, classe `italic` de components/layout/logo.tsx)
- * et son axe wdth (utilitaire `font-display-wide` de globals.css) : les deux sont utilisés,
- * les retirer changerait le rendu du logo (vérifié pour FA-218).
+ *
+ * Inventaire (FA-225) : tout ce qui est chargé sert, rien n'est retiré.
+ * - Archivo normal (fichier variable wght + wdth) : titres en `font-display` (largeur 100 %)
+ *   et `font-display-wide` (largeur 125 %, globals.css), graisses 600 à 900.
+ * - Archivo italique : logotype de l'en-tête et du pied de page (components/layout/logo.tsx),
+ *   graisse 900, largeur 125 %. next/font ne sait pas réduire les plages d'axes d'une police
+ *   variable : le fichier complet reste nécessaire pour garder ce rendu.
+ * - Manrope (variable wght) : textes courants.
+ * - Great Vibes 400 : slogan seulement (accueil, charte, documents commerciaux).
+ * Préchargement : Archivo (titre du héros, logotype) et Manrope (menu, textes) s'affichent dès
+ * le premier écran sur toutes les pages. Great Vibes n'est pas préchargée : le navigateur ne la
+ * télécharge que sur les pages qui affichent le slogan.
  */
 const display = Archivo({
   variable: "--font-archivo",
@@ -39,6 +48,7 @@ const script = Great_Vibes({
   variable: "--font-great-vibes",
   subsets: ["latin"],
   weight: "400",
+  preload: false,
 });
 
 export const metadata: Metadata = {

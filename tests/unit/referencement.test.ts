@@ -147,6 +147,8 @@ describe("données de l'entreprise (FA-209)", () => {
       depositTierCount: 0,
       publishedVehicleCount: 0,
       activeSuperAdminCount: 0,
+      demoVehicleReferences: [],
+      demoTestimonialCount: 0,
     } as unknown as LaunchData;
     const checks = evaluateReadiness(data, readServerConfig({})).flatMap((g) => g.checks);
     expect(checks.find((c) => c.id === "seo-city")?.status).toBe("warning");
@@ -329,13 +331,11 @@ describe("titres et descriptions (FA-211)", () => {
     );
   });
 
-  it("raccourcit la version, puis la retire, puis retire la ville au-delà de 60 caractères", () => {
+  it("retire la version entière, puis la ville, au-delà de 60 caractères (FA-220)", () => {
     const long = { ...hilux, version: "Double cabine 2.8 D-4D Légende" };
-    const short = vehicleSeoTitle(long, "Ville");
-    expect(short.length).toBeLessThanOrEqual(60);
-    expect(short).toBe("Toyota Hilux Double cabine 2022 d'occasion à vendre à Ville");
+    expect(vehicleSeoTitle(long, "Ville")).toBe("Toyota Hilux 2022 d'occasion à vendre à Ville");
     expect(vehicleSeoTitle(long, "Une ville au nom vraiment très long")).toBe(
-      "Toyota Hilux Double cabine 2.8 D-4D 2022 d'occasion à vendre",
+      "Toyota Hilux 2022 d'occasion à vendre",
     );
   });
 });
@@ -345,12 +345,12 @@ describe("catalogue et pages marques (FA-212)", () => {
     catalogueSeo(parseCatalogueSearch(params));
 
   it("donne à chaque page du catalogue sans filtre son adresse canonique et son titre", () => {
-    expect(seo({})).toEqual({
+    expect(seo({})).toMatchObject({
       title: "Voitures neuves et d'occasion au Sénégal",
       canonical: "/vehicules",
       indexable: true,
     });
-    expect(seo({ page: "2" })).toEqual({
+    expect(seo({ page: "2" })).toMatchObject({
       title: "Voitures neuves et d'occasion au Sénégal – page 2",
       canonical: "/vehicules?page=2",
       indexable: true,
@@ -360,7 +360,8 @@ describe("catalogue et pages marques (FA-212)", () => {
   it("n'indexe pas une recherche filtrée ou triée et renvoie vers /vehicules", () => {
     for (const params of [
       { marque: "toyota" },
-      { etat: "occasion", page: "2" },
+      { etat: "occasion", marque: "toyota" },
+      { etat: "neuf", tri: "annee" },
       { tri: "annee" },
     ]) {
       expect(seo(params)).toMatchObject({ canonical: "/vehicules", indexable: false });
@@ -395,6 +396,7 @@ describe("catalogue et pages marques (FA-212)", () => {
           model_name: "Hilux",
           version: null,
           year: 2022,
+          condition: "used",
           published_at: "2026-12-01T10:00:00Z",
           updated_at: "2026-12-03T08:00:00Z",
         },

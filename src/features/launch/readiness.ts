@@ -53,6 +53,10 @@ export interface LaunchData {
   depositTierCount: number;
   publishedVehicleCount: number;
   activeSuperAdminCount: number;
+  /** Références des véhicules issus de supabase/seed.sql (FA-226). */
+  demoVehicleReferences: string[];
+  /** Témoignages issus de supabase/seed.sql (FA-226). */
+  demoTestimonialCount: number;
 }
 
 /** État de la configuration serveur : uniquement des faits, jamais de valeur secrète. */
@@ -105,6 +109,17 @@ function isHttpsUrl(url: string | undefined): boolean {
   } catch {
     return false;
   }
+}
+
+/** Détail du contrôle des données de démonstration : ce qui a été trouvé, sans rien supprimer. */
+function demoDataHint(data: LaunchData): string {
+  const found = [
+    data.demoVehicleReferences.length > 0 && `véhicule(s) ${data.demoVehicleReferences.join(", ")}`,
+    data.demoTestimonialCount > 0 && `${data.demoTestimonialCount} témoignage(s)`,
+  ].filter(Boolean);
+  return found.length === 0
+    ? "Aucun véhicule ni témoignage de supabase/seed.sql."
+    : `Données de supabase/seed.sql trouvées : ${found.join(" ; ")}. La base de production doit être créée sans le seed (docs/mise-en-production.md).`;
 }
 
 export function evaluateReadiness(data: LaunchData, config: ServerConfig): ReadinessGroup[] {
@@ -225,6 +240,16 @@ export function evaluateReadiness(data: LaunchData, config: ServerConfig): Readi
           tickets: "FA-206, FA-207",
           hint: "À définir avec un comptable ; les factures restent émises sans elle.",
           href: billing,
+        },
+        {
+          id: "demo-data",
+          label: "Aucune donnée de démonstration",
+          status: required(
+            data.demoVehicleReferences.length === 0 && data.demoTestimonialCount === 0,
+          ),
+          tickets: "FA-226",
+          hint: demoDataHint(data),
+          href: "/admin/vehicules",
         },
         {
           id: "catalogue",

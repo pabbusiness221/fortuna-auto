@@ -44,6 +44,8 @@ const COMPLETE: LaunchData = {
   depositTierCount: 0,
   publishedVehicleCount: 3,
   activeSuperAdminCount: 2,
+  demoVehicleReferences: [],
+  demoTestimonialCount: 0,
 };
 
 const PRODUCTION: ServerConfig = readServerConfig({

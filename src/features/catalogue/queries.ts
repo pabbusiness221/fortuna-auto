@@ -310,7 +310,7 @@ export const SITEMAP_MAX_VEHICLES = 5000;
 
 export type SitemapVehicle = Pick<
   PublicVehicle,
-  "reference" | "brand_name" | "model_name" | "version" | "year" | "published_at"
+  "reference" | "brand_name" | "model_name" | "version" | "year" | "condition" | "published_at"
 > & { updated_at: string | null };
 
 /** Fiches publiées pour le plan du site (FA-147), avec leur date de mise à jour (FA-212). */
@@ -320,7 +320,7 @@ export async function listSitemapVehicles(): Promise<SitemapVehicle[]> {
 
   const { data, error } = await createSupabasePublicClient()
     .from("vehicles_public")
-    .select("reference, brand_name, model_name, version, year, published_at, updated_at")
+    .select("reference, brand_name, model_name, version, year, condition, published_at, updated_at")
     .order("published_at", { ascending: false })
     .limit(SITEMAP_MAX_VEHICLES)
     .returns<SitemapVehicle[]>();

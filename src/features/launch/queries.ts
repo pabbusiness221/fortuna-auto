@@ -1,8 +1,10 @@
 import "server-only";
 
+import { vehicleSlug } from "@/features/catalogue/vehicle-url";
 import { parseOpeningHoursSpec } from "@/features/site/business-profile";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
+import { isDemoTestimonial, isDemoVehicle } from "./demo-data.mjs";
 import type { LaunchData } from "./readiness";
 
 type SettingsRow = {
@@ -26,13 +28,43 @@ type SettingsRow = {
   invoice_tax_mention: string | null;
 };
 
+type VehicleRow = {
+  reference: string;
+  version: string | null;
+  year: number;
+  description: string | null;
+  brand: { name: string } | null;
+  model: { name: string } | null;
+  images: { storage_path: string; alt_text: string | null }[];
+};
+
+/** Références des véhicules issus de supabase/seed.sql (FA-226), publiés ou non. */
+function demoVehicleReferences(rows: VehicleRow[]): string[] {
+  return rows
+    .filter((v) =>
+      isDemoVehicle({
+        slug: vehicleSlug({
+          reference: v.reference,
+          brand_name: v.brand?.name ?? "",
+          model_name: v.model?.name ?? "",
+          version: v.version,
+          year: v.year,
+        }),
+        description: v.description,
+        images: v.images.map((i) => ({ storagePath: i.storage_path, altText: i.alt_text })),
+      }),
+    )
+    .map((v) => v.reference)
+    .sort();
+}
+
 /**
  * Données du contrôle de mise en ligne (FA-174). Lecture réservée au Super administrateur par la
  * RLS ; aucune écriture. Renvoie `null` si les paramètres sont illisibles.
  */
 export async function getLaunchData(): Promise<LaunchData | null> {
   const supabase = await createSupabaseServerClient();
-  const [settings, tiers, vehicles, admins] = await Promise.all([
+  const [settings, tiers, vehicles, admins, allVehicles, testimonials] = await Promise.all([
     supabase
       .from("business_settings")
       .select(
@@ -49,6 +81,17 @@ export async function getLaunchData(): Promise<LaunchData | null> {
       .select("id", { count: "exact", head: true })
       .eq("role", "super_admin")
       .eq("is_active", true),
+    // Données de démonstration (FA-226) : lecture seule, rien n'est supprimé.
+    supabase
+      .from("vehicles")
+      .select(
+        "reference, version, year, description, brand:brands(name), model:vehicle_models(name), images:vehicle_images(storage_path, alt_text)",
+      )
+      .returns<VehicleRow[]>(),
+    supabase
+      .from("testimonials")
+      .select("author_name, body")
+      .returns<{ author_name: string; body: string }[]>(),
   ]);
   const s = settings.data;
   if (!s) return null;
@@ -77,5 +120,9 @@ export async function getLaunchData(): Promise<LaunchData | null> {
     depositTierCount: tiers.count ?? 0,
     publishedVehicleCount: vehicles.count ?? 0,
     activeSuperAdminCount: admins.count ?? 0,
+    demoVehicleReferences: demoVehicleReferences(allVehicles.data ?? []),
+    demoTestimonialCount: (testimonials.data ?? []).filter((t) =>
+      isDemoTestimonial({ authorName: t.author_name, body: t.body }),
+    ).length,
   };
 }
