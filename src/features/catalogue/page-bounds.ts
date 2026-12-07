@@ -8,15 +8,17 @@ import {
   catalogueQueryPlan,
   pageCount,
   parseCatalogueSearch,
+  rawSearchQuery,
 } from "./filters";
 
 /**
- * Pages du catalogue au-delà de la dernière (FA-230).
+ * Redirections du catalogue faites par le proxy (FA-230, FA-231).
  *
  * La page /vehicules est rendue en streaming (PPR) : quand le nombre de résultats est connu, la
  * réponse est déjà partie avec un statut 200, et `redirect()` ne peut plus qu'insérer une
  * redirection différée côté navigateur (balise meta). La vraie redirection 308 est donc faite
- * par le proxy, avant le rendu, à partir d'un simple comptage.
+ * par le proxy, avant le rendu, à partir d'un simple comptage. Il en va de même pour les adresses
+ * non canoniques, que la page redirigeait aussi de façon différée.
  */
 
 /** Adresse de la dernière page si `search.page` la dépasse, sinon `null`. */
@@ -43,21 +45,34 @@ export async function countCatalogue(search: CatalogueSearch): Promise<number | 
 }
 
 /**
- * Pour le proxy : adresse de la dernière page quand l'adresse demandée la dépasse, sinon `null`.
- * Ne compte qu'à partir de la page 2 : les autres adresses ne déclenchent aucune requête.
+ * Pour le proxy (FA-230, FA-231) : adresse vers laquelle rediriger une adresse du catalogue, ou
+ * `null` si elle est déjà la bonne.
+ *
+ * - Adresse non canonique (`?page=1`, valeur de filtre invalide, paramètre inconnu, ordre ou
+ *   casse différents) : son adresse canonique (FA-146), calculée sans requête.
+ * - Page au-delà de la dernière : la dernière page, après un comptage ; seulement à partir de la
+ *   page 2, les autres adresses ne déclenchent aucune requête.
+ *
+ * Une seule redirection dans les deux cas : la cible est déjà canonique.
  */
-export async function outOfRangeCatalogueRedirect(
+export async function catalogueRedirect(
   url: URL,
   count: (search: CatalogueSearch) => Promise<number | null> = countCatalogue,
 ): Promise<string | null> {
-  if (url.pathname !== "/vehicules" || !url.searchParams.has("page")) return null;
+  if (url.pathname !== "/vehicules") return null;
   const params: Record<string, string | string[]> = {};
   for (const key of new Set(url.searchParams.keys())) {
+    // Paramètre interne de Next, normalement déjà retiré avant le proxy.
+    if (key === "_rsc") continue;
     const values = url.searchParams.getAll(key);
     params[key] = values.length === 1 ? values[0]! : values;
   }
   const search = parseCatalogueSearch(params);
-  if (search.page <= 1) return null;
-  const total = await count(search);
-  return total === null ? null : lastPageRedirect(search, total);
+  const canonical = catalogueHref(search);
+  if (search.page > 1) {
+    const total = await count(search);
+    const lastPage = total === null ? null : lastPageRedirect(search, total);
+    if (lastPage) return lastPage;
+  }
+  return rawSearchQuery(params) === canonical ? null : canonical;
 }

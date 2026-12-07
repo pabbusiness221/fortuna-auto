@@ -47,6 +47,19 @@ test.describe("catalogue (FA-067 à FA-076)", () => {
     await expect(page).toHaveURL(/\/vehicules\?etat=occasion$/);
   });
 
+  test("redirige une adresse non canonique en 308, avant le rendu (FA-231)", async ({
+    request,
+  }) => {
+    const response = await request.get("/vehicules?page=1&carburant=kerosene", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(308);
+    // Next rend l'adresse relative quand elle reste sur le même site.
+    const target = new URL(response.headers().location!, response.url());
+    expect(`${target.pathname}${target.search}`).toBe("/vehicules");
+    expect(response.headers()["cache-control"]).toBe("no-store");
+  });
+
   test("propose les filtres de la section 4.3", async ({ page }) => {
     await page.goto("/vehicules");
     const panel = page.locator("details").filter({ hasText: "Filtrer et trier" });

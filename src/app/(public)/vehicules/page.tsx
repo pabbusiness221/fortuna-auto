@@ -61,7 +61,8 @@ async function CatalogueResults({
 }) {
   const params = await searchParams;
   const search = parseCatalogueSearch(params);
-  // Une seule adresse par recherche (FA-146) : champs vides et valeurs invalides retirés.
+  // Une seule adresse par recherche (FA-146) : champs vides et valeurs invalides retirés. Le proxy
+  // redirige déjà en 308 (FA-231) ; ceci reste un filet de sécurité (redirection différée).
   const canonical = catalogueHref(search);
   if (rawSearchQuery(params) !== canonical) redirect(canonical);
 
