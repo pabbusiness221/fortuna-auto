@@ -148,6 +148,23 @@ describe("modèles d'e-mails", () => {
     expect(email.text).toContain("Toyota RAV4");
   });
 
+  it("annonce une demande d'importation comme telle (FA-246)", () => {
+    const importRequest = { ...brokerage, kind: "import" };
+    expect(renderEmail("brokerage_received", importRequest, "internal", ctx)!.subject).toBe(
+      `Nouvelle demande d'importation ${brokerage.reference}`,
+    );
+    const customer = renderEmail("brokerage_received", importRequest, "customer", ctx)!;
+    expect(customer.subject).toBe(`Demande d'importation ${brokerage.reference} reçue`);
+    expect(customer.text).toContain("votre demande d'importation est enregistrée");
+    expect(renderEmail("brokerage_proposal_sent", importRequest, "customer", ctx)!.subject).toMatch(
+      /^Importation /,
+    );
+    // Sans type (e-mails mis en file avant FA-246) : recherche, comme avant.
+    expect(renderEmail("brokerage_received", brokerage, "internal", ctx)!.subject).toBe(
+      `Nouvelle demande de courtage ${brokerage.reference}`,
+    );
+  });
+
   it("refuse un modèle inconnu ou un contenu invalide", () => {
     expect(renderEmail("inconnu", {}, "internal", ctx)).toBeNull();
     expect(

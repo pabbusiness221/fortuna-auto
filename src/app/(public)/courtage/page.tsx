@@ -9,11 +9,8 @@ import { CheckList } from "@/components/site/check-list";
 import { ContactCta } from "@/components/site/contact-cta";
 import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
-import { BrokerageRequestForm } from "@/components/brokerage/brokerage-request-form";
+import { BrokerageFormSection } from "@/components/brokerage/brokerage-form-section";
 import { pageMetadata } from "@/features/seo/metadata";
-import { getMyCustomer } from "@/features/account/queries";
-import { getCurrentUser } from "@/features/auth/session";
-import { listOriginCountries } from "@/features/imports/reference-queries";
 import { BROKERAGE_CRITERIA } from "@/features/site/content";
 import {
   BROKERAGE_DELAY_FACTORS,
@@ -107,7 +104,7 @@ export default function CourtagePage() {
       <Section id="demande" eyebrow="Formulaire" title="Envoyez votre demande de courtage">
         <div className="max-w-3xl rounded-2xl border bg-white p-6">
           <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
-            <BrokerageFormSection />
+            <BrokerageFormSection kind="search" />
           </Suspense>
         </div>
       </Section>
@@ -121,24 +118,5 @@ export default function CourtagePage() {
         whatsappMessage="je souhaite confier une recherche de véhicule (courtage)."
       />
     </>
-  );
-}
-
-/** FA-089, FA-090 : formulaire prérempli pour un client connecté. */
-async function BrokerageFormSection() {
-  const [user, countries] = await Promise.all([getCurrentUser(), listOriginCountries()]);
-  const customer = user?.role === "customer" ? await getMyCustomer(user.id) : null;
-  return (
-    <BrokerageRequestForm
-      countries={countries}
-      defaults={{
-        firstName: customer?.first_name ?? "",
-        lastName: customer?.last_name ?? "",
-        phone: customer?.phone_e164 ?? "",
-        email: customer?.email ?? (user?.role === "customer" ? (user.email ?? "") : ""),
-      }}
-      signedIn={user?.role === "customer"}
-      turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
-    />
   );
 }

@@ -11,7 +11,12 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { can } from "@/features/auth/permissions";
 import { requirePermission } from "@/features/auth/session";
-import { BROKERAGE_STATUSES, brokerageStatusLabels } from "@/features/brokerage/labels";
+import {
+  BROKERAGE_KINDS,
+  BROKERAGE_STATUSES,
+  brokerageKindLabels,
+  brokerageStatusLabels,
+} from "@/features/brokerage/labels";
 import { BROKERAGE_PAGE_SIZE, listBrokerageRequests } from "@/features/brokerage/queries";
 import { formatPaymentAmount } from "@/features/payments/format";
 import { brokerageListSchema } from "@/schemas/brokerage";
@@ -19,7 +24,10 @@ import { formatDate } from "@/utils/dates";
 
 export const metadata: Metadata = { title: "Courtage" };
 
-/** FA-091, FA-092 : demandes de courtage, filtrées par statut ou par responsable. */
+/**
+ * FA-091, FA-092, FA-246 : demandes de courtage (recherche ou importation), filtrées par type,
+ * statut ou responsable.
+ */
 export default async function BrokeragePage({ searchParams }: PageProps<"/admin/courtage">) {
   const user = await requirePermission("/admin/courtage", "brokerage", "read");
   const filters = brokerageListSchema.parse(await searchParams);
@@ -60,6 +68,17 @@ export default async function BrokeragePage({ searchParams }: PageProps<"/admin/
             </option>
           ))}
         </NativeSelect>
+        <label className="sr-only" htmlFor="type">
+          Type de demande
+        </label>
+        <NativeSelect id="type" name="type" defaultValue={filters.type ?? ""} className="w-44">
+          <option value="">Type : tous</option>
+          {BROKERAGE_KINDS.map((k) => (
+            <option key={k} value={k}>
+              {brokerageKindLabels[k]}
+            </option>
+          ))}
+        </NativeSelect>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -93,9 +112,17 @@ export default async function BrokeragePage({ searchParams }: PageProps<"/admin/
                 className="hover:border-brand-gold focus-visible:ring-ring/50 grid gap-2 rounded-xl border bg-white p-4 outline-none focus-visible:ring-[3px] sm:grid-cols-[1fr_auto] sm:items-center"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">
-                    {r.reference} ·{" "}
-                    {[r.brand, r.model].filter(Boolean).join(" ") || "Recherche libre"}
+                  <p className="flex min-w-0 items-center gap-2 font-semibold">
+                    {r.kind === "import" ? (
+                      <span className="bg-brand-gold/15 text-brand-gold-deep shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold">
+                        {brokerageKindLabels.import}
+                      </span>
+                    ) : null}
+                    <span className="truncate">
+                      {r.reference} ·{" "}
+                      {[r.brand, r.model].filter(Boolean).join(" ") ||
+                        (r.kind === "import" ? "Importation libre" : "Recherche libre")}
+                    </span>
                   </p>
                   <p className="text-muted-foreground truncate text-xs">
                     {r.customer ? `${r.customer.first_name} ${r.customer.last_name}` : "—"}

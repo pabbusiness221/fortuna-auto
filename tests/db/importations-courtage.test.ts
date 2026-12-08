@@ -154,6 +154,28 @@ describe("demande de courtage depuis le site (FA-089, FA-090, FA-140)", () => {
         /Devise invalide/,
       );
       expect(await bad({ comments: "Un SUV 7 places" })).toBeNull();
+      expect(await bad({ brand: "Kia", kind: "location" })).toMatch(/Type de demande invalide/);
+    });
+  });
+
+  it("distingue la demande d'importation de la recherche (FA-246)", async () => {
+    await as(db, { role: "anon" }, async (tx) => {
+      const imported = await submit(tx, { ...CRITERIA, kind: "import" });
+      const search = await submit(tx, CRITERIA);
+
+      await switchTo(tx, "postgres");
+      const { rows } = await tx.query<{ reference: string; kind: string }>(
+        "select reference, kind from public.brokerage_requests where reference = any ($1)",
+        [[imported, search]],
+      );
+      const kindOf = Object.fromEntries(rows.map((r) => [r.reference, r.kind]));
+      expect(kindOf).toEqual({ [imported]: "import", [search]: "search" });
+
+      const mails = await tx.query<{ kind: string }>(
+        "select payload ->> 'kind' as kind from private.email_outbox where template = 'brokerage_received' and payload ->> 'reference' = $1",
+        [imported],
+      );
+      expect(mails.rows.map((m) => m.kind)).toEqual(["import", "import"]);
     });
   });
 });

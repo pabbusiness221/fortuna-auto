@@ -8,14 +8,21 @@ import { BrokerageStatusBadge } from "@/components/brokerage/brokerage-status-ba
 import { CriteriaList } from "@/components/brokerage/criteria-list";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireCustomer } from "@/features/auth/session";
-import { brokerageStatusLabels, proposalStatusLabels } from "@/features/brokerage/labels";
+import {
+  brokerageKindLabels,
+  brokerageStatusLabels,
+  proposalStatusLabels,
+} from "@/features/brokerage/labels";
 import { getBrokerageRequest } from "@/features/brokerage/queries";
 import { formatPaymentAmount } from "@/features/payments/format";
 import { formatDate, formatDateTime } from "@/utils/dates";
 
-export const metadata: Metadata = { title: "Ma demande de courtage" };
+export const metadata: Metadata = { title: "Ma demande" };
 
-/** FA-200 : suivi d'une demande de courtage (critères, propositions, historique). */
+/**
+ * FA-200 : suivi d'une demande de courtage ou d'importation (FA-246) : critères, propositions,
+ * historique.
+ */
 export default function MyBrokeragePage({ params }: PageProps<"/compte/courtage/[id]">) {
   return (
     <div className="grid gap-6">
@@ -44,10 +51,12 @@ async function BrokerageContent({ params }: Pick<PageProps<"/compte/courtage/[id
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-brand-black text-2xl font-bold tracking-tight sm:text-3xl">
-            {[r.brand, r.model].filter(Boolean).join(" ") || "Recherche de véhicule"}
+            {[r.brand, r.model].filter(Boolean).join(" ") ||
+              (r.kind === "import" ? "Importation de véhicule" : "Recherche de véhicule")}
           </h1>
           <p className="text-brand-gray-dark/70 mt-1 text-sm">
-            Demande {r.reference} · envoyée le {formatDate(r.created_at)}
+            {brokerageKindLabels[r.kind]} · demande {r.reference} · envoyée le{" "}
+            {formatDate(r.created_at)}
           </p>
         </div>
         <BrokerageStatusBadge status={r.status} />

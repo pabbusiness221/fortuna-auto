@@ -77,6 +77,8 @@ const brokeragePayload = z.object({
   customer_name: z.string(),
   customer_phone: z.string().nullable(),
   search: z.string().nullable(),
+  // FA-246 : absent des e-mails mis en file avant l'ajout du type (traités comme une recherche).
+  kind: z.enum(["search", "import"]).nullish(),
 });
 
 const importPayload = z.object({
@@ -338,9 +340,11 @@ function brokerageContent(
   admin: (path: string) => string,
   signOff: string,
 ): Content | null {
+  const isImport = v.kind === "import";
+  const label = isImport ? "Importation" : "Courtage";
   const rows: [string, string][] = [
     ["Demande", v.reference],
-    ["Recherche", v.search ?? "Voir le détail de la demande"],
+    [isImport ? "Véhicule" : "Recherche", v.search ?? "Voir le détail de la demande"],
   ];
   const hello = `Bonjour ${v.customer_name},`;
   const follow = { label: "Suivre ma demande", href: new URL("/compte", ctx.siteUrl).toString() };
@@ -348,16 +352,16 @@ function brokerageContent(
   if (template === "brokerage_received") {
     return audience === "internal"
       ? {
-          subject: `Nouvelle demande de courtage ${v.reference}`,
-          heading: "Nouvelle demande de courtage",
-          intro: `${v.customer_name}${v.customer_phone ? ` (${v.customer_phone})` : ""} nous confie une recherche de véhicule.`,
+          subject: `Nouvelle demande ${isImport ? "d'importation" : "de courtage"} ${v.reference}`,
+          heading: `Nouvelle demande ${isImport ? "d'importation" : "de courtage"}`,
+          intro: `${v.customer_name}${v.customer_phone ? ` (${v.customer_phone})` : ""} nous confie ${isImport ? "l'importation d'un véhicule" : "une recherche de véhicule"}.`,
           rows,
           cta: { label: "Traiter la demande", href: admin(`/admin/courtage/${v.request_id}`) },
         }
       : {
-          subject: `Demande de courtage ${v.reference} reçue`,
+          subject: `Demande ${isImport ? "d'importation" : "de courtage"} ${v.reference} reçue`,
           heading: "Nous avons bien reçu votre demande",
-          intro: `${hello} votre recherche est enregistrée. Un conseiller vous recontacte rapidement pour la préciser.`,
+          intro: `${hello} votre demande ${isImport ? "d'importation" : "de recherche"} est enregistrée. Un conseiller vous recontacte rapidement pour la préciser.`,
           rows,
           cta: follow,
           outro: signOff,
@@ -366,19 +370,19 @@ function brokerageContent(
   if (audience !== "customer") return null;
   const byStatus: Record<string, Pick<Content, "subject" | "heading" | "intro">> = {
     brokerage_proposal_sent: {
-      subject: `Courtage ${v.reference} : nouvelle proposition`,
+      subject: `${label} ${v.reference} : nouvelle proposition`,
       heading: "Nous avons une proposition pour vous",
-      intro: `${hello} nous avons trouvé un véhicule qui correspond à votre recherche. Votre conseiller vous en présente le détail.`,
+      intro: `${hello} nous avons trouvé un véhicule qui correspond à votre ${isImport ? "demande" : "recherche"}. Votre conseiller vous en présente le détail.`,
     },
     brokerage_accepted: {
-      subject: `Courtage ${v.reference} : proposition acceptée`,
+      subject: `${label} ${v.reference} : proposition acceptée`,
       heading: "Votre accord est enregistré",
       intro: `${hello} nous préparons la suite : importation ou réservation du véhicule retenu.`,
     },
     brokerage_refused: {
-      subject: `Courtage ${v.reference} : demande non retenue`,
+      subject: `${label} ${v.reference} : demande non retenue`,
       heading: "Nous ne pouvons pas donner suite",
-      intro: `${hello} nous ne pouvons pas donner suite à cette recherche. Contactez-nous pour l'adapter.`,
+      intro: `${hello} nous ne pouvons pas donner suite à cette demande. Contactez-nous pour l'adapter.`,
     },
   };
   const text = byStatus[template];

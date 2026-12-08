@@ -61,7 +61,10 @@ courtage. Pour chaque demande :
 - **Importations** : suivre les étapes (chaque changement est historisé) et saisir les dépenses
   dans leur devise. Le taux de change est figé à la saisie, et le coût de revient est calculé.
 - **Courtage** : enregistrer les propositions faites au client. Une demande acceptée se
-  transforme en opération.
+  transforme en opération. Chaque demande a un type : **Recherche** (formulaire de `/courtage`)
+  ou **Importation** (formulaire de `/importation`, FA-246). Même traitement ; le filtre « Type »
+  de la liste les sépare, et une demande d'importation acceptée se transforme en dossier
+  d'importation.
 
 ### Fin de mois (Comptable, Super administrateur)
 
