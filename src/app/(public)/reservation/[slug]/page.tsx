@@ -110,10 +110,18 @@ async function ReservationPanel({
   settings: PublicSettings;
 }) {
   const [quote, user] = await Promise.all([getReservationQuote(vehicle.id), getCurrentUser()]);
-  const call = (
-    <a href={telLink(settings.phoneE164)} className="font-medium underline underline-offset-4">
-      {formatSenegalDisplay(settings.phoneE164)}
+  const phoneLink = (phone: string) => (
+    <a href={telLink(phone)} className="font-medium underline underline-offset-4">
+      {formatSenegalDisplay(phone)}
     </a>
+  );
+  // FA-249 : le second numéro, s'il existe, est proposé à la suite du principal.
+  const call = settings.phoneSecondaryE164 ? (
+    <>
+      {phoneLink(settings.phoneE164)} ou au {phoneLink(settings.phoneSecondaryE164)}
+    </>
+  ) : (
+    phoneLink(settings.phoneE164)
   );
 
   if (!quote || quote.status !== "open" || quote.depositMinor === null) {

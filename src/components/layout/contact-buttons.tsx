@@ -1,9 +1,8 @@
-import { Phone } from "lucide-react";
-
+import { CallButtons } from "@/components/layout/call-buttons";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
+import { whatsappLink } from "@/utils/phone";
 
 /**
  * Boutons de contact (FA-027, FA-028, section 4.9) : WhatsApp et appel.
@@ -11,28 +10,35 @@ import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
  */
 interface ContactButtonsProps {
   phoneE164: string;
+  /** FA-249 : second numéro, proposé à côté du principal. */
+  phoneSecondaryE164?: string | null;
   /** Message prérempli, par exemple avec la référence du véhicule (section 4.4). */
   whatsappMessage?: string;
+  /** Toujours empilés, même sur grand écran (colonne étroite, comme sur la page Contact). */
+  stacked?: boolean;
   className?: string;
 }
 
 /* Empilés sur mobile, côte à côte dès sm : flex-1 seulement en ligne, sinon il écrase la
-   hauteur des boutons empilés (base 0) sous la zone tactile minimale (FA-240). */
-export function ContactButtons({ phoneE164, whatsappMessage, className }: ContactButtonsProps) {
+   hauteur des boutons empilés (base 0) sous la zone tactile minimale (FA-240). D'où
+   `stacked` plutôt qu'un `sm:flex-col` passé en classe, qui garderait flex-1 (FA-249). */
+export function ContactButtons({
+  phoneE164,
+  phoneSecondaryE164,
+  whatsappMessage,
+  stacked = false,
+  className,
+}: ContactButtonsProps) {
+  const item = stacked ? undefined : "sm:flex-1";
   return (
-    <div className={cn("flex flex-col gap-3 sm:flex-row", className)}>
-      <Button asChild size="lg" className="sm:flex-1">
+    <div className={cn("flex flex-col gap-3", !stacked && "sm:flex-row", className)}>
+      <Button asChild size="lg" className={item}>
         <a href={whatsappLink(phoneE164, whatsappMessage)} target="_blank" rel="noopener">
           <WhatsAppIcon />
           WhatsApp
         </a>
       </Button>
-      <Button asChild size="lg" variant="outline" className="sm:flex-1">
-        <a href={telLink(phoneE164)}>
-          <Phone aria-hidden />
-          Appeler le {formatSenegalDisplay(phoneE164)}
-        </a>
-      </Button>
+      <CallButtons phoneE164={phoneE164} phoneSecondaryE164={phoneSecondaryE164} className={item} />
     </div>
   );
 }

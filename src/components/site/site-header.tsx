@@ -1,6 +1,7 @@
 import { Phone, UserRound } from "lucide-react";
 import Link from "next/link";
 
+import { CallButtons } from "@/components/layout/call-buttons";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
@@ -20,7 +21,7 @@ export function SiteHeader({
   companyName,
 }: {
   phoneE164: string;
-  /** FA-247 : second numéro, proposé dans le menu mobile. */
+  /** FA-247, FA-249 : second numéro, proposé dans le menu mobile à côté du principal. */
   phoneSecondaryE164?: string | null;
   companyName: string;
 }) {
@@ -65,20 +66,7 @@ export function SiteHeader({
                   WhatsApp
                 </a>
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href={telLink(phoneE164)}>
-                  <Phone aria-hidden />
-                  Appeler le {formatSenegalDisplay(phoneE164)}
-                </a>
-              </Button>
-              {phoneSecondaryE164 ? (
-                <Button asChild size="lg" variant="outline">
-                  <a href={telLink(phoneSecondaryE164)}>
-                    <Phone aria-hidden />
-                    Appeler le {formatSenegalDisplay(phoneSecondaryE164)}
-                  </a>
-                </Button>
-              ) : null}
+              <CallButtons phoneE164={phoneE164} phoneSecondaryE164={phoneSecondaryE164} />
             </div>
           </MobileNav>
         </div>

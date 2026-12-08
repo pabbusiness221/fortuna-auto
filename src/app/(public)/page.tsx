@@ -401,6 +401,17 @@ export default async function HomePage() {
             >
               {formatSenegalDisplay(settings.phoneE164)}
             </a>
+            {settings.phoneSecondaryE164 && (
+              <p className="mt-2 flex items-baseline gap-3 text-2xl sm:text-4xl">
+                <span className="text-base text-white/60 sm:text-lg">ou</span>
+                <a
+                  href={telLink(settings.phoneSecondaryE164)}
+                  className="font-display hover:text-brand-gold font-bold tracking-tight text-white/90 tabular-nums transition-colors"
+                >
+                  {formatSenegalDisplay(settings.phoneSecondaryE164)}
+                </a>
+              </p>
+            )}
             <div className="mt-6 space-y-2 text-white/75">
               <p>Appelez-nous ou écrivez-nous sur WhatsApp : un interlocuteur vous répond.</p>
               {settings.address && <p className="whitespace-pre-line">{settings.address}</p>}
