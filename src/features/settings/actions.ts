@@ -27,6 +27,7 @@ export async function saveGeneralSettings(input: GeneralSettingsInput): Promise<
       company_name: v.companyName,
       slogan: v.slogan,
       phone_e164: v.phone,
+      phone_secondary_e164: v.phoneSecondary,
       contact_email: v.contactEmail,
       opening_hours: v.openingHours,
       publication_director: v.publicationDirector,

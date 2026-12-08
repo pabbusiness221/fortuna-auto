@@ -110,6 +110,7 @@ describe("FA-194 : le rôle anonyme ne lit aucune donnée privée", () => {
     );
     const columns = rows.map((r) => r.column_name);
     expect(columns).toContain("phone_e164");
+    expect(columns).toContain("phone_secondary_e164");
     expect(columns).not.toContain("wave_account");
     expect(columns).not.toContain("orange_money_account");
   });

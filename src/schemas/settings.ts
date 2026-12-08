@@ -63,6 +63,19 @@ export const generalSettingsSchema = z
       }
       return e164;
     }),
+    // FA-247 : second numéro facultatif (WhatsApp reste sur le numéro principal).
+    phoneSecondary: z.string().transform((v, ctx) => {
+      if (v.trim() === "") return null;
+      const e164 = toE164(v);
+      if (!e164) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Second numéro invalide (ex. 77 513 42 72).",
+        });
+        return z.NEVER;
+      }
+      return e164;
+    }),
     contactEmail: z
       .string()
       .trim()
@@ -82,6 +95,10 @@ export const generalSettingsSchema = z
     instagramUrl: socialUrl("Instagram"),
     tiktokUrl: socialUrl("TikTok"),
     youtubeUrl: socialUrl("YouTube"),
+  })
+  .refine((v) => v.phoneSecondary === null || v.phoneSecondary !== v.phone, {
+    message: "Le second numéro doit être différent du numéro principal.",
+    path: ["phoneSecondary"],
   })
   .refine((v) => (v.latitude === null) === (v.longitude === null), {
     message: "Indiquez la latitude et la longitude ensemble, ou aucune des deux.",

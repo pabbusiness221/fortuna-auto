@@ -22,7 +22,13 @@ export default async function MentionsLegalesPage() {
     ["NINEA", <ToComplete key="n" value={s.ninea} />],
     ["RCCM", <ToComplete key="r" value={s.rccm} />],
     ["Adresse", <ToComplete key="a" value={s.address} />],
-    ["Téléphone", `+221 ${formatSenegalDisplay(s.phoneE164)}`],
+    [
+      "Téléphone",
+      [s.phoneE164, s.phoneSecondaryE164]
+        .filter((p): p is string => Boolean(p))
+        .map((p) => `+221 ${formatSenegalDisplay(p)}`)
+        .join(" / "),
+    ],
     ["E-mail", <ToComplete key="e" value={s.contactEmail} />],
     ["Directeur de la publication", <ToComplete key="d" value={s.publicationDirector} />],
   ];
