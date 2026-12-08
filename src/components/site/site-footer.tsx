@@ -53,18 +53,24 @@ export async function SiteFooter({
         <div>
           <h2 className="text-brand-gold text-sm font-semibold">Nous contacter</h2>
           <ul className="mt-4 space-y-2 text-sm text-white/80">
-            <li>
+            {/* FA-249 : un seul libellé « Tél. », les numéros à la suite. */}
+            <li className="tabular-nums">
+              Tél.{" "}
               <a href={telLink(settings.phoneE164)} className="hover:text-white">
-                Tél. {formatSenegalDisplay(settings.phoneE164)}
+                {formatSenegalDisplay(settings.phoneE164)}
               </a>
+              {settings.phoneSecondaryE164 ? (
+                <>
+                  <span aria-hidden className="mx-1.5 text-white/40">
+                    ·
+                  </span>
+                  <span className="sr-only"> ou </span>
+                  <a href={telLink(settings.phoneSecondaryE164)} className="hover:text-white">
+                    {formatSenegalDisplay(settings.phoneSecondaryE164)}
+                  </a>
+                </>
+              ) : null}
             </li>
-            {settings.phoneSecondaryE164 ? (
-              <li>
-                <a href={telLink(settings.phoneSecondaryE164)} className="hover:text-white">
-                  Tél. {formatSenegalDisplay(settings.phoneSecondaryE164)}
-                </a>
-              </li>
-            ) : null}
             <li>
               <a
                 href={whatsappLink(settings.phoneE164)}

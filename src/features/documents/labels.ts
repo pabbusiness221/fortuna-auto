@@ -28,6 +28,8 @@ export interface DocumentSnapshot {
     rccm: string;
     address: string;
     phone_e164: string;
+    /** FA-249 : absent des documents émis avant l'ajout du second numéro. */
+    phone_secondary_e164?: string | null;
     email: string | null;
   };
   customer: {

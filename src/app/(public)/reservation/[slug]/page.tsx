@@ -52,7 +52,13 @@ async function ReservationContent({
   const reference = referenceFromSlug((await params).slug);
   if (!reference) notFound();
   const [result, settings] = await Promise.all([getPublicVehicle(reference), getPublicSettings()]);
-  if (!result.ok) return <UnavailableNotice phoneE164={settings.phoneE164} />;
+  if (!result.ok)
+    return (
+      <UnavailableNotice
+        phoneE164={settings.phoneE164}
+        phoneSecondaryE164={settings.phoneSecondaryE164}
+      />
+    );
   if (!result.data) notFound();
   const { vehicle } = result.data;
   const title = [vehicle.brand_name, vehicle.model_name, vehicle.version, vehicle.year]
@@ -110,10 +116,18 @@ async function ReservationPanel({
   settings: PublicSettings;
 }) {
   const [quote, user] = await Promise.all([getReservationQuote(vehicle.id), getCurrentUser()]);
-  const call = (
-    <a href={telLink(settings.phoneE164)} className="font-medium underline underline-offset-4">
-      {formatSenegalDisplay(settings.phoneE164)}
+  const phoneLink = (phone: string) => (
+    <a href={telLink(phone)} className="font-medium underline underline-offset-4">
+      {formatSenegalDisplay(phone)}
     </a>
+  );
+  // FA-249 : le second numéro, s'il existe, est proposé à la suite du principal.
+  const call = settings.phoneSecondaryE164 ? (
+    <>
+      {phoneLink(settings.phoneE164)} ou au {phoneLink(settings.phoneSecondaryE164)}
+    </>
+  ) : (
+    phoneLink(settings.phoneE164)
   );
 
   if (!quote || quote.status !== "open" || quote.depositMinor === null) {

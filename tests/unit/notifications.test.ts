@@ -120,6 +120,22 @@ describe("modèles d'e-mails", () => {
     expect(email.html).toContain(`/admin/paiements/${payment.payment_id}`);
   });
 
+  it("donne les deux numéros de l'entreprise quand le second existe (FA-249)", () => {
+    const one = renderEmail("import_status", payloads.import_status, "customer", ctx)!;
+    expect(one.text).toContain("contactez-nous au 78 181 30 43 ou sur WhatsApp.");
+    expect(one.text).not.toContain("77 513 42 72");
+
+    const both = renderEmail("import_status", payloads.import_status, "customer", {
+      ...ctx,
+      phoneSecondaryE164: "+221775134272",
+    })!;
+    expect(both.text).toContain(
+      "contactez-nous au 78 181 30 43 ou au 77 513 42 72, ou sur WhatsApp.",
+    );
+    expect(both.text).toContain("FORTUNA AUTO · 78 181 30 43 · 77 513 42 72");
+    expect(both.html).toContain("78 181 30 43 · 77 513 42 72</td>");
+  });
+
   it("ne lie jamais l'administration dans un e-mail destiné au client", () => {
     for (const template of EMAIL_TEMPLATES) {
       const email = renderEmail(template, payloads[template], "customer", ctx);

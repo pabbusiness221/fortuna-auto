@@ -25,7 +25,7 @@ afterAll(async () => {
 });
 
 const LEGAL =
-  "update public.business_settings set legal_name = 'Fortuna Auto SARL', ninea = '0012345', rccm = 'SN-DKR-2026-B-1', address = 'Dakar', reservation_validity_hours = 72";
+  "update public.business_settings set legal_name = 'Fortuna Auto SARL', ninea = '0012345', rccm = 'SN-DKR-2026-B-1', address = 'Dakar', phone_secondary_e164 = '+221775134272', reservation_validity_hours = 72";
 const TAX = "update public.business_settings set invoice_tax_mention = 'TVA non applicable'";
 
 async function switchTo(tx: Transaction, actor: "postgres" | { userId: string }): Promise<void> {
@@ -413,10 +413,12 @@ describe("documents commerciaux numérotés (FA-122, FA-206, FA-207)", () => {
       expect((await tx.query<{ id: string }>(issue, ["payment_receipt", p1])).rows[0]!.id).toBe(d1);
 
       const snapshot = (await doc(tx, d1)).snapshot as {
-        company: { ninea: string };
+        company: { ninea: string; phone_secondary_e164: string | null };
         customer: { name: string };
       };
       expect(snapshot.company.ninea).toBe("0012345");
+      // FA-249 : le second numéro est figé avec les autres coordonnées.
+      expect(snapshot.company.phone_secondary_e164).toBe("+221775134272");
       expect(snapshot.customer.name).toBe("Awa Test");
 
       expect(

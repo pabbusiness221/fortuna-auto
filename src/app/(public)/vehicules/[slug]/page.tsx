@@ -1,9 +1,10 @@
-import { CalendarCheck, FileText, Phone, PlayCircle } from "lucide-react";
+import { CalendarCheck, FileText, PlayCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { CallButtons } from "@/components/layout/call-buttons";
 import { JsonLd } from "@/components/seo/json-ld";
 import { VehicleGallery } from "@/components/catalogue/vehicle-gallery";
 import { VehicleGrid } from "@/components/catalogue/vehicle-grid";
@@ -33,7 +34,7 @@ import { PLACEHOLDER_IMAGE, vehicleImageUrl } from "@/features/vehicles/images";
 import { conditionLabels, fuelLabels, transmissionLabels } from "@/features/vehicles/status";
 import { publicEnv } from "@/lib/env";
 import { formatMoney } from "@/utils/money";
-import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
+import { whatsappLink } from "@/utils/phone";
 
 /** Adresse factice : la compilation exige au moins une fiche, même si le catalogue est vide. */
 const PLACEHOLDER_SLUG = "aucun-vehicule";
@@ -113,7 +114,10 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
   if (!result.ok) {
     return (
       <div className="container-page py-16">
-        <UnavailableNotice phoneE164={settings.phoneE164} />
+        <UnavailableNotice
+          phoneE164={settings.phoneE164}
+          phoneSecondaryE164={settings.phoneSecondaryE164}
+        />
       </div>
     );
   }
@@ -250,12 +254,11 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
                 Demander sur WhatsApp
               </a>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 text-base">
-              <a href={telLink(settings.phoneE164)}>
-                <Phone aria-hidden />
-                Appeler le {formatSenegalDisplay(settings.phoneE164)}
-              </a>
-            </Button>
+            <CallButtons
+              phoneE164={settings.phoneE164}
+              phoneSecondaryE164={settings.phoneSecondaryE164}
+              buttonClassName="h-12 text-base"
+            />
           </div>
 
           {vehicle.commercial_status === "in_import" && (

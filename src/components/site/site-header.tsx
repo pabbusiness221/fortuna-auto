@@ -1,6 +1,7 @@
 import { Phone, UserRound } from "lucide-react";
 import Link from "next/link";
 
+import { CallButtons } from "@/components/layout/call-buttons";
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { formatSenegalDisplay, telLink, whatsappLink } from "@/utils/phone";
@@ -20,7 +21,8 @@ export function SiteHeader({
   companyName,
 }: {
   phoneE164: string;
-  /** FA-247 : second numéro, proposé dans le menu mobile. */
+  /** FA-247, FA-249 : second numéro, à côté du principal (en-tête quand la place le permet,
+   * menu mobile sinon). */
   phoneSecondaryE164?: string | null;
   companyName: string;
 }) {
@@ -51,6 +53,17 @@ export function SiteHeader({
             {/* Entre lg et xl, la navigation occupe la place : l'icône seule reste visible. */}
             <span className="lg:max-xl:sr-only">{formatSenegalDisplay(phoneE164)}</span>
           </a>
+          {/* FA-249 : le second numéro, en pastille sobre, là où l'en-tête a la place (sans la
+              navigation entre md et lg, puis dès 2xl) ; sinon il est dans le menu mobile. */}
+          {phoneSecondaryE164 ? (
+            <a
+              href={telLink(phoneSecondaryE164)}
+              className="border-brand-gold/60 text-brand-black hover:bg-brand-gold/10 hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors md:inline-flex lg:hidden 2xl:inline-flex"
+            >
+              <Phone className="size-4" aria-hidden />
+              {formatSenegalDisplay(phoneSecondaryE164)}
+            </a>
+          ) : null}
           <Button asChild size="sm" className="hidden rounded-full xl:inline-flex">
             <a href={whatsapp} target="_blank" rel="noopener">
               <WhatsAppIcon />
@@ -65,20 +78,7 @@ export function SiteHeader({
                   WhatsApp
                 </a>
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <a href={telLink(phoneE164)}>
-                  <Phone aria-hidden />
-                  Appeler le {formatSenegalDisplay(phoneE164)}
-                </a>
-              </Button>
-              {phoneSecondaryE164 ? (
-                <Button asChild size="lg" variant="outline">
-                  <a href={telLink(phoneSecondaryE164)}>
-                    <Phone aria-hidden />
-                    Appeler le {formatSenegalDisplay(phoneSecondaryE164)}
-                  </a>
-                </Button>
-              ) : null}
+              <CallButtons phoneE164={phoneE164} phoneSecondaryE164={phoneSecondaryE164} />
             </div>
           </MobileNav>
         </div>

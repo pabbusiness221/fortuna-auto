@@ -44,6 +44,7 @@ export async function processEmailOutbox(batchSize = 20): Promise<DispatchReport
     siteUrl: publicEnv().NEXT_PUBLIC_SITE_URL,
     companyName: settings.companyName,
     phoneE164: settings.phoneE164,
+    phoneSecondaryE164: settings.phoneSecondaryE164,
   };
   const team = internalRecipients();
 

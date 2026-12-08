@@ -38,6 +38,8 @@ export interface DocumentCompany {
   rccm: string;
   address: string;
   phoneE164: string;
+  /** FA-249 : second numéro, figé à l'émission comme le reste. */
+  phoneSecondaryE164?: string | null;
 }
 
 export interface CommercialDocumentProps {
@@ -119,7 +121,12 @@ export function CommercialDocument({
             {company.legalForm ? ` (${company.legalForm})` : ""}
           </p>
           <p>{company.address}</p>
-          <p>Tél. {formatSenegalDisplay(company.phoneE164)}</p>
+          <p>
+            Tél. {formatSenegalDisplay(company.phoneE164)}
+            {company.phoneSecondaryE164
+              ? ` / ${formatSenegalDisplay(company.phoneSecondaryE164)}`
+              : null}
+          </p>
         </div>
         <div>
           <h3 className="text-brand-gold-deep text-xs font-bold tracking-widest uppercase">

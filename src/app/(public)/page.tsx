@@ -26,7 +26,6 @@ import { getCatalogueFacets, listHomeVehicles } from "@/features/catalogue/queri
 import { getPublicSettings, listTestimonials } from "@/features/site/settings";
 import heroBackground from "../../../public/images/accueil-fond.jpg";
 import { conditionLabels } from "@/features/vehicles/status";
-import { formatSenegalDisplay, telLink } from "@/utils/phone";
 
 /** Page d'accueil : titre et description par défaut du site, adresse canonique (FA-145). */
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -121,6 +120,7 @@ export default async function HomePage() {
             </p>
             <ContactButtons
               phoneE164={settings.phoneE164}
+              phoneSecondaryE164={settings.phoneSecondaryE164}
               whatsappMessage={`Bonjour ${settings.companyName}, je souhaite des informations.`}
               className="animate-rise mt-8 max-w-md [--step:4]"
             />
@@ -241,7 +241,10 @@ export default async function HomePage() {
       {/* Dernières nouveautés (point 7). */}
       <Section eyebrow="Nouveautés" title="Derniers véhicules arrivés">
         {!latest.ok ? (
-          <UnavailableNotice phoneE164={settings.phoneE164} />
+          <UnavailableNotice
+            phoneE164={settings.phoneE164}
+            phoneSecondaryE164={settings.phoneSecondaryE164}
+          />
         ) : latest.data.length === 0 ? (
           <p className="text-brand-gray-dark/80">
             Notre catalogue est en cours de mise à jour. Contactez-nous pour connaître les véhicules
@@ -387,7 +390,8 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {/* Coordonnées (point 14) : le numéro, en grand, est l'appel à l'action. */}
+      {/* Coordonnées (point 14). FA-249 : les numéros ne sont affichés qu'une fois, sur les
+          boutons d'appel, sans répétition en grand à côté. */}
       <Section tone="dark" eyebrow="Contact" title="Parlons de votre projet">
         <div
           data-reveal
@@ -395,13 +399,7 @@ export default async function HomePage() {
           className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end"
         >
           <div>
-            <a
-              href={telLink(settings.phoneE164)}
-              className="font-display hover:text-brand-gold inline-block text-4xl font-bold tracking-tight text-white tabular-nums transition-colors sm:text-6xl"
-            >
-              {formatSenegalDisplay(settings.phoneE164)}
-            </a>
-            <div className="mt-6 space-y-2 text-white/75">
+            <div className="space-y-2 text-white/75">
               <p>Appelez-nous ou écrivez-nous sur WhatsApp : un interlocuteur vous répond.</p>
               {settings.address && <p className="whitespace-pre-line">{settings.address}</p>}
               {settings.openingHours && (
@@ -417,6 +415,7 @@ export default async function HomePage() {
           </div>
           <ContactButtons
             phoneE164={settings.phoneE164}
+            phoneSecondaryE164={settings.phoneSecondaryE164}
             whatsappMessage={`Bonjour ${settings.companyName}, je souhaite des informations.`}
           />
         </div>
