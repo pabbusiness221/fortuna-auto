@@ -4,7 +4,6 @@ import {
   BadgeCheck,
   Globe2,
   Handshake,
-  Phone,
   SearchCheck,
   Ship,
   Star,
@@ -27,7 +26,6 @@ import { getCatalogueFacets, listHomeVehicles } from "@/features/catalogue/queri
 import { getPublicSettings, listTestimonials } from "@/features/site/settings";
 import heroBackground from "../../../public/images/accueil-fond.jpg";
 import { conditionLabels } from "@/features/vehicles/status";
-import { formatSenegalDisplay, telLink } from "@/utils/phone";
 
 /** Page d'accueil : titre et description par défaut du site, adresse canonique (FA-145). */
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -392,8 +390,8 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {/* Coordonnées (point 14) : les numéros, en grand, sont l'appel à l'action. FA-249 : les
-          deux numéros ont la même taille, plus mesurée que l'ancien numéro unique. */}
+      {/* Coordonnées (point 14). FA-249 : les numéros ne sont affichés qu'une fois, sur les
+          boutons d'appel, sans répétition en grand à côté. */}
       <Section tone="dark" eyebrow="Contact" title="Parlons de votre projet">
         <div
           data-reveal
@@ -401,22 +399,7 @@ export default async function HomePage() {
           className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end"
         >
           <div>
-            <ul className="flex flex-wrap gap-x-10 gap-y-3">
-              {[settings.phoneE164, settings.phoneSecondaryE164]
-                .filter((phone): phone is string => Boolean(phone))
-                .map((phone) => (
-                  <li key={phone}>
-                    <a
-                      href={telLink(phone)}
-                      className="font-display hover:text-brand-gold inline-flex items-center gap-3 text-3xl font-bold tracking-tight text-white tabular-nums transition-colors sm:text-4xl"
-                    >
-                      <Phone className="text-brand-gold size-6 shrink-0 sm:size-7" aria-hidden />
-                      {formatSenegalDisplay(phone)}
-                    </a>
-                  </li>
-                ))}
-            </ul>
-            <div className="mt-6 space-y-2 text-white/75">
+            <div className="space-y-2 text-white/75">
               <p>Appelez-nous ou écrivez-nous sur WhatsApp : un interlocuteur vous répond.</p>
               {settings.address && <p className="whitespace-pre-line">{settings.address}</p>}
               {settings.openingHours && (
