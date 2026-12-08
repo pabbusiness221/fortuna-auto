@@ -34,10 +34,10 @@ export function FilterPanel({
             </span>
           )}
         </span>
-        <span aria-hidden className="text-brand-gray-dark/60 text-sm group-open:hidden">
+        <span aria-hidden className="text-brand-gray-dark/70 text-sm group-open:hidden">
           Afficher
         </span>
-        <span aria-hidden className="text-brand-gray-dark/60 hidden text-sm group-open:inline">
+        <span aria-hidden className="text-brand-gray-dark/70 hidden text-sm group-open:inline">
           Masquer
         </span>
       </summary>

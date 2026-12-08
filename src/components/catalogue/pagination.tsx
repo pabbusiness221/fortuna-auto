@@ -33,7 +33,7 @@ export function Pagination({ search, total }: { search: CatalogueSearch; total: 
         )}
         {paginationItems(current, pages).map((p, i) =>
           p === null ? (
-            <li key={`gap-${i}`} aria-hidden className={cn(link, "text-brand-gray-dark/50")}>
+            <li key={`gap-${i}`} aria-hidden className={cn(link, "text-brand-gray-dark/70")}>
               …
             </li>
           ) : (

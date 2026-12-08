@@ -370,6 +370,7 @@ export default async function HomePage() {
                 {t.rating && (
                   <p
                     className="text-brand-gold flex gap-0.5"
+                    role="img"
                     aria-label={`Note : ${t.rating} sur 5`}
                   >
                     {Array.from({ length: t.rating }, (_, i) => (

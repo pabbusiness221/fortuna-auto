@@ -189,20 +189,20 @@ export default function CharteGraphiquePage() {
       <Section tone="muted" eyebrow="FA-014" title="Typographies">
         <div className="grid gap-8 md:grid-cols-3">
           <div>
-            <p className="text-brand-gray-dark/60 text-xs">Titres – Archivo élargi</p>
+            <p className="text-brand-gray-dark/70 text-xs">Titres – Archivo élargi</p>
             <p className="font-display text-brand-black mt-2 text-3xl font-bold tracking-tight">
               Importation premium
             </p>
           </div>
           <div>
-            <p className="text-brand-gray-dark/60 text-xs">Texte courant – Manrope</p>
+            <p className="text-brand-gray-dark/70 text-xs">Texte courant – Manrope</p>
             <p className="mt-2 text-base">
               Chaque véhicule est inspecté, documenté et présenté avec son historique avant
               d&apos;être proposé à nos clients.
             </p>
           </div>
           <div>
-            <p className="text-brand-gray-dark/60 text-xs">Slogan uniquement – Great Vibes</p>
+            <p className="text-brand-gray-dark/70 text-xs">Slogan uniquement – Great Vibes</p>
             <p className="font-script text-brand-gold-deep mt-2 text-4xl">{slogan}</p>
           </div>
         </div>
@@ -218,7 +218,7 @@ export default function CharteGraphiquePage() {
             <div className="bg-brand-black flex flex-wrap items-center gap-8 rounded-xl p-6">
               <Logo variant="wordmark" tone="light" tagline />
             </div>
-            <p className="text-brand-gray-dark/60 text-xs">
+            <p className="text-brand-gray-dark/70 text-xs">
               Logotype et icône provisoires : à redessiner à partir du fichier original de {name}.
             </p>
           </div>
