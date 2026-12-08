@@ -37,6 +37,10 @@ test.describe("documents d'importation (FA-104)", () => {
 test.describe("demande de courtage publique (FA-089)", () => {
   test("affiche le formulaire de demande", async ({ page }) => {
     await page.goto("/courtage");
+    await expect(page.getByRole("link", { name: "Demander une recherche" })).toHaveAttribute(
+      "href",
+      "#demande",
+    );
     const form = page.getByRole("form", { name: /courtage/i });
     await expect(form).toBeVisible();
     await expect(form.getByLabel(/marque souhaitée/i)).toBeVisible();

@@ -10,6 +10,7 @@ import { ContactCta } from "@/components/site/contact-cta";
 import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
 import { BrokerageFormSection } from "@/components/brokerage/brokerage-form-section";
+import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/features/seo/metadata";
 import { BROKERAGE_CRITERIA } from "@/features/site/content";
 import {
@@ -28,7 +29,7 @@ export const metadata: Metadata = pageMetadata(
   { ownImage: true },
 );
 
-/** Service de courtage (FA-025, section 4.6). */
+/** Service de courtage (FA-025, section 4.6), avec accès direct au formulaire (FA-248). */
 export default function CourtagePage() {
   return (
     <>
@@ -37,7 +38,11 @@ export default function CourtagePage() {
         eyebrow="Courtage"
         title="Nous trouvons la voiture qui vous correspond"
         intro="Vous ne trouvez pas votre véhicule dans notre catalogue ? Donnez-nous vos critères : nous le recherchons pour vous."
-      />
+      >
+        <Button asChild size="lg" className="mt-8 h-12 text-base">
+          <a href="#demande">Demander une recherche</a>
+        </Button>
+      </PageHero>
 
       <Section
         eyebrow="Votre demande"
@@ -101,7 +106,12 @@ export default function CourtagePage() {
         </p>
       </Section>
 
-      <Section id="demande" eyebrow="Formulaire" title="Envoyez votre demande de courtage">
+      <Section
+        id="demande"
+        eyebrow="Formulaire"
+        title="Envoyez votre demande de courtage"
+        intro="Indiquez vos critères et votre budget : un conseiller vous recontacte avec une proposition. Vous décidez ensuite d'y donner suite."
+      >
         <div className="max-w-3xl rounded-2xl border bg-white p-6">
           <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
             <BrokerageFormSection kind="search" />
