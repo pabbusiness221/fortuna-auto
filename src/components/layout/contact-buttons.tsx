@@ -29,9 +29,11 @@ export function ContactButtons({
   stacked = false,
   className,
 }: ContactButtonsProps) {
-  const item = stacked ? undefined : "sm:flex-1";
+  // Avec deux numéros, WhatsApp passe au-dessus et les deux numéros se partagent la ligne.
+  const stack = stacked || Boolean(phoneSecondaryE164);
+  const item = stack ? undefined : "sm:flex-1";
   return (
-    <div className={cn("flex flex-col gap-3", !stacked && "sm:flex-row", className)}>
+    <div className={cn("flex flex-col gap-3", !stack && "sm:flex-row", className)}>
       <Button asChild size="lg" className={item}>
         <a href={whatsappLink(phoneE164, whatsappMessage)} target="_blank" rel="noopener">
           <WhatsAppIcon />

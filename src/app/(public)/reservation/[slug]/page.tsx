@@ -52,7 +52,13 @@ async function ReservationContent({
   const reference = referenceFromSlug((await params).slug);
   if (!reference) notFound();
   const [result, settings] = await Promise.all([getPublicVehicle(reference), getPublicSettings()]);
-  if (!result.ok) return <UnavailableNotice phoneE164={settings.phoneE164} />;
+  if (!result.ok)
+    return (
+      <UnavailableNotice
+        phoneE164={settings.phoneE164}
+        phoneSecondaryE164={settings.phoneSecondaryE164}
+      />
+    );
   if (!result.data) notFound();
   const { vehicle } = result.data;
   const title = [vehicle.brand_name, vehicle.model_name, vehicle.version, vehicle.year]

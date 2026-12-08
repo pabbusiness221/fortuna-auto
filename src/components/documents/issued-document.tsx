@@ -36,6 +36,7 @@ export function IssuedDocument({ document }: { document: DocumentDetail }) {
         rccm: s.company.rccm,
         address: s.company.address,
         phoneE164: s.company.phone_e164,
+        phoneSecondaryE164: s.company.phone_secondary_e164,
       }}
       taxMention={s.tax_mention}
       customer={{

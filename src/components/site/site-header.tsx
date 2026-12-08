@@ -21,7 +21,8 @@ export function SiteHeader({
   companyName,
 }: {
   phoneE164: string;
-  /** FA-247, FA-249 : second numéro, proposé dans le menu mobile à côté du principal. */
+  /** FA-247, FA-249 : second numéro, à côté du principal (en-tête quand la place le permet,
+   * menu mobile sinon). */
   phoneSecondaryE164?: string | null;
   companyName: string;
 }) {
@@ -52,6 +53,17 @@ export function SiteHeader({
             {/* Entre lg et xl, la navigation occupe la place : l'icône seule reste visible. */}
             <span className="lg:max-xl:sr-only">{formatSenegalDisplay(phoneE164)}</span>
           </a>
+          {/* FA-249 : le second numéro, en pastille sobre, là où l'en-tête a la place (sans la
+              navigation entre md et lg, puis dès 2xl) ; sinon il est dans le menu mobile. */}
+          {phoneSecondaryE164 ? (
+            <a
+              href={telLink(phoneSecondaryE164)}
+              className="border-brand-gold/60 text-brand-black hover:bg-brand-gold/10 hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors md:inline-flex lg:hidden 2xl:inline-flex"
+            >
+              <Phone className="size-4" aria-hidden />
+              {formatSenegalDisplay(phoneSecondaryE164)}
+            </a>
+          ) : null}
           <Button asChild size="sm" className="hidden rounded-full xl:inline-flex">
             <a href={whatsapp} target="_blank" rel="noopener">
               <WhatsAppIcon />

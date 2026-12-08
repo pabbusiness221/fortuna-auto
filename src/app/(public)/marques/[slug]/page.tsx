@@ -65,7 +65,10 @@ async function BrandContent({ params }: { params: PageProps<"/marques/[slug]">["
   if (!brand.ok) {
     return (
       <div className="container-page py-16">
-        <UnavailableNotice phoneE164={settings.phoneE164} />
+        <UnavailableNotice
+          phoneE164={settings.phoneE164}
+          phoneSecondaryE164={settings.phoneSecondaryE164}
+        />
       </div>
     );
   }
@@ -103,7 +106,10 @@ async function BrandContent({ params }: { params: PageProps<"/marques/[slug]">["
               : `Aucune voiture ${name} publiée pour le moment`}
           </h2>
           {!results.ok ? (
-            <UnavailableNotice phoneE164={settings.phoneE164} />
+            <UnavailableNotice
+              phoneE164={settings.phoneE164}
+              phoneSecondaryE164={settings.phoneSecondaryE164}
+            />
           ) : (
             vehicles.length > 0 && <VehicleGrid vehicles={vehicles} eagerFirst />
           )}

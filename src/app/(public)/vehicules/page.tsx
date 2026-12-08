@@ -96,7 +96,10 @@ async function CatalogueResults({
                 Résultats
               </h2>
               {!results.ok ? (
-                <UnavailableNotice phoneE164={settings.phoneE164} />
+                <UnavailableNotice
+                  phoneE164={settings.phoneE164}
+                  phoneSecondaryE164={settings.phoneSecondaryE164}
+                />
               ) : results.data.total === 0 ? (
                 <div role="status" className="rounded-xl bg-white p-8 text-center shadow-xs">
                   <p className="text-brand-black font-semibold">

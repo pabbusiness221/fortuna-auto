@@ -41,7 +41,13 @@ export default function BrandsPage() {
 
 async function BrandList() {
   const [brands, settings] = await Promise.all([listActiveBrands(), getPublicSettings()]);
-  if (!brands.ok) return <UnavailableNotice phoneE164={settings.phoneE164} />;
+  if (!brands.ok)
+    return (
+      <UnavailableNotice
+        phoneE164={settings.phoneE164}
+        phoneSecondaryE164={settings.phoneSecondaryE164}
+      />
+    );
   if (brands.data.length === 0) {
     return (
       <div role="status" className="rounded-xl bg-white p-8 text-center shadow-xs">

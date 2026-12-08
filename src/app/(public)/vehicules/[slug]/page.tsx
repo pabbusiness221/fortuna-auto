@@ -114,7 +114,10 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
   if (!result.ok) {
     return (
       <div className="container-page py-16">
-        <UnavailableNotice phoneE164={settings.phoneE164} />
+        <UnavailableNotice
+          phoneE164={settings.phoneE164}
+          phoneSecondaryE164={settings.phoneSecondaryE164}
+        />
       </div>
     );
   }

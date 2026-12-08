@@ -18,6 +18,7 @@ export async function ContactCta({
       <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <ContactButtons
           phoneE164={settings.phoneE164}
+          phoneSecondaryE164={settings.phoneSecondaryE164}
           whatsappMessage={`Bonjour ${settings.companyName}, ${whatsappMessage}`}
           className="md:max-w-xl md:flex-1"
         />

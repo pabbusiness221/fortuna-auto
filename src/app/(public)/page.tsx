@@ -4,6 +4,7 @@ import {
   BadgeCheck,
   Globe2,
   Handshake,
+  Phone,
   SearchCheck,
   Ship,
   Star,
@@ -121,6 +122,7 @@ export default async function HomePage() {
             </p>
             <ContactButtons
               phoneE164={settings.phoneE164}
+              phoneSecondaryE164={settings.phoneSecondaryE164}
               whatsappMessage={`Bonjour ${settings.companyName}, je souhaite des informations.`}
               className="animate-rise mt-8 max-w-md [--step:4]"
             />
@@ -241,7 +243,10 @@ export default async function HomePage() {
       {/* Dernières nouveautés (point 7). */}
       <Section eyebrow="Nouveautés" title="Derniers véhicules arrivés">
         {!latest.ok ? (
-          <UnavailableNotice phoneE164={settings.phoneE164} />
+          <UnavailableNotice
+            phoneE164={settings.phoneE164}
+            phoneSecondaryE164={settings.phoneSecondaryE164}
+          />
         ) : latest.data.length === 0 ? (
           <p className="text-brand-gray-dark/80">
             Notre catalogue est en cours de mise à jour. Contactez-nous pour connaître les véhicules
@@ -387,7 +392,8 @@ export default async function HomePage() {
         </Section>
       )}
 
-      {/* Coordonnées (point 14) : le numéro, en grand, est l'appel à l'action. */}
+      {/* Coordonnées (point 14) : les numéros, en grand, sont l'appel à l'action. FA-249 : les
+          deux numéros ont la même taille, plus mesurée que l'ancien numéro unique. */}
       <Section tone="dark" eyebrow="Contact" title="Parlons de votre projet">
         <div
           data-reveal
@@ -395,23 +401,21 @@ export default async function HomePage() {
           className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:items-end"
         >
           <div>
-            <a
-              href={telLink(settings.phoneE164)}
-              className="font-display hover:text-brand-gold inline-block text-4xl font-bold tracking-tight text-white tabular-nums transition-colors sm:text-6xl"
-            >
-              {formatSenegalDisplay(settings.phoneE164)}
-            </a>
-            {settings.phoneSecondaryE164 && (
-              <p className="mt-2 flex items-baseline gap-3 text-2xl sm:text-4xl">
-                <span className="text-base text-white/60 sm:text-lg">ou</span>
-                <a
-                  href={telLink(settings.phoneSecondaryE164)}
-                  className="font-display hover:text-brand-gold font-bold tracking-tight text-white/90 tabular-nums transition-colors"
-                >
-                  {formatSenegalDisplay(settings.phoneSecondaryE164)}
-                </a>
-              </p>
-            )}
+            <ul className="flex flex-wrap gap-x-10 gap-y-3">
+              {[settings.phoneE164, settings.phoneSecondaryE164]
+                .filter((phone): phone is string => Boolean(phone))
+                .map((phone) => (
+                  <li key={phone}>
+                    <a
+                      href={telLink(phone)}
+                      className="font-display hover:text-brand-gold inline-flex items-center gap-3 text-3xl font-bold tracking-tight text-white tabular-nums transition-colors sm:text-4xl"
+                    >
+                      <Phone className="text-brand-gold size-6 shrink-0 sm:size-7" aria-hidden />
+                      {formatSenegalDisplay(phone)}
+                    </a>
+                  </li>
+                ))}
+            </ul>
             <div className="mt-6 space-y-2 text-white/75">
               <p>Appelez-nous ou écrivez-nous sur WhatsApp : un interlocuteur vous répond.</p>
               {settings.address && <p className="whitespace-pre-line">{settings.address}</p>}
@@ -428,6 +432,7 @@ export default async function HomePage() {
           </div>
           <ContactButtons
             phoneE164={settings.phoneE164}
+            phoneSecondaryE164={settings.phoneSecondaryE164}
             whatsappMessage={`Bonjour ${settings.companyName}, je souhaite des informations.`}
           />
         </div>

@@ -17,6 +17,15 @@ export interface EmailContext {
   siteUrl: string;
   companyName: string;
   phoneE164: string;
+  /** FA-249 : second numéro de l'entreprise, facultatif. */
+  phoneSecondaryE164?: string | null;
+}
+
+/** Numéros de l'entreprise, principal en premier, au format d'affichage. */
+function companyPhones(ctx: EmailContext): string[] {
+  return [ctx.phoneE164, ctx.phoneSecondaryE164]
+    .filter((phone): phone is string => Boolean(phone))
+    .map(formatSenegalDisplay);
 }
 
 export interface RenderedEmail {
@@ -135,7 +144,10 @@ function content(
   ctx: EmailContext,
 ): Content | null {
   const admin = (path: string) => new URL(path, ctx.siteUrl).toString();
-  const signOff = `Pour toute question, contactez-nous au ${formatSenegalDisplay(ctx.phoneE164)} ou sur WhatsApp.`;
+  const [mainPhone, otherPhone] = companyPhones(ctx);
+  const signOff = otherPhone
+    ? `Pour toute question, contactez-nous au ${mainPhone} ou au ${otherPhone}, ou sur WhatsApp.`
+    : `Pour toute question, contactez-nous au ${mainPhone} ou sur WhatsApp.`;
 
   switch (template) {
     case "contact_received": {
@@ -424,7 +436,7 @@ ${c.quote ? `<blockquote style="margin:0 0 16px;padding:12px 16px;background:#f4
 ${c.cta ? `<p style="margin:24px 0"><a href="${escapeHtml(c.cta.href)}" style="background:#101010;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:700;display:inline-block">${escapeHtml(c.cta.label)}</a></p>` : ""}
 ${c.outro ? `<p style="margin:0;line-height:1.5;color:#6b6b6b">${escapeHtml(c.outro)}</p>` : ""}
 </td></tr>
-<tr><td style="padding:16px 28px;background:#f4f4f2;font-size:12px;color:#6b6b6b">${escapeHtml(ctx.companyName)} · Vente · Courtage · Importation · ${escapeHtml(formatSenegalDisplay(ctx.phoneE164))}</td></tr>
+<tr><td style="padding:16px 28px;background:#f4f4f2;font-size:12px;color:#6b6b6b">${escapeHtml(ctx.companyName)} · Vente · Courtage · Importation · ${escapeHtml(companyPhones(ctx).join(" · "))}</td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = [
@@ -436,7 +448,7 @@ ${c.outro ? `<p style="margin:0;line-height:1.5;color:#6b6b6b">${escapeHtml(c.ou
     ...(c.cta ? ["", `${c.cta.label} : ${c.cta.href}`] : []),
     ...(c.outro ? ["", c.outro] : []),
     "",
-    `${ctx.companyName} · ${formatSenegalDisplay(ctx.phoneE164)}`,
+    `${ctx.companyName} · ${companyPhones(ctx).join(" · ")}`,
   ].join("\n");
 
   return { subject: c.subject, html, text, replyTo: c.replyTo };
