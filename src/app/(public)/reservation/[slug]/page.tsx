@@ -97,7 +97,7 @@ function VehicleSummary({ vehicle, title }: { vehicle: PublicVehicle; title: str
       />
       <div>
         <p className="text-brand-black text-lg font-bold">{title}</p>
-        <p className="text-brand-gray-dark/60 text-sm">Réf. {vehicle.reference}</p>
+        <p className="text-brand-gray-dark/70 text-sm">Réf. {vehicle.reference}</p>
       </div>
       <Price
         amountMinor={vehicle.price_minor}

@@ -222,7 +222,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <p className="text-brand-gray-dark/60 mt-1 text-sm">
+            <p className="text-brand-gray-dark/70 mt-1 text-sm">
               Réf. {vehicle.reference} ·{" "}
               <Link
                 href={brandPath(vehicle.brand_slug)}

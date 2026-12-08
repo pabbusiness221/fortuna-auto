@@ -43,6 +43,6 @@ export function ToComplete({ value }: { value: string | null }) {
   return value ? (
     <span className="whitespace-pre-line">{value}</span>
   ) : (
-    <span className="text-brand-gray-dark/60 italic">à compléter</span>
+    <span className="text-brand-gray-dark/70 italic">à compléter</span>
   );
 }

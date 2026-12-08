@@ -110,7 +110,7 @@ export async function SiteFooter({
         </nav>
       </div>
       {brands.length > 0 && (
-        <nav aria-label="Voitures par marque" className="border-t border-white/10">
+        <nav aria-label="Marques du catalogue" className="border-t border-white/10">
           <ul className="container-page flex flex-wrap gap-x-4 gap-y-2 py-5 text-sm">
             {brands.map((b) => (
               <li key={b.slug}>
