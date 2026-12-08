@@ -12,9 +12,19 @@ export const metadata: Metadata = { title: "Mon profil" };
 export default function ProfilePage() {
   return (
     <div className="grid max-w-3xl gap-6">
-      <h1 className="font-display text-brand-black text-3xl font-bold tracking-tight">
-        Mon profil
-      </h1>
+      {/* FA-250 : même en-tête que le tableau de bord, avec l'usage des informations. */}
+      <header>
+        <p className="text-brand-gold-deep text-xs font-bold tracking-[0.2em] uppercase">
+          Mon espace
+        </p>
+        <h1 className="font-display text-brand-black mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          Mon profil
+        </h1>
+        <p className="text-brand-gray-dark/80 mt-2 text-sm">
+          Ces informations permettent à nos équipes de vous recontacter au sujet de vos réservations
+          et de vos demandes.
+        </p>
+      </header>
       <Suspense fallback={<div className="bg-muted h-80 animate-pulse rounded-2xl" />}>
         <ProfileContent />
       </Suspense>
