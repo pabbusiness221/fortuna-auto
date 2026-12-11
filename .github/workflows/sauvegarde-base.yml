@@ -58,7 +58,7 @@ jobs:
           echo "FICHIER=$fichier.gpg" >> "$GITHUB_ENV"
           echo "Sauvegarde : $fichier.gpg ($(du -h "$fichier.gpg" | cut -f1))" >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.config.outputs.actif == 'true'
         with:
           name: sauvegarde-base
