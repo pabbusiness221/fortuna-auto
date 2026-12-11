@@ -32,6 +32,12 @@ export const partsRequestSchema = contactSchema
       .trim()
       .max(2000, "Précisions trop longues (2 000 caractères au plus).")
       .transform((v) => (v === "" ? null : v)),
+    /** Pièce du catalogue visée (FA-255), vide pour une recherche libre. */
+    partId: z
+      .string()
+      .trim()
+      .refine((v) => v === "" || z.uuid().safeParse(v).success, "Pièce invalide.")
+      .transform((v) => (v === "" ? null : v)),
   });
 
 export type PartsRequestInput = z.input<typeof partsRequestSchema>;

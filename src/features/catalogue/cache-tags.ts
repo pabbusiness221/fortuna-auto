@@ -9,6 +9,8 @@ export const CACHE_TAGS = {
   /** Paramètres publics de l'entreprise (téléphone, adresse, mentions légales). */
   settings: "parametres",
   testimonials: "temoignages",
+  /** Pièces détachées publiées, leurs photos et leurs catégories (FA-255). */
+  parts: "pieces",
   /** Pays d'origine proposés (courtage, importation). */
   origins: "pays-origine",
 } as const;
