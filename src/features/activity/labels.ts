@@ -1,6 +1,7 @@
 /**
  * Journal d'activité (FA-135, FA-182) : libellés et lecture des lignes écrites par les triggers
- * d'audit. Les tables suivies sont celles de la migration journal_activite (et témoignages).
+ * d'audit. Les tables suivies sont celles de la migration journal_activite (et témoignages,
+ * pièces détachées FA-255).
  */
 
 export const ACTIVITY_TABLES = [
@@ -11,6 +12,7 @@ export const ACTIVITY_TABLES = [
   "vehicles",
   "vehicle_private",
   "vehicle_documents",
+  "spare_parts",
   "customers",
   "customer_notes",
   "reservations",
@@ -36,6 +38,7 @@ export const activityTableLabels: Record<ActivityTable, string> = {
   vehicles: "Véhicules",
   vehicle_private: "Données privées véhicule",
   vehicle_documents: "Documents véhicule",
+  spare_parts: "Pièces détachées",
   customers: "Clients",
   customer_notes: "Notes clients",
   reservations: "Réservations",

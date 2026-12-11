@@ -1,4 +1,5 @@
 import type { PublicVehicle } from "@/features/catalogue/queries";
+import type { PublicPart } from "@/features/parts/public-queries";
 import { filledSocialLinks } from "@/features/site/business-profile";
 import type { PublicSettings } from "@/features/site/settings";
 import { fuelLabels, transmissionLabels } from "@/features/vehicles/status";
@@ -133,6 +134,47 @@ export function vehicleJsonLd(
       availability: AVAILABILITY[vehicle.commercial_status],
       seller: { "@id": absolute("/#entreprise", options.siteUrl) },
     },
+  });
+}
+
+const PART_AVAILABILITY: Record<PublicPart["availability"], string> = {
+  in_stock: "https://schema.org/InStock",
+  on_order: "https://schema.org/BackOrder",
+  out_of_stock: "https://schema.org/OutOfStock",
+};
+
+/** Pièce détachée (Product, FA-255) ; l'offre n'est décrite que si le prix est affiché. */
+export function partJsonLd(
+  part: PublicPart,
+  options: { path: string; images: string[]; siteUrl: string },
+): JsonLd {
+  const url = absolute(options.path, options.siteUrl);
+  return compact({
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: part.name,
+    sku: part.reference,
+    mpn: part.part_number,
+    url,
+    image: options.images.length > 0 ? options.images : undefined,
+    description: part.description,
+    category: part.category_name,
+    brand: part.manufacturer ? { "@type": "Brand", name: part.manufacturer } : undefined,
+    itemCondition:
+      part.condition === "new"
+        ? "https://schema.org/NewCondition"
+        : "https://schema.org/UsedCondition",
+    offers:
+      part.price_minor !== null
+        ? {
+            "@type": "Offer",
+            url,
+            price: minorToDecimalString(BigInt(part.price_minor), part.currency_decimals),
+            priceCurrency: part.currency_code,
+            availability: PART_AVAILABILITY[part.availability],
+            seller: { "@id": absolute("/#entreprise", options.siteUrl) },
+          }
+        : undefined,
   });
 }
 

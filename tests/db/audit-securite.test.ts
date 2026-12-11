@@ -33,6 +33,9 @@ describe("surface de l'API publique (FA-194)", () => {
         "business_settings_public",
         "currencies",
         "origin_countries",
+        "part_categories",
+        "spare_part_images_public",
+        "spare_parts_public",
         "testimonials_public",
         "vehicle_categories",
         "vehicle_documents_public",
@@ -114,7 +117,7 @@ describe("RLS et fonctions privilégiées (FA-157, FA-158, FA-164)", () => {
   it("seules les exceptions documentées autorisent une suppression définitive", async () => {
     // « Archiver, jamais supprimer » : les dossiers (clients, réservations, paiements, ventes,
     // importations, courtage, journal) n'ont aucune règle DELETE. Exceptions voulues :
-    // référentiels non encore utilisés, véhicules en brouillon, médias, dépenses d'importation
+    // référentiels non encore utilisés, véhicules et pièces en brouillon, médias, dépenses d'importation
     // saisies par erreur (Super administrateur) et fichiers orphelins après un envoi échoué.
     const { rows } = await db.query<{ table_name: string }>(
       `select distinct schemaname || '.' || tablename as table_name from pg_policies
@@ -127,7 +130,10 @@ describe("RLS et fonctions privilégiées (FA-157, FA-158, FA-164)", () => {
       "public.import_expenses",
       "public.import_rules",
       "public.origin_countries",
+      "public.part_categories",
       "public.role_permissions",
+      "public.spare_part_images",
+      "public.spare_parts",
       "public.vehicle_categories",
       "public.vehicle_documents",
       "public.vehicle_images",

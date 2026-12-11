@@ -129,6 +129,23 @@ test.describe("demande de pièce détachée (FA-254)", () => {
   });
 });
 
+test.describe("catalogue des pièces détachées (FA-255)", () => {
+  test("le catalogue précède le formulaire de demande", async ({ page }) => {
+    await page.goto("/pieces-detachees");
+    const catalogue = page.getByRole("heading", { level: 2, name: "Nos pièces détachées" });
+    const demande = page.getByRole("heading", { level: 2, name: "Envoyez votre demande de pièce" });
+    await expect(catalogue).toBeVisible();
+    await expect(demande).toBeVisible();
+    const [top1, top2] = await Promise.all([catalogue, demande].map((h) => h.boundingBox()));
+    expect(top1!.y).toBeLessThan(top2!.y);
+  });
+
+  test("une fiche sans référence affiche la page introuvable", async ({ page }) => {
+    await page.goto("/pieces-detachees/piece-inexistante");
+    await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  });
+});
+
 test("le menu mobile ouvre la navigation principale", async ({ page, isMobile }) => {
   test.skip(!isMobile, "menu réservé aux petits écrans");
   await page.goto("/");

@@ -25,6 +25,22 @@ revérifie chaque opération, même si un bouton apparaissait par erreur.
 3. **Publier**. Le véhicule apparaît aussitôt sur le site. Un véhicule ne se supprime pas : il se
    dépublie ou s'archive. Seul un brouillon jamais publié peut être supprimé.
 
+### Gérer le catalogue des pièces détachées (Gestionnaire)
+
+1. Aller dans **Pièces détachées → Nouvelle pièce**. Renseigner le nom, la catégorie, la marque
+   compatible (ou « toutes marques »), la compatibilité, l'état et la quantité en stock. Le prix
+   est facultatif : sans prix, le site affiche « Prix sur demande ».
+2. Ajouter les photos : la première sert de couverture. Les flèches changent l'ordre.
+3. **Publier au catalogue**. Le site n'affiche jamais la quantité, seulement la disponibilité :
+   « En stock » (quantité positive), « Sur commande » (stock nul, pièce commandable) ou
+   « Épuisé ». Mettre la quantité à jour à chaque entrée ou sortie de stock.
+4. Une pièce ne se supprime pas : elle se retire du catalogue ou s'archive. Seul un brouillon
+   peut être supprimé, par le Super administrateur. Les catégories se gèrent depuis le bouton
+   **Catégories** de la liste.
+
+Sous chaque fiche, le visiteur trouve le formulaire de demande prérempli : la demande arrive
+dans **Demandes du site** avec la référence de la pièce (« Pièce du catalogue : PCE-… »).
+
 ### Traiter une demande du site (Commercial)
 
 **Demandes du site** regroupe les messages de contact, les demandes de pièces détachées (badge

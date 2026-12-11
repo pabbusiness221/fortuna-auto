@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { brandPath } from "@/features/catalogue/brands";
 import { catalogueHref, CONDITION_PARAMS } from "@/features/catalogue/filters";
 import { vehiclePath, type VehicleUrlParts } from "@/features/catalogue/vehicle-url";
+import { partPath, type PartUrlParts } from "@/features/parts/url";
 import type { VehicleCondition } from "@/features/vehicles/status";
 
 /**
@@ -79,9 +80,11 @@ export function buildSitemap(
     brands: readonly { slug: string; lastModified: string | null }[];
     /** Articles publiés, brouillons exclus (FA-214). */
     guides: readonly { slug: string; date: string; updated?: string }[];
+    /** Pièces détachées publiées (FA-255). */
+    parts?: readonly (PartUrlParts & { updated_at: string })[];
   },
 ): MetadataRoute.Sitemap {
-  const { vehicles, brands, guides } = content;
+  const { vehicles, brands, guides, parts = [] } = content;
   const url = (path: string) => new URL(path, siteUrl).toString();
   return [
     ...PUBLIC_ROUTES.map((r) => ({
@@ -130,6 +133,12 @@ export function buildSitemap(
       lastModified: lastModifiedOf(v),
       changeFrequency: "weekly" as const,
       priority: 0.8,
+    })),
+    ...parts.map((p) => ({
+      url: url(partPath(p)),
+      lastModified: p.updated_at,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
     })),
   ];
 }

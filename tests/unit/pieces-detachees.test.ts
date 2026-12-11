@@ -16,6 +16,7 @@ const valid = {
   website: "",
   elapsedMs: 5000,
   captchaToken: "",
+  partId: "",
 };
 
 describe("formulaire de demande de pièce (FA-254)", () => {

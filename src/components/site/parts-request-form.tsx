@@ -24,7 +24,14 @@ const DETAILS_HINT =
   "Référence de la pièce, numéro de châssis (VIN) inscrit sur la carte grise, quantité…";
 
 /** Demande de pièce détachée (FA-254), protégée contre le spam comme le contact (FA-188). */
-export function PartsRequestForm({ turnstileSiteKey }: { turnstileSiteKey: string | undefined }) {
+export function PartsRequestForm({
+  turnstileSiteKey,
+  catalogPart,
+}: {
+  turnstileSiteKey: string | undefined;
+  /** Pièce du catalogue visée (FA-255) : la demande lui est rattachée. */
+  catalogPart?: { id: string; name: string; reference: string };
+}) {
   // `server` : réponse du serveur, affichée près du bouton et amenée à l'écran. Sinon, résumé
   // des erreurs de saisie en tête (le premier champ fautif reçoit déjà le focus).
   const [result, setResult] = useState<{
@@ -54,8 +61,9 @@ export function PartsRequestForm({ turnstileSiteKey }: { turnstileSiteKey: strin
       phone: "",
       email: "",
       vehicle: "",
-      part: "",
+      part: catalogPart?.name ?? "",
       details: "",
+      partId: catalogPart?.id ?? "",
       website: "",
       elapsedMs: 0,
       captchaToken: "",
@@ -69,7 +77,14 @@ export function PartsRequestForm({ turnstileSiteKey }: { turnstileSiteKey: strin
       const values = getValues();
       startTransition(async () => {
         const res = await submitPartsRequest(values);
-        if (res.ok) reset({ ...values, part: "", details: "", captchaToken: "" });
+        if (res.ok) {
+          reset({
+            ...values,
+            part: catalogPart?.name ?? "",
+            details: "",
+            captchaToken: "",
+          });
+        }
         setCaptchaReset((n) => n + 1);
         setResult(
           res.ok
@@ -100,6 +115,12 @@ export function PartsRequestForm({ turnstileSiteKey }: { turnstileSiteKey: strin
         <FormMessage tone={result.tone}>{result.text}</FormMessage>
       ) : null}
       <fieldset disabled={pending} className="grid gap-5">
+        {catalogPart ? (
+          <p className="bg-brand-gray-light rounded-md px-4 py-3 text-sm">
+            Pièce du catalogue : <strong>{catalogPart.name}</strong> (réf. {catalogPart.reference}).
+            Indiquez votre véhicule : nous vérifions la compatibilité avant de vous répondre.
+          </p>
+        ) : null}
         <div className="grid gap-5 sm:grid-cols-2">
           <FormField id="parts-vehicle" label="Véhicule concerné" error={errors.vehicle?.message}>
             <Input
@@ -170,6 +191,7 @@ export function PartsRequestForm({ turnstileSiteKey }: { turnstileSiteKey: strin
           <input id="parts-website" tabIndex={-1} autoComplete="off" {...register("website")} />
         </div>
         <input type="hidden" {...register("captchaToken")} />
+        <input type="hidden" {...register("partId")} />
 
         {turnstileSiteKey && (
           <Turnstile siteKey={turnstileSiteKey} onToken={onToken} resetSignal={captchaReset} />

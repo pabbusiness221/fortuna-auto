@@ -47,6 +47,7 @@ export async function submitPartsRequest(input: PartsRequestInput): Promise<Part
     part: data.part,
     details: data.details,
     client_key: key,
+    target_part: data.partId,
   });
   if (!error) {
     // Notification de l'équipe : inscrite en base par trigger, envoyée après la réponse.

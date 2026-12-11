@@ -24,6 +24,7 @@ describe("FA-194 : le rôle anonyme ne lit aucune donnée privée", () => {
     "brands",
     "currencies",
     "origin_countries",
+    "part_categories",
     "vehicle_categories",
     "vehicle_models",
   ];
