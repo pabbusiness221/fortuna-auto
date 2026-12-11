@@ -12,7 +12,7 @@ export default function Forbidden() {
       </h1>
       <p className="text-muted-foreground max-w-md text-sm">
         Si vous pensez qu&apos;il s&apos;agit d&apos;une erreur, contactez le super administrateur
-        de AXIS AUTO.
+        d&apos;AXIS AUTO.
       </p>
       <Link href="/" className="text-brand-gold-deep text-sm underline underline-offset-4">
         Retour à l&apos;accueil

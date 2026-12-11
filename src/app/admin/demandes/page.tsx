@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ListPagination } from "@/components/admin/list-pagination";
 import { MessageActions } from "@/components/admin/messages/message-actions";
 import { PageHeader } from "@/components/admin/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { can } from "@/features/auth/permissions";
 import { requirePermission } from "@/features/auth/session";
@@ -13,15 +14,23 @@ import { telLink, whatsappLink } from "@/utils/phone";
 
 export const metadata: Metadata = { title: "Demandes du site" };
 
-/** FA-111 : demandes reçues par le formulaire de contact, à traiter puis à archiver. */
+/**
+ * FA-111 : demandes reçues par le formulaire de contact, à traiter puis à archiver. FA-254 :
+ * demandes de pièces détachées, signalées par un badge et filtrables (`?type=pieces`).
+ */
 export default async function InboxPage({ searchParams }: PageProps<"/admin/demandes">) {
   const user = await requirePermission("/admin/demandes", "customers", "read");
   const query = await searchParams;
   const handled = query.traitees === "1";
+  const partsOnly = query.type === "pieces";
   const rawPage =
     typeof query.page === "string" && /^\d{1,4}$/.test(query.page) ? Number(query.page) : 1;
   const page = Math.max(1, rawPage);
-  const { rows, total } = await listInbox({ handled, page });
+  const { rows, total } = await listInbox({
+    handled,
+    page,
+    kind: partsOnly ? "parts" : undefined,
+  });
   const pages = Math.max(1, Math.ceil(total / MESSAGES_PAGE_SIZE));
   const canEdit = can(user.role, "customers", "full");
 
@@ -29,22 +38,38 @@ export default async function InboxPage({ searchParams }: PageProps<"/admin/dema
     <>
       <PageHeader
         title="Demandes du site"
-        description={`${total} demande${total > 1 ? "s" : ""} ${handled ? "traitée" : "à traiter"}${total > 1 ? "s" : ""}`}
+        description={`${total} demande${total > 1 ? "s" : ""}${partsOnly ? " de pièce" : ""} ${handled ? "traitée" : "à traiter"}${total > 1 ? "s" : ""}`}
       />
       <nav aria-label="Filtrer les demandes" className="mb-6 flex gap-4 text-sm">
         <Link
-          href="/admin/demandes"
+          href={partsOnly ? "/admin/demandes?type=pieces" : "/admin/demandes"}
           aria-current={handled ? undefined : "page"}
           className={handled ? "underline underline-offset-4" : "font-semibold"}
         >
           À traiter
         </Link>
         <Link
-          href="/admin/demandes?traitees=1"
+          href={`/admin/demandes?traitees=1${partsOnly ? "&type=pieces" : ""}`}
           aria-current={handled ? "page" : undefined}
           className={handled ? "font-semibold" : "underline underline-offset-4"}
         >
           Traitées
+        </Link>
+      </nav>
+      <nav aria-label="Filtrer par type" className="-mt-3 mb-6 flex gap-4 text-sm">
+        <Link
+          href={handled ? "/admin/demandes?traitees=1" : "/admin/demandes"}
+          aria-current={partsOnly ? undefined : "page"}
+          className={partsOnly ? "underline underline-offset-4" : "font-semibold"}
+        >
+          Tous les types
+        </Link>
+        <Link
+          href={`/admin/demandes?type=pieces${handled ? "&traitees=1" : ""}`}
+          aria-current={partsOnly ? "page" : undefined}
+          className={partsOnly ? "font-semibold" : "underline underline-offset-4"}
+        >
+          Pièces détachées
         </Link>
       </nav>
 
@@ -61,7 +86,12 @@ export default async function InboxPage({ searchParams }: PageProps<"/admin/dema
               <Card>
                 <CardContent className="grid gap-3">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-semibold">{m.sender_name ?? "Expéditeur inconnu"}</p>
+                    <p className="flex flex-wrap items-center gap-2 font-semibold">
+                      {m.sender_name ?? "Expéditeur inconnu"}
+                      {m.kind === "parts" ? (
+                        <Badge variant="secondary">Pièce détachée</Badge>
+                      ) : null}
+                    </p>
                     <p className="text-muted-foreground text-xs">{formatDateTime(m.created_at)}</p>
                   </div>
                   <p className="text-muted-foreground flex flex-wrap gap-x-3 text-xs">
@@ -115,7 +145,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/admin/dema
 
       <ListPagination
         basePath="/admin/demandes"
-        params={{ traitees: handled ? "1" : undefined }}
+        params={{ traitees: handled ? "1" : undefined, type: partsOnly ? "pieces" : undefined }}
         page={page}
         pages={pages}
       />

@@ -24,7 +24,7 @@ export function Logo(props: LogoProps) {
     return (
       <Image
         src="/logos/axis-auto-logo-complet.webp"
-        alt="AXIS AUTO – Vente, courtage, importation"
+        alt="AXIS AUTO – Vente, courtage, importation, pièces détachées"
         width={1080}
         height={700}
         preload={props.preload}
@@ -76,7 +76,7 @@ export function Logo(props: LogoProps) {
             tone === "dark" ? "text-brand-gray-dark" : "text-white/70",
           )}
         >
-          Vente · Courtage · Importation
+          Vente · Courtage · Importation · Pièces détachées
         </span>
       )}
     </span>

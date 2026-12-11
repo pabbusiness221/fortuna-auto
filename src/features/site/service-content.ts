@@ -144,11 +144,38 @@ export const BROKERAGE_FAQ: FaqItem[] = [
   },
 ];
 
+/** Pièces détachées (FA-254) : informations utiles à la recherche d'une pièce. */
+export const PARTS_REQUEST_ITEMS = [
+  "Marque, modèle, année et motorisation du véhicule",
+  "Désignation de la pièce, et sa référence si vous la connaissez",
+  "Numéro de châssis (VIN), inscrit sur la carte grise",
+  "Une photo de la pièce, à nous envoyer sur WhatsApp",
+] as const;
+
+export const PARTS_FAQ: FaqItem[] = [
+  {
+    question: "Comment être sûr d'obtenir la bonne pièce ?",
+    answer:
+      "Décrivez votre véhicule le plus précisément possible (marque, modèle, année, motorisation) et indiquez, si vous les avez, le numéro de châssis (VIN) inscrit sur la carte grise ou la référence de la pièce. Une photo envoyée sur WhatsApp nous aide aussi.",
+  },
+  {
+    question: "En combien de temps ai-je une réponse ?",
+    answer:
+      "Un conseiller vous recontacte par téléphone ou sur WhatsApp. Le délai d'obtention dépend de la pièce et de sa disponibilité : il vous est indiqué avec notre proposition.",
+  },
+  {
+    question: "Dois-je payer pour envoyer une demande ?",
+    answer:
+      "Non. Vous recevez une proposition avec le prix et le délai, puis vous décidez d'y donner suite.",
+  },
+];
+
 export const SERVICES_FAQ: FaqItem[] = [
   {
-    question: "Quelle différence entre la vente, le courtage et l'importation ?",
+    question:
+      "Quelle différence entre la vente, le courtage, l'importation et les pièces détachées ?",
     answer:
-      "La vente concerne les voitures publiées au catalogue. Le courtage, c'est nous qui recherchons la voiture selon vos critères. L'importation, c'est l'achat et l'acheminement d'une voiture depuis l'étranger jusqu'au Sénégal.",
+      "La vente concerne les voitures publiées au catalogue. Le courtage, c'est nous qui recherchons la voiture selon vos critères. L'importation, c'est l'achat et l'acheminement d'une voiture depuis l'étranger jusqu'au Sénégal. Pour les pièces détachées, vous nous indiquez la pièce et votre véhicule : nous la recherchons et vous faisons une proposition.",
   },
   {
     question: "Puis-je réserver une voiture en ligne ?",
@@ -175,7 +202,7 @@ export const SERVICES_FAQ: FaqItem[] = [
 export const ABOUT_FAQ: FaqItem[] = [
   {
     question: "Que fait AXIS AUTO ?",
-    answer: `AXIS AUTO vend des voitures neuves et d'occasion au Sénégal, recherche sur mesure le véhicule de ses clients (courtage) et importe des véhicules depuis ${regions}.`,
+    answer: `AXIS AUTO vend des voitures neuves et d'occasion au Sénégal, recherche sur mesure le véhicule de ses clients (courtage), importe des véhicules depuis ${regions} et vend des pièces détachées.`,
   },
   {
     question: "Où se trouve AXIS AUTO ?",

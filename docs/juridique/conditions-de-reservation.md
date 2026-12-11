@@ -24,7 +24,7 @@ qualification distincte pouvant s'appliquer aux commandes d'importation (Phase 3
 ### Article 1 – Objet
 
 Les présentes conditions régissent la réservation en ligne d'un véhicule présenté sur le site
-de AXIS AUTO. Une réservation bloque temporairement le véhicule ; elle ne vaut pas vente.
+d'AXIS AUTO. Une réservation bloque temporairement le véhicule ; elle ne vaut pas vente.
 
 ### Article 2 – Demande de réservation
 
@@ -44,7 +44,7 @@ confirmée (article 4).
 ### Article 4 – Confirmation
 
 La réservation est confirmée lorsque le versement a été vérifié et confirmé par un
-collaborateur habilité de AXIS AUTO. Le client reçoit une confirmation de réservation
+collaborateur habilité d'AXIS AUTO. Le client reçoit une confirmation de réservation
 numérotée. Le véhicule est alors bloqué pendant [À COMPLÉTER – durée, ex. 7 jours].
 
 ### Article 5 – Expiration

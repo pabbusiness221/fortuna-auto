@@ -56,7 +56,7 @@ export async function signIn(input: LoginInput): Promise<ActionResult> {
     await supabase.auth.signOut({ scope: "local" });
     return {
       ok: false,
-      error: "Ce compte est désactivé. Contactez l'administrateur de AXIS AUTO.",
+      error: "Ce compte est désactivé. Contactez l'administrateur d'AXIS AUTO.",
     };
   }
 

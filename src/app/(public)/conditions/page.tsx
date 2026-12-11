@@ -8,7 +8,7 @@ import { getPublicSettings } from "@/features/site/settings";
 export const metadata: Metadata = pageMetadata({
   title: "Conditions générales et conditions de réservation",
   description:
-    "Conditions générales de AXIS AUTO : véhicules et prix affichés, réservation en ligne, acompte, retrait du véhicule au point de vente et contact.",
+    "Conditions générales d'AXIS AUTO : véhicules et prix affichés, réservation en ligne, acompte, retrait du véhicule au point de vente et contact.",
   path: "/conditions",
 });
 

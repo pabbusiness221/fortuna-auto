@@ -12,9 +12,9 @@ import { SERVICES_FAQ } from "@/features/site/service-content";
 
 export const metadata: Metadata = pageMetadata(
   {
-    title: "Vente, importation et courtage de voitures",
+    title: "Vente, importation, courtage et pièces détachées",
     description:
-      "Vente de voitures neuves et d'occasion, importation sur mesure et courtage automobile : les services de AXIS AUTO au Sénégal, avec un seul interlocuteur.",
+      "Vente de voitures neuves et d'occasion, importation, courtage et pièces détachées : les services d'AXIS AUTO au Sénégal, avec un seul interlocuteur.",
     path: "/services",
   },
   { ownImage: true },
@@ -39,6 +39,12 @@ const SERVICES = [
     text: "Nous importons votre véhicule depuis l'Europe, l'Asie, l'Amérique ou les Émirats arabes unis.",
     cta: "Découvrir l'importation",
   },
+  {
+    href: "/pieces-detachees",
+    title: "Pièces détachées",
+    text: "Vous nous indiquez la pièce recherchée et votre véhicule, nous la recherchons et vous proposons un prix et un délai.",
+    cta: "Demander une pièce",
+  },
 ] as const;
 
 /** Pages de services (FA-025, section 3.1). */
@@ -48,12 +54,12 @@ export default function ServicesPage() {
       <BreadcrumbJsonLd items={[{ name: "Services", path: "/services" }]} />
       <PageHero
         eyebrow="Nos services"
-        title="Vente, courtage et importation"
-        intro="Trois façons de trouver votre voiture, avec un même interlocuteur."
+        title="Vente, courtage, importation et pièces détachées"
+        intro="Trouver votre voiture ou la pièce qu'il lui faut, avec un même interlocuteur."
       />
 
       <Section>
-        <ul className="grid gap-6 md:grid-cols-3">
+        <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {SERVICES.map((s) => (
             <li key={s.href}>
               <Link
@@ -87,6 +93,10 @@ export default function ServicesPage() {
             recherche, selon vos critères et votre budget. Le modèle se trouve à l&apos;étranger ?
             L&apos;importation l&apos;achemine jusqu&apos;au Sénégal, avec un suivi daté à chaque
             étape.
+          </p>
+          <p>
+            Il vous manque une pièce pour votre véhicule ? Indiquez-nous la pièce et le véhicule
+            concerné : nous la recherchons et vous faisons une proposition.
           </p>
         </div>
       </Section>

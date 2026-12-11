@@ -131,7 +131,7 @@ export default function CharteGraphiquePage() {
         <div className="container-page grid items-center gap-10 pt-6 pb-16 md:pt-12 md:pb-24 lg:grid-cols-2">
           <div>
             <p className="text-brand-gold text-xs font-bold tracking-[0.3em] uppercase">
-              Vente · Courtage · Importation
+              Vente · Courtage · Importation · Pièces détachées
             </p>
             <h1 className="font-display mt-4 text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl lg:text-6xl">
               Le véhicule qui vous ressemble,{" "}

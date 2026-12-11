@@ -3,6 +3,7 @@ export const MAIN_NAV = [
   { href: "/vehicules", label: "Véhicules" },
   { href: "/importation", label: "Importation" },
   { href: "/courtage", label: "Courtage" },
+  { href: "/pieces-detachees", label: "Pièces détachées" },
   { href: "/services", label: "Services" },
   { href: "/guides", label: "Guides" },
   { href: "/a-propos", label: "À propos" },

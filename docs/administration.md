@@ -27,8 +27,10 @@ revérifie chaque opération, même si un bouton apparaissait par erreur.
 
 ### Traiter une demande du site (Commercial)
 
-**Demandes du site** regroupe les messages de contact et les demandes d'importation et de
-courtage. Pour chaque demande :
+**Demandes du site** regroupe les messages de contact, les demandes de pièces détachées (badge
+« Pièce détachée », filtre « Pièces détachées ») et les demandes d'importation et de courtage.
+Une demande de pièce indique le véhicule, la pièce recherchée et les précisions du visiteur.
+Pour chaque demande :
 
 1. Ouvrir la fiche client. Les doublons sont signalés : les fusionner plutôt que créer un
    second client.

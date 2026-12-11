@@ -15,7 +15,7 @@ import { businessDefaults } from "@/lib/business-defaults";
 export const SITE_TITLE = `${businessDefaults.name} – Vente et importation de voitures au Sénégal`;
 
 export const SITE_DESCRIPTION =
-  "AXIS AUTO vend des voitures neuves et d'occasion au Sénégal : catalogue en ligne, importation sur mesure et courtage automobile, suivis à chaque étape.";
+  "AXIS AUTO vend des voitures neuves et d'occasion au Sénégal : catalogue en ligne, importation, courtage et pièces détachées, suivis à chaque étape.";
 
 /** Seul `NEXT_PUBLIC_APP_ENV=production` rend le site indexable. */
 export function isIndexable(appEnv: string | undefined = process.env.NEXT_PUBLIC_APP_ENV): boolean {

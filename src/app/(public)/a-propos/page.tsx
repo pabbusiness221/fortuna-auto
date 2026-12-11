@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
     title: aboutTitle(settings.city),
     description:
-      "AXIS AUTO, entreprise sénégalaise de vente, de courtage et d'importation de voitures neuves et d'occasion.",
+      "AXIS AUTO, entreprise sénégalaise de vente, de courtage et d'importation de voitures neuves et d'occasion, et de pièces détachées.",
     path: "/a-propos",
   });
 }
