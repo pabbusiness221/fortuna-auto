@@ -30,6 +30,14 @@ export const ADMIN_NEW_KINDS = [
     unit: ["réservation en attente", "réservations en attente"],
   },
   {
+    kind: "part_reservations",
+    permission: "reservations",
+    navHref: "/admin/reservations-pieces",
+    href: "/admin/reservations-pieces?statut=pending",
+    label: "Réservations de pièces",
+    unit: ["réservation en attente", "réservations en attente"],
+  },
+  {
     kind: "imports",
     permission: "imports",
     navHref: "/admin/importations",

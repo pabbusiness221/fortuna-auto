@@ -7,8 +7,8 @@ import { isAuthorizedCron } from "@/lib/cron";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Tâche planifiée (FA-187) : passe « Expirée » les réservations échues, libère les véhicules,
- * puis envoie les notifications. pg_cron fait la même expiration chaque heure dans la base ;
+ * Tâche planifiée (FA-187, FA-256) : passe « Expirée » les réservations échues (véhicules
+ * libérés, stock des pièces rendu), puis envoie les notifications. pg_cron fait la même expiration chaque heure dans la base ;
  * cette route en est le relais (Vercel Cron) et rafraîchit le catalogue public.
  */
 export async function GET(request: Request) {
@@ -19,12 +19,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "SUPABASE_SERVICE_ROLE_KEY manquante" }, { status: 503 });
   }
   try {
-    const { data, error } = await createSupabaseAdminClient().rpc("expire_reservations");
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin.rpc("expire_reservations");
     if (error) throw new Error(error.message);
+    const parts = await admin.rpc("expire_part_reservations");
+    if (parts.error) throw new Error(parts.error.message);
     revalidateTag(CACHE_TAGS.catalogue, "max");
+    if (parts.data) revalidateTag(CACHE_TAGS.parts, "max");
     const emails = await processEmailOutbox(50);
     return NextResponse.json(
-      { expired: data ?? 0, emails },
+      { expired: data ?? 0, expiredParts: parts.data ?? 0, emails },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

@@ -81,6 +81,25 @@ const reservationPayload = money.extend({
   expires_at: z.string().nullable(),
 });
 
+/** Réservation de pièce détachée (FA-256) : montants en texte, absents tant qu'inconnus. */
+const partReservationPayload = z.object({
+  reservation_id: z.string(),
+  reference: z.string(),
+  customer_name: z.string(),
+  customer_phone: z.string().nullable(),
+  part: z.string(),
+  part_reference: z.string(),
+  quantity: z.number().int().positive(),
+  fulfilment: z.enum(["pickup", "delivery"]),
+  delivery_address: z.string().nullable(),
+  currency: z.string().length(3),
+  decimals: z.number().int().min(0).max(4),
+  unit_price_minor: z.string().regex(/^\d+$/).nullable(),
+  delivery_fee_minor: z.string().regex(/^\d+$/).nullable(),
+  expires_at: z.string().nullable(),
+  reason: z.string().nullable(),
+});
+
 const brokeragePayload = z.object({
   request_id: z.string(),
   reference: z.string(),
@@ -112,6 +131,10 @@ export const EMAIL_TEMPLATES = [
   "reservation_refused",
   "reservation_cancelled",
   "reservation_expired",
+  "part_reservation_received",
+  "part_reservation_confirmed",
+  "part_reservation_cancelled",
+  "part_reservation_expired",
   "brokerage_received",
   "brokerage_proposal_sent",
   "brokerage_accepted",
@@ -134,6 +157,10 @@ interface Content {
 const dateFormatter = new Intl.DateTimeFormat("fr-SN", {
   dateStyle: "long",
   timeStyle: "short",
+  timeZone: "Africa/Dakar",
+});
+const dayFormatter = new Intl.DateTimeFormat("fr-SN", {
+  dateStyle: "long",
   timeZone: "Africa/Dakar",
 });
 const methodLabel = (m: string) => (isPaymentMethod(m) ? paymentMethodLabels[m] : m);
@@ -256,6 +283,12 @@ function content(
         const p = brokeragePayload.safeParse(payload);
         return p.success ? brokerageContent(template, p.data, audience, ctx, admin, signOff) : null;
       }
+      if (template.startsWith("part_reservation_")) {
+        const p = partReservationPayload.safeParse(payload);
+        return p.success
+          ? partReservationContent(template, p.data, audience, ctx, admin, signOff)
+          : null;
+      }
       if (!template.startsWith("reservation_")) return null;
       const p = reservationPayload.safeParse(payload);
       if (!p.success) return null;
@@ -349,6 +382,86 @@ function reservationContent(
         outro: signOff,
       }
     : null;
+}
+
+function partReservationContent(
+  template: string,
+  v: z.infer<typeof partReservationPayload>,
+  audience: Audience,
+  ctx: EmailContext,
+  admin: (path: string) => string,
+  signOff: string,
+): Content | null {
+  const currency = { code: v.currency, decimals: v.decimals };
+  const unit = v.unit_price_minor === null ? null : BigInt(v.unit_price_minor);
+  const fee = v.delivery_fee_minor === null ? null : BigInt(v.delivery_fee_minor);
+  const delivery = v.fulfilment === "delivery";
+  const rows: [string, string][] = [
+    ["Réservation", v.reference],
+    ["Pièce", `${v.part} (réf. ${v.part_reference})`],
+    ["Quantité", String(v.quantity)],
+    ["Remise", delivery ? `Livraison : ${v.delivery_address ?? "—"}` : "Retrait au point de vente"],
+    ["Prix unitaire", unit === null ? "Sur demande" : formatMoney(unit, currency)],
+  ];
+  if (delivery) {
+    rows.push([
+      "Frais de livraison",
+      fee === null ? "Fixés à la confirmation" : formatMoney(fee, currency),
+    ]);
+  }
+  if (unit !== null && (!delivery || fee !== null)) {
+    rows.push(["Total", formatMoney(unit * BigInt(v.quantity) + (fee ?? 0n), currency)]);
+  }
+  const hello = `Bonjour ${v.customer_name},`;
+  const catalogue = {
+    label: "Voir nos pièces détachées",
+    href: new URL("/pieces-detachees", ctx.siteUrl).toString(),
+  };
+
+  if (template === "part_reservation_received") {
+    return audience === "internal"
+      ? {
+          subject: `Nouvelle réservation de pièce ${v.reference} : ${v.part}`,
+          heading: "Nouvelle réservation de pièce",
+          intro: `${v.customer_name}${v.customer_phone ? ` (${v.customer_phone})` : ""} souhaite réserver cette pièce. Confirmez le prix${delivery ? ", les frais de livraison" : ""} et la date limite : le stock sera alors déduit.`,
+          rows,
+          cta: {
+            label: "Traiter la réservation",
+            href: admin(`/admin/reservations-pieces/${v.reservation_id}`),
+          },
+        }
+      : {
+          subject: `Réservation de pièce ${v.reference} reçue`,
+          heading: "Nous avons bien reçu votre réservation",
+          intro: `${hello} votre réservation est enregistrée. Un conseiller la vérifie et vous recontacte pour confirmer le prix${delivery ? ", les frais de livraison" : ""} et la date limite. Aucun paiement n'est demandé en ligne.`,
+          rows,
+          outro: signOff,
+        };
+  }
+  if (audience !== "customer") return null;
+
+  const deadline = v.expires_at ? dayFormatter.format(new Date(v.expires_at)) : null;
+  const byStatus: Record<string, Pick<Content, "subject" | "heading" | "intro">> = {
+    part_reservation_confirmed: {
+      subject: `Réservation de pièce ${v.reference} confirmée`,
+      heading: "Votre pièce est réservée",
+      intro: `${hello} votre réservation est confirmée : la pièce vous est réservée${
+        deadline ? ` jusqu'au ${deadline}` : ""
+      }${delivery ? " pour la livraison à l'adresse indiquée" : " ; vous pouvez la retirer au point de vente"}.`,
+    },
+    part_reservation_cancelled: {
+      subject: `Réservation de pièce ${v.reference} annulée`,
+      heading: "Votre réservation est annulée",
+      intro: `${hello} votre réservation de pièce est annulée${v.reason ? ` (motif : ${v.reason})` : ""}.`,
+    },
+    part_reservation_expired: {
+      subject: `Réservation de pièce ${v.reference} expirée`,
+      heading: "Votre réservation a expiré",
+      intro: `${hello} la date limite de votre réservation est passée : la pièce n'est plus réservée. Contactez-nous si vous en avez toujours besoin.`,
+    },
+  };
+  const text = byStatus[template];
+  return text ? { ...text, rows, cta: catalogue, outro: signOff } : null;
 }
 
 function brokerageContent(

@@ -20,6 +20,11 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: "/admin/clients", label: "Clients", permission: "customers" },
   { href: "/admin/paiements", label: "Paiements", permission: "payments_record" },
   { href: "/admin/reservations", label: "Réservations", permission: "reservations" },
+  {
+    href: "/admin/reservations-pieces",
+    label: "Réservations de pièces",
+    permission: "reservations",
+  },
   { href: "/admin/importations", label: "Importations", permission: "imports" },
   { href: "/admin/courtage", label: "Courtage", permission: "brokerage" },
   { href: "/admin/ventes", label: "Ventes", permission: "sales" },

@@ -144,6 +144,13 @@ test.describe("catalogue des pièces détachées (FA-255)", () => {
     await page.goto("/pieces-detachees/piece-inexistante");
     await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
   });
+
+  test("une réservation sans référence de pièce affiche la page introuvable (FA-256)", async ({
+    page,
+  }) => {
+    await page.goto("/pieces-detachees/piece-inexistante/reserver");
+    await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  });
 });
 
 test("le menu mobile ouvre la navigation principale", async ({ page, isMobile }) => {

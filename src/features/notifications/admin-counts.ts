@@ -38,6 +38,11 @@ export async function getAdminNewCounts(role: Role): Promise<AdminNewCounts> {
         .from("reservations")
         .select("id", { count: "exact", head: true })
         .eq("status", "pending"),
+    part_reservations: () =>
+      supabase
+        .from("part_reservations")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending"),
     imports: () =>
       supabase
         .from("imports")
