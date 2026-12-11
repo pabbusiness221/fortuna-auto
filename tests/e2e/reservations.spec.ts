@@ -12,6 +12,9 @@ test.describe("modules protégés des réservations (FA-050, FA-202)", () => {
     "/compte",
     "/compte/profil",
     `/compte/reservations/${SAMPLE_ID}`,
+    "/admin/reservations-pieces",
+    `/admin/reservations-pieces/${SAMPLE_ID}`,
+    `/compte/pieces/${SAMPLE_ID}`,
   ]) {
     test(`redirige ${path} vers la connexion`, async ({ page }) => {
       await page.goto(path);

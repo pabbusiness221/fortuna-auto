@@ -361,3 +361,38 @@ describe("droits des réservations de pièces (FA-256)", () => {
     });
   });
 });
+
+describe("réservations de pièces dans l'espace client (FA-258)", () => {
+  it("le client connecté retrouve sa réservation avec la pièce, telle que réservée", async () => {
+    const part = await createPart();
+    await as(db, staff(f.users.customerA), async (tx) => {
+      await tx.query(SUBMIT, submitArgs(part.id));
+    });
+    // La fiche est renommée puis archivée : la réservation garde le nom d'origine.
+    await db.query(
+      "update public.spare_parts set name = 'Autre nom', publication_status = 'archived' where id = $1",
+      [part.id],
+    );
+    await as(db, staff(f.users.customerA), async (tx) => {
+      const { rows } = await tx.query<{ part_label: string; part_reference: string }>(
+        "select part_label, part_reference from public.part_reservations",
+      );
+      expect(rows).toEqual([
+        { part_label: "Plaquettes de frein avant", part_reference: part.reference },
+      ]);
+      // La table des pièces reste réservée au personnel.
+      const parts = await tx.query("select id from public.spare_parts");
+      expect(parts.rows).toEqual([]);
+    });
+  });
+
+  it("le visiteur aussi : le nom de la pièce est copié à la création", async () => {
+    const part = await createPart();
+    const { id } = await reserve(part.id);
+    const { rows } = await db.query<{ part_label: string }>(
+      "select part_label from public.part_reservations where id = $1",
+      [id],
+    );
+    expect(rows[0]!.part_label).toBe("Plaquettes de frein avant");
+  });
+});

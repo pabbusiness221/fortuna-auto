@@ -57,7 +57,8 @@ livraison avec l'adresse du client. Elle arrive dans **Réservations de pièces*
 4. Une réservation confirmée non remise à la date limite expire d'elle-même et rend son stock.
 
 Le client reçoit un e-mail à la réception, à la confirmation, à l'annulation et à
-l'expiration, s'il a donné son adresse.
+l'expiration, s'il a donné son adresse. S'il a un compte, il suit ses réservations dans son
+espace client (« Mes réservations de pièces ») : statut, prix, frais, total et date limite.
 
 ### Traiter une demande du site (Commercial)
 
