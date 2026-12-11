@@ -12,7 +12,7 @@ export const GOOGLE_OUTCOMES = {
   annule: "Connexion avec Google annulée.",
   erreur: "La connexion avec Google n'a pas abouti. Réessayez.",
   indisponible: "Connexion avec Google indisponible pour le moment. Réessayez plus tard.",
-  desactive: "Ce compte est désactivé. Contactez FORTUNA AUTO.",
+  desactive: "Ce compte est désactivé. Contactez AXIS AUTO.",
   personnel:
     "Membres de l'équipe : connectez-vous avec votre adresse e-mail et votre mot de passe.",
 } as const;

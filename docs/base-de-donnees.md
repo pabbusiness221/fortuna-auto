@@ -1,4 +1,4 @@
-# Base de données FORTUNA AUTO (Sprint 2 – EPIC 04)
+# Base de données AXIS AUTO (Sprint 2 – EPIC 04)
 
 Sources : `supabase/migrations/` (une migration par domaine, chacune documentée en en-tête).
 Tests : `tests/db/` (PGlite, PostgreSQL embarqué : exécutés par `npm run test`, sans Docker).

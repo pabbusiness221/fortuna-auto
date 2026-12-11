@@ -1,8 +1,8 @@
-# FORTUNA AUTO
+# AXIS AUTO
 
 > Roulez vers un avenir meilleur
 
-Plateforme web de FORTUNA AUTO : vente, courtage et importation automobile au Sénégal.
+Plateforme web d'AXIS AUTO : vente, courtage, importation automobile et pièces détachées au Sénégal.
 La référence fonctionnelle et technique est le **Cahier des charges v2.1** (tickets FA-001 à FA-208).
 
 ## Stack

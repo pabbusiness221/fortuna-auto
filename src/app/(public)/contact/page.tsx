@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
     title: contactTitle(settings.city),
     description:
-      "Contactez FORTUNA AUTO par WhatsApp, par téléphone ou via le formulaire : achat, réservation, courtage ou importation de voiture.",
+      "Contactez AXIS AUTO par WhatsApp, par téléphone ou via le formulaire : achat, réservation, courtage, importation de voiture ou pièce détachée.",
     path: "/contact",
   });
 }

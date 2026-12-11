@@ -23,7 +23,7 @@ export const metadata: Metadata = pageMetadata(
   {
     title: "Courtage automobile au Sénégal",
     description:
-      "Confiez vos critères et votre budget à FORTUNA AUTO : nous recherchons pour vous la voiture neuve ou d'occasion qui vous correspond, au Sénégal ou à l'étranger.",
+      "Confiez vos critères et votre budget à AXIS AUTO : nous recherchons pour vous la voiture neuve ou d'occasion qui vous correspond, au Sénégal ou à l'étranger.",
     path: "/courtage",
   },
   { ownImage: true },

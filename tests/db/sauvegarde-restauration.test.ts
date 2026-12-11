@@ -54,7 +54,7 @@ describe("restauration d'une sauvegarde (FA-193)", () => {
     const checks = Object.fromEntries((await verify(original)).map((c) => [c.controle, c.valeur]));
     expect(checks["securite.tables_sans_rls"]).toBe("0");
     expect(checks["securite.fonctions_anonymes"]).toBe(
-      "reservation_quote,submit_brokerage_request,submit_contact_message,submit_reservation",
+      "reservation_quote,submit_brokerage_request,submit_contact_message,submit_parts_request,submit_reservation",
     );
     expect(checks["securite.lectures_anonymes"]).not.toMatch(/customers|payments|vehicle_private/);
   });

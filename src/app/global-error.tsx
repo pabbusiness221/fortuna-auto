@@ -9,7 +9,7 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
   return (
     <html lang="fr">
       <body className="flex min-h-full flex-col antialiased">
-        <title>Erreur | FORTUNA AUTO</title>
+        <title>Erreur | AXIS AUTO</title>
         <ErrorScreen
           error={error}
           retry={retry}

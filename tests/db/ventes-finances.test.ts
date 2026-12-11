@@ -25,7 +25,7 @@ afterAll(async () => {
 });
 
 const LEGAL =
-  "update public.business_settings set legal_name = 'Fortuna Auto SARL', ninea = '0012345', rccm = 'SN-DKR-2026-B-1', address = 'Dakar', phone_secondary_e164 = '+221775134272', reservation_validity_hours = 72";
+  "update public.business_settings set legal_name = 'Axis Auto SARL', ninea = '0012345', rccm = 'SN-DKR-2026-B-1', address = 'Dakar', phone_secondary_e164 = '+221775134272', reservation_validity_hours = 72";
 const TAX = "update public.business_settings set invoice_tax_mention = 'TVA non applicable'";
 
 async function switchTo(tx: Transaction, actor: "postgres" | { userId: string }): Promise<void> {

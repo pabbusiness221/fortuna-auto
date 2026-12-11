@@ -3,7 +3,7 @@
 > **Projet à faire rédiger ou valider par un juriste.** Trame des conditions générales
 > d'utilisation du site et de vente, à adapter.
 
-1. **Objet** – Utilisation du site FORTUNA AUTO et conditions dans lesquelles FORTUNA AUTO
+1. **Objet** – Utilisation du site AXIS AUTO et conditions dans lesquelles AXIS AUTO
    propose la vente, le courtage et l'importation de véhicules neufs et d'occasion.
 2. **Informations sur les véhicules** – Caractéristiques, kilométrage déclaré, origine et
    photographies sont fournis de bonne foi ; [À COMPLÉTER – portée de ces informations,

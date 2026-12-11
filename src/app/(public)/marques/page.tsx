@@ -14,7 +14,7 @@ import { getPublicSettings } from "@/features/site/settings";
 export const metadata: Metadata = pageMetadata({
   title: "Marques de voitures",
   description:
-    "Toutes les marques de voitures neuves et d'occasion proposées par FORTUNA AUTO au Sénégal : choisissez une marque pour voir ses véhicules publiés au catalogue.",
+    "Toutes les marques de voitures neuves et d'occasion proposées par AXIS AUTO au Sénégal : choisissez une marque pour voir ses véhicules publiés au catalogue.",
   path: "/marques",
 });
 

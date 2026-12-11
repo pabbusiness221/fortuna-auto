@@ -124,7 +124,8 @@ export async function SiteFooter({
       )}
       <div className="border-t border-white/10">
         <p className="container-page py-5 text-center text-xs text-white/60">
-          © {year} {settings.legalName ?? settings.companyName}. Vente · Courtage · Importation.
+          © {year} {settings.legalName ?? settings.companyName}. Vente · Courtage · Importation ·
+          Pièces détachées.
         </p>
       </div>
     </footer>

@@ -86,7 +86,7 @@ describe("description des fiches véhicules (FA-221)", () => {
     fuel: "diesel",
     transmission: "manuelle",
     price,
-    companyName: "FORTUNA AUTO",
+    companyName: "AXIS AUTO",
     city: "Sébikotane",
     reference: "VEH-2026-00004",
   } as const;
@@ -94,13 +94,13 @@ describe("description des fiches véhicules (FA-221)", () => {
   it("donne tous les éléments, référence comprise, quand le nom est court", () => {
     expect(vehicleSeoDescription(parts)).toBe(
       `Voiture d'occasion Toyota Hilux 2022, diesel, manuelle : ${price}. ` +
-        "À voir chez FORTUNA AUTO à Sébikotane. Réf. VEH-2026-00004.",
+        "À voir chez AXIS AUTO à Sébikotane. Réf. VEH-2026-00004.",
     );
   });
 
   it("omet la ville quand elle n'est pas renseignée", () => {
     expect(vehicleSeoDescription({ ...parts, city: null })).toContain(
-      "À voir chez FORTUNA AUTO. Réf.",
+      "À voir chez AXIS AUTO. Réf.",
     );
   });
 
@@ -112,7 +112,7 @@ describe("description des fiches véhicules (FA-221)", () => {
     });
     expect(description).not.toContain("Réf.");
     expect(description).toContain(price);
-    expect(description).toContain("À voir chez FORTUNA AUTO à Sébikotane.");
+    expect(description).toContain("À voir chez AXIS AUTO à Sébikotane.");
     expect(description.length).toBeLessThanOrEqual(VEHICLE_DESCRIPTION_MAX);
   });
 
@@ -231,7 +231,7 @@ describe("ville dans les titres Contact et À propos (FA-223)", () => {
     expect(contactTitle("Sébikotane")).toBe("Nous contacter à Sébikotane");
     expect(aboutTitle("Dakar")).toBe("Qui sommes-nous ? Vente et importation de voitures à Dakar");
     for (const title of [contactTitle("Sébikotane"), aboutTitle("Sébikotane")]) {
-      expect(title).not.toContain("FORTUNA");
+      expect(title).not.toContain("AXIS");
     }
   });
 

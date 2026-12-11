@@ -231,7 +231,7 @@ describe("schémas des ventes (FA-115 à FA-117)", () => {
 
 describe("documents commerciaux (FA-206)", () => {
   const snapshot = {
-    company: { name: "FORTUNA AUTO", ninea: "1", rccm: "2", legal_name: "X", address: "Dakar" },
+    company: { name: "AXIS AUTO", ninea: "1", rccm: "2", legal_name: "X", address: "Dakar" },
     customer: { name: "Awa" },
     currency: { code: "XOF", decimals: 0 },
     operation_reference: "VTE-2026-00001",

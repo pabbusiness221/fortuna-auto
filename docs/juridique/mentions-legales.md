@@ -6,7 +6,7 @@
 
 ## Éditeur du site
 
-- Nom commercial : FORTUNA AUTO
+- Nom commercial : AXIS AUTO
 - Raison sociale et forme juridique : [À COMPLÉTER]
 - Capital social : [À COMPLÉTER, le cas échéant]
 - NINEA : [À COMPLÉTER]
@@ -25,7 +25,7 @@
 
 ## Propriété intellectuelle
 
-Le logo, la marque FORTUNA AUTO, les textes et les photographies du site sont protégés.
+Le logo, la marque AXIS AUTO, les textes et les photographies du site sont protégés.
 Toute reproduction sans autorisation est interdite.
 [À vérifier : droits sur les photographies de véhicules et sur l'emblème de constructeur
 présent dans le logo.]

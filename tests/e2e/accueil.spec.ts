@@ -8,7 +8,7 @@ test("la page d'accueil présente la marque, la recherche rapide et les contacts
 }) => {
   await page.goto("/");
 
-  await expect(page).toHaveTitle(/FORTUNA AUTO/);
+  await expect(page).toHaveTitle(/AXIS AUTO/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Voitures neuves et d'occasion au Sénégal",
   );

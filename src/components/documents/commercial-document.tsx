@@ -94,7 +94,7 @@ export function CommercialDocument({
       <header className="border-brand-gold flex flex-col gap-6 border-b-2 pb-6 sm:flex-row sm:items-start sm:justify-between">
         <div className="w-48">
           <Image
-            src="/logos/fortuna-auto-logo-complet.webp"
+            src="/logos/axis-auto-logo-complet.webp"
             alt={company.name}
             width={1080}
             height={700}

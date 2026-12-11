@@ -79,7 +79,7 @@ ni SMTP ; le code par e-mail exige le SMTP de Resend sur un domaine vérifié.
 
 1. Dans Resend, aller dans _Domains → Add Domain_ et ajouter les enregistrements SPF, DKIM et
    DMARC chez le registraire. Attendre le statut _Verified_.
-2. Renseigner `EMAIL_FROM`, par exemple `FORTUNA AUTO <notifications@<domaine>>`.
+2. Renseigner `EMAIL_FROM`, par exemple `AXIS AUTO <notifications@<domaine>>`.
 3. Dans Supabase, aller dans _Authentication → SMTP Settings_ et utiliser le SMTP de Resend.
    Le SMTP intégré de Supabase est limité à quelques messages par heure.
 

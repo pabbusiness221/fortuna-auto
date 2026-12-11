@@ -38,8 +38,8 @@ export function dealerJsonLd(settings: PublicSettings, siteUrl: string): JsonLd 
     legalName: settings.legalName,
     slogan: settings.slogan,
     url: absolute("/", siteUrl),
-    logo: absolute("/logos/fortuna-auto-logo-complet.jpg", siteUrl),
-    image: absolute("/logos/fortuna-auto-logo-complet.jpg", siteUrl),
+    logo: absolute("/logos/axis-auto-logo-complet.jpg", siteUrl),
+    image: absolute("/logos/axis-auto-logo-complet.jpg", siteUrl),
     telephone: settings.phoneE164,
     email: settings.contactEmail,
     address: compact({

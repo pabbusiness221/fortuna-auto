@@ -56,10 +56,10 @@ test.describe("référencement (FA-145 à FA-150)", () => {
     );
     await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute(
       "content",
-      "FORTUNA AUTO",
+      "AXIS AUTO",
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     const ld = await page.locator('script[type="application/ld+json"]').first().textContent();
-    expect(JSON.parse(ld ?? "{}")).toMatchObject({ "@type": "AutoDealer", name: "FORTUNA AUTO" });
+    expect(JSON.parse(ld ?? "{}")).toMatchObject({ "@type": "AutoDealer", name: "AXIS AUTO" });
   });
 });

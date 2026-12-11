@@ -81,7 +81,7 @@ export async function verifyCustomerCode(input: VerifyCodeInput): Promise<Action
   await supabase.rpc("claim_customer_records");
   const user = await getCurrentUser();
   if (!user) {
-    return { ok: false, error: "Ce compte est désactivé. Contactez FORTUNA AUTO." };
+    return { ok: false, error: "Ce compte est désactivé. Contactez AXIS AUTO." };
   }
   redirect(safeRedirectPath(parsed.data.next, homePathFor(isStaffRole(user.role))));
 }

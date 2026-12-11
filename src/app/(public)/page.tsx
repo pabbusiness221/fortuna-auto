@@ -7,6 +7,7 @@ import {
   SearchCheck,
   Ship,
   Star,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -116,7 +117,8 @@ export default async function HomePage() {
             </p>
             <p className="text-muted-foreground animate-rise mt-6 max-w-lg text-lg [--step:3]">
               Vente, courtage et importation de véhicules neufs et d&apos;occasion, sélectionnés et
-              importés d&apos;Europe, d&apos;Asie, d&apos;Amérique et des Émirats.
+              importés d&apos;Europe, d&apos;Asie, d&apos;Amérique et des Émirats, ainsi que des
+              pièces détachées.
             </p>
             <ContactButtons
               phoneE164={settings.phoneE164}
@@ -307,9 +309,13 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      {/* Importation et courtage (points 9 et 10). */}
-      <Section tone="muted" eyebrow="Nos services" title="Importation et courtage">
-        <div className="grid gap-6 md:grid-cols-2">
+      {/* Importation, courtage (points 9 et 10) et pièces détachées (FA-254). */}
+      <Section
+        tone="muted"
+        eyebrow="Nos services"
+        title="Importation, courtage et pièces détachées"
+      >
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           <ServiceTeaser
             step={0}
             href="/importation"
@@ -324,11 +330,18 @@ export default async function HomePage() {
             title="Courtage automobile"
             text="Marque, modèle, année, budget, carburant : confiez-nous vos critères, nous trouvons le véhicule qui y répond et vous le proposons."
           />
+          <ServiceTeaser
+            step={2}
+            href="/pieces-detachees"
+            icon={Wrench}
+            title="Pièces détachées"
+            text="Indiquez la pièce recherchée et votre véhicule : nous la recherchons et vous proposons un prix et un délai."
+          />
         </div>
       </Section>
 
       {/* Avantages (point 11) : liste sobre, sans grille d'icônes. */}
-      <Section eyebrow="Pourquoi FORTUNA AUTO" title="Un accompagnement de A à Z">
+      <Section eyebrow="Pourquoi AXIS AUTO" title="Un accompagnement de A à Z">
         <ul className="grid border-t border-black/10 sm:grid-cols-2 lg:grid-cols-3">
           {ADVANTAGES.map(({ title, text }, i) => (
             <li

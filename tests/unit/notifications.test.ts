@@ -6,7 +6,7 @@ import { EMAIL_TEMPLATES, renderEmail, type Audience } from "@/features/notifica
 
 const ctx = {
   siteUrl: "https://fortuna-auto.example",
-  companyName: "FORTUNA AUTO",
+  companyName: "AXIS AUTO",
   phoneE164: "+221781813043",
 };
 const money = { amount_minor: "500000", currency: "XOF", decimals: 0 };
@@ -99,7 +99,7 @@ describe("modèles d'e-mails", () => {
         expect(email).not.toBeNull();
         expect(email!.subject.length).toBeGreaterThan(5);
         expect(email!.html).toContain("<!DOCTYPE html>");
-        expect(email!.text).toContain("FORTUNA AUTO");
+        expect(email!.text).toContain("AXIS AUTO");
       });
     }
   }
@@ -132,7 +132,7 @@ describe("modèles d'e-mails", () => {
     expect(both.text).toContain(
       "contactez-nous au 78 181 30 43 ou au 77 513 42 72, ou sur WhatsApp.",
     );
-    expect(both.text).toContain("FORTUNA AUTO · 78 181 30 43 · 77 513 42 72");
+    expect(both.text).toContain("AXIS AUTO · 78 181 30 43 · 77 513 42 72");
     expect(both.html).toContain("78 181 30 43 · 77 513 42 72</td>");
   });
 

@@ -20,7 +20,7 @@ import { businessDefaults } from "@/lib/business-defaults";
 export { OG_ALT, OG_CONTENT_TYPE, OG_SIZE };
 
 async function logoDataUri(): Promise<string> {
-  const file = await readFile(join(process.cwd(), "public/logos/fortuna-auto-logo-complet.jpg"));
+  const file = await readFile(join(process.cwd(), "public/logos/axis-auto-logo-complet.jpg"));
   return `data:image/jpeg;base64,${file.toString("base64")}`;
 }
 

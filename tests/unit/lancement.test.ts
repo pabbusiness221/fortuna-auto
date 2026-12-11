@@ -22,7 +22,7 @@ import {
 
 const COMPLETE: LaunchData = {
   settings: {
-    legalName: "Fortuna Auto SARL",
+    legalName: "Axis Auto SARL",
     legalForm: "SARL",
     ninea: "000000000",
     rccm: "SN-DKR-0000-B-0000",
@@ -53,7 +53,7 @@ const PRODUCTION: ServerConfig = readServerConfig({
   NEXT_PUBLIC_SITE_URL: "https://fortuna-auto.sn",
   SUPABASE_SERVICE_ROLE_KEY: "secret",
   RESEND_API_KEY: "re_secret",
-  EMAIL_FROM: "FORTUNA AUTO <noreply@fortuna-auto.sn>",
+  EMAIL_FROM: "AXIS AUTO <noreply@fortuna-auto.sn>",
   EMAIL_ADMIN_NOTIFICATIONS: "equipe@fortuna-auto.sn",
   CRON_SECRET: "c".repeat(32),
   RATE_LIMIT_SECRET: "r".repeat(64),
@@ -124,7 +124,7 @@ describe("contrôle de mise en ligne (FA-174)", () => {
 
   it("refuse l'expéditeur d'exemple et les secrets trop courts", () => {
     const config = readServerConfig({
-      ...{ RESEND_API_KEY: "re", EMAIL_FROM: "FORTUNA AUTO <noreply@example.com>" },
+      ...{ RESEND_API_KEY: "re", EMAIL_FROM: "AXIS AUTO <noreply@example.com>" },
       CRON_SECRET: "court",
       RATE_LIMIT_SECRET: "r".repeat(31),
     });

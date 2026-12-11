@@ -7,8 +7,9 @@ const PAGES = [
   ["/vehicules", "Voitures neuves et d'occasion"],
   ["/importation", "Votre voiture importée"],
   ["/courtage", "Nous trouvons la voiture"],
-  ["/services", "Vente, courtage et importation"],
-  ["/a-propos", "FORTUNA AUTO"],
+  ["/services", "Vente, courtage, importation et pièces détachées"],
+  ["/pieces-detachees", "La bonne pièce pour votre véhicule"],
+  ["/a-propos", "AXIS AUTO"],
   ["/contact", "Parlons de votre projet"],
   ["/mentions-legales", "Mentions légales"],
   ["/conditions", "Conditions générales"],
@@ -107,6 +108,24 @@ test.describe("formulaire de contact (FA-026, FA-188)", () => {
   test("présente le retrait au point de vente (section 4.10)", async ({ page }) => {
     await page.goto("/contact");
     await expect(page.getByRole("heading", { name: "Retrait au point de vente" })).toBeVisible();
+  });
+});
+
+test.describe("demande de pièce détachée (FA-254)", () => {
+  test("signale les champs invalides sans rien envoyer", async ({ page }) => {
+    await page.goto("/pieces-detachees");
+    await page.getByRole("button", { name: "Envoyer ma demande" }).click();
+    await expect(
+      page.getByText("Indiquez le véhicule concerné (marque, modèle, année)."),
+    ).toBeVisible();
+    await expect(page.getByText("Indiquez la pièce recherchée.")).toBeVisible();
+    await expect(page.getByText("Indiquez votre nom.")).toBeVisible();
+  });
+
+  test("la page Services mène à la demande de pièce", async ({ page }) => {
+    await page.goto("/services");
+    await page.getByRole("link", { name: /Demander une pièce/ }).click();
+    await expect(page).toHaveURL(/\/pieces-detachees$/);
   });
 });
 

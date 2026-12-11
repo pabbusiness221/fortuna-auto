@@ -7,7 +7,7 @@
 
 ## 1. Responsable du traitement
 
-FORTUNA AUTO – [À COMPLÉTER : raison sociale, adresse, NINEA, contact].
+AXIS AUTO – [À COMPLÉTER : raison sociale, adresse, NINEA, contact].
 
 ## 2. Données collectées et finalités
 
@@ -22,7 +22,7 @@ FORTUNA AUTO – [À COMPLÉTER : raison sociale, adresse, NINEA, contact].
 
 ## 3. Destinataires et sous-traitants
 
-Personnel habilité de FORTUNA AUTO (accès selon le rôle) et prestataires techniques :
+Personnel habilité d'AXIS AUTO (accès selon le rôle) et prestataires techniques :
 
 | Prestataire                | Rôle                                        | Localisation des serveurs      |
 | -------------------------- | ------------------------------------------- | ------------------------------ |

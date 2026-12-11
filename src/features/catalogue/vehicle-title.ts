@@ -5,7 +5,7 @@ export function vehicleDisplayName(v: Omit<VehicleUrlParts, "reference">): strin
   return [v.brand_name, v.model_name, v.version, v.year].filter(Boolean).join(" ");
 }
 
-/** Longueur visée d'un titre de fiche, avant le suffixe « | FORTUNA AUTO » (FA-211). */
+/** Longueur visée d'un titre de fiche, avant le suffixe « | AXIS AUTO » (FA-211). */
 export const VEHICLE_TITLE_MAX = 60;
 
 /**

@@ -8,7 +8,7 @@ import { getPublicSettings } from "@/features/site/settings";
 export const metadata: Metadata = pageMetadata({
   title: "Politique de confidentialité et de cookies",
   description:
-    "Comment FORTUNA AUTO collecte, utilise et protège vos données personnelles : responsable du traitement, hébergement, cookies et exercice de vos droits.",
+    "Comment AXIS AUTO collecte, utilise et protège vos données personnelles : responsable du traitement, hébergement, cookies et exercice de vos droits.",
   path: "/confidentialite",
 });
 

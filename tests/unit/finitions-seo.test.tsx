@@ -15,9 +15,9 @@ describe("logotype en SVG (FA-227)", () => {
   it("dessine le logotype sans texte, donc sans police à télécharger", () => {
     const html = renderToStaticMarkup(<Logo variant="wordmark" tone="light" />);
     expect(html).toContain('role="img"');
-    expect(html).toContain('aria-label="FORTUNA AUTO"');
+    expect(html).toContain('aria-label="AXIS AUTO"');
     expect(html).toContain(`viewBox="0 0 ${WORDMARK.width} ${WORDMARK.height}"`);
-    expect(html).toContain(`d="${WORDMARK.fortuna}"`);
+    expect(html).toContain(`d="${WORDMARK.axis}"`);
     expect(html).toContain(`d="${WORDMARK.auto}"`);
     // Plus de texte visible ni de classe de police dans le logotype.
     expect(html.replace(/<[^>]+>/g, "")).toBe("");

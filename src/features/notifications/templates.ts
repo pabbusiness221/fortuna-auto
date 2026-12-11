@@ -48,6 +48,8 @@ const fmt = (m: z.infer<typeof money>) =>
 
 const contactPayload = z.object({
   message_id: z.string(),
+  /** Type du message (FA-254) : absent des notifications plus anciennes. */
+  kind: z.enum(["contact", "parts"]).optional(),
   name: z.string().nullable(),
   phone: z.string().nullable(),
   email: z.string().nullable(),
@@ -154,10 +156,15 @@ function content(
       const p = contactPayload.safeParse(payload);
       if (!p.success || audience !== "internal") return null;
       const v = p.data;
+      const isParts = v.kind === "parts";
       return {
-        subject: `Nouveau message : ${v.subject ?? v.name ?? "formulaire de contact"}`,
-        heading: "Nouveau message du site",
-        intro: "Un visiteur a écrit via le formulaire de contact.",
+        subject: isParts
+          ? `Demande de pièce détachée : ${v.subject?.replace(/^Pièce : /, "") ?? v.name ?? "formulaire"}`
+          : `Nouveau message : ${v.subject ?? v.name ?? "formulaire de contact"}`,
+        heading: isParts ? "Nouvelle demande de pièce détachée" : "Nouveau message du site",
+        intro: isParts
+          ? "Un visiteur recherche une pièce détachée via le formulaire du site."
+          : "Un visiteur a écrit via le formulaire de contact.",
         rows: [
           ["Nom", v.name ?? "—"],
           ["Téléphone", v.phone ?? "—"],
@@ -427,7 +434,7 @@ export function renderEmail(
 <body style="margin:0;background:#f4f4f2;font-family:Arial,Helvetica,sans-serif;color:#292929">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f2;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#101010;padding:20px 28px;font-size:20px;font-weight:900;font-style:italic;letter-spacing:-0.5px"><span style="color:#ffffff">FORTUNA</span> <span style="color:#c99a32">AUTO</span></td></tr>
+<tr><td style="background:#101010;padding:20px 28px;font-size:20px;font-weight:900;font-style:italic;letter-spacing:-0.5px"><span style="color:#ffffff">AXIS</span> <span style="color:#c99a32">AUTO</span></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 12px;font-size:20px;color:#101010">${escapeHtml(c.heading)}</h1>
 <p style="margin:0 0 16px;line-height:1.5">${escapeHtml(c.intro)}</p>
@@ -436,7 +443,7 @@ ${c.quote ? `<blockquote style="margin:0 0 16px;padding:12px 16px;background:#f4
 ${c.cta ? `<p style="margin:24px 0"><a href="${escapeHtml(c.cta.href)}" style="background:#101010;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:700;display:inline-block">${escapeHtml(c.cta.label)}</a></p>` : ""}
 ${c.outro ? `<p style="margin:0;line-height:1.5;color:#6b6b6b">${escapeHtml(c.outro)}</p>` : ""}
 </td></tr>
-<tr><td style="padding:16px 28px;background:#f4f4f2;font-size:12px;color:#6b6b6b">${escapeHtml(ctx.companyName)} · Vente · Courtage · Importation · ${escapeHtml(companyPhones(ctx).join(" · "))}</td></tr>
+<tr><td style="padding:16px 28px;background:#f4f4f2;font-size:12px;color:#6b6b6b">${escapeHtml(ctx.companyName)} · Vente · Courtage · Importation · Pièces détachées · ${escapeHtml(companyPhones(ctx).join(" · "))}</td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = [

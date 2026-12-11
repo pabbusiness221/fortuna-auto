@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata({
     title: aboutTitle(settings.city),
     description:
-      "FORTUNA AUTO, entreprise sénégalaise de vente, de courtage et d'importation de voitures neuves et d'occasion.",
+      "AXIS AUTO, entreprise sénégalaise de vente, de courtage et d'importation de voitures neuves et d'occasion, et de pièces détachées.",
     path: "/a-propos",
   });
 }
@@ -87,7 +87,7 @@ export default async function AProposPage() {
         </ul>
       </Section>
 
-      <Section eyebrow="Questions fréquentes" title="FORTUNA AUTO en questions">
+      <Section eyebrow="Questions fréquentes" title="AXIS AUTO en questions">
         <Faq items={ABOUT_FAQ} />
       </Section>
 

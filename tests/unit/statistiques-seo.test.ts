@@ -179,7 +179,7 @@ describe("journal d'activité (FA-135)", () => {
 describe("paramètres et témoignages (FA-134)", () => {
   it("normalise le téléphone en E.164 et les champs facultatifs", () => {
     const v = generalSettingsSchema.parse({
-      companyName: "FORTUNA AUTO",
+      companyName: "AXIS AUTO",
       slogan: "Roulez vers un avenir meilleur",
       phone: "78 181 30 43",
       phoneSecondary: "",
@@ -275,7 +275,7 @@ describe("référencement (FA-145 à FA-150)", () => {
   });
 
   const settings: PublicSettings = {
-    companyName: "FORTUNA AUTO",
+    companyName: "AXIS AUTO",
     slogan: "Roulez vers un avenir meilleur",
     phoneE164: "+221781813043",
     phoneSecondaryE164: null,

@@ -21,7 +21,7 @@ export const CATALOGUE_TITLE = "Voitures neuves et d'occasion au Sénégal";
 
 /** 155 caractères au plus (FA-229). */
 export const CATALOGUE_DESCRIPTION =
-  "Voitures neuves et d'occasion à vendre au Sénégal chez FORTUNA AUTO, disponibles ou en cours d'importation. Recherche par marque, prix, année et carburant.";
+  "Voitures neuves et d'occasion à vendre au Sénégal chez AXIS AUTO, disponibles ou en cours d'importation. Recherche par marque, prix, année et carburant.";
 
 const CATALOGUE_INTRO =
   "Disponibles au point de vente ou en cours d'importation. Affinez votre recherche, puis contactez-nous sur WhatsApp ou par téléphone.";
@@ -35,7 +35,7 @@ export const CONDITION_PAGES = {
     heading: "Voitures neuves",
     title: "Voitures neuves au Sénégal",
     description:
-      "Voitures neuves à vendre au Sénégal chez FORTUNA AUTO : modèles disponibles au point de vente ou en cours d'importation, avec prix et fiche détaillée.",
+      "Voitures neuves à vendre au Sénégal chez AXIS AUTO : modèles disponibles au point de vente ou en cours d'importation, avec prix et fiche détaillée.",
     intro:
       "Toutes nos voitures neuves publiées, disponibles au point de vente ou en cours d'importation. Affinez par marque, prix ou carburant, puis contactez-nous sur WhatsApp ou par téléphone.",
   },
@@ -44,7 +44,7 @@ export const CONDITION_PAGES = {
     heading: "Voitures d'occasion",
     title: "Voitures d'occasion au Sénégal",
     description:
-      "Voitures d'occasion à vendre au Sénégal chez FORTUNA AUTO : modèles disponibles au point de vente ou en cours d'importation, avec prix et fiche détaillée.",
+      "Voitures d'occasion à vendre au Sénégal chez AXIS AUTO : modèles disponibles au point de vente ou en cours d'importation, avec prix et fiche détaillée.",
     intro:
       "Toutes nos voitures d'occasion publiées, disponibles au point de vente ou en cours d'importation. Affinez par marque, prix ou année, puis contactez-nous sur WhatsApp ou par téléphone.",
   },

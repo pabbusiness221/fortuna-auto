@@ -22,6 +22,7 @@ export const PUBLIC_ROUTES: readonly {
   { path: "/marques", priority: 0.7, changeFrequency: "weekly" },
   { path: "/importation", priority: 0.8, changeFrequency: "monthly" },
   { path: "/courtage", priority: 0.8, changeFrequency: "monthly" },
+  { path: "/pieces-detachees", priority: 0.8, changeFrequency: "monthly" },
   { path: "/services", priority: 0.7, changeFrequency: "monthly" },
   { path: "/a-propos", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contact", priority: 0.6, changeFrequency: "yearly" },
