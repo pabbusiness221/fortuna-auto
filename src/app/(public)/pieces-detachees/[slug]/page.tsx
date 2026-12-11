@@ -1,3 +1,4 @@
+import { CalendarCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -202,9 +203,23 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
           )}
 
           <div className="flex flex-col gap-3">
-            <Button asChild size="lg" className="h-12 text-base">
-              <a href="#demande">Demander cette pièce</a>
-            </Button>
+            {part.availability === "out_of_stock" ? (
+              <Button asChild size="lg" className="h-12 text-base">
+                <a href="#demande">Demander cette pièce</a>
+              </Button>
+            ) : (
+              <>
+                <Button asChild size="lg" className="h-12 text-base">
+                  <Link href={`${partPath(part)}/reserver`}>
+                    <CalendarCheck aria-hidden />
+                    Réserver cette pièce
+                  </Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="h-12 text-base">
+                  <a href="#demande">Poser une question</a>
+                </Button>
+              </>
+            )}
             <Button asChild size="lg" variant="outline" className="h-12 text-base">
               <a href={whatsapp} target="_blank" rel="noopener">
                 <WhatsAppIcon />
@@ -268,11 +283,26 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
             id="demande-titre"
             className="font-display text-brand-black text-2xl font-bold sm:text-3xl"
           >
-            Demander cette pièce
+            {part.availability === "out_of_stock"
+              ? "Demander cette pièce"
+              : "Une question sur cette pièce ?"}
           </h2>
           <p className="text-brand-gray-dark mt-2 max-w-2xl">
             Un conseiller vérifie la compatibilité avec votre véhicule puis vous recontacte avec une
             proposition. Vous décidez ensuite d&apos;y donner suite.
+            {part.availability === "out_of_stock" ? null : (
+              <>
+                {" "}
+                Pour la mettre de côté,{" "}
+                <Link
+                  href={`${partPath(part)}/reserver`}
+                  className="text-brand-gold-deep underline"
+                >
+                  réservez-la en ligne
+                </Link>
+                .
+              </>
+            )}
           </p>
           <div className="mt-8 max-w-3xl rounded-2xl border bg-white p-6">
             <PartsRequestForm

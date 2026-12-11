@@ -50,7 +50,13 @@ vi.mock("@/components/admin/notifications/admin-new-counts", () => ({
   useAdminNewCounts: () => context.counts,
 }));
 
-const some: AdminNewCounts = { messages: 3, brokerage: 0, reservations: 1, imports: 120 };
+const some: AdminNewCounts = {
+  messages: 3,
+  brokerage: 0,
+  reservations: 1,
+  part_reservations: 2,
+  imports: 120,
+};
 
 beforeEach(() => {
   db.counts = {};
@@ -62,8 +68,16 @@ beforeEach(() => {
 
 describe("rubriques et libellés", () => {
   it("additionne les compteurs en ignorant les rubriques inaccessibles", () => {
-    expect(totalNew(some)).toBe(124);
-    expect(totalNew({ messages: null, brokerage: 2, reservations: null, imports: 0 })).toBe(2);
+    expect(totalNew(some)).toBe(126);
+    expect(
+      totalNew({
+        messages: null,
+        brokerage: 2,
+        reservations: null,
+        part_reservations: null,
+        imports: 0,
+      }),
+    ).toBe(2);
     expect(totalNew(null)).toBe(0);
   });
 
@@ -77,6 +91,7 @@ describe("rubriques et libellés", () => {
     expect(kindForNavHref("/admin/demandes")).toBe("messages");
     expect(kindForNavHref("/admin/courtage")).toBe("brokerage");
     expect(kindForNavHref("/admin/reservations")).toBe("reservations");
+    expect(kindForNavHref("/admin/reservations-pieces")).toBe("part_reservations");
     expect(kindForNavHref("/admin/importations")).toBe("imports");
     expect(kindForNavHref("/admin/vehicules")).toBeNull();
   });
@@ -84,11 +99,18 @@ describe("rubriques et libellés", () => {
 
 describe("compteurs côté serveur", () => {
   it("compte les demandes à traiter de chaque rubrique", async () => {
-    db.counts = { messages: 4, brokerage_requests: 2, reservations: 1, imports: 0 };
+    db.counts = {
+      messages: 4,
+      brokerage_requests: 2,
+      reservations: 1,
+      part_reservations: 3,
+      imports: 0,
+    };
     await expect(getAdminNewCounts("manager")).resolves.toEqual({
       messages: 4,
       brokerage: 2,
       reservations: 1,
+      part_reservations: 3,
       imports: 0,
     });
     expect(db.calls).toEqual(
@@ -96,6 +118,7 @@ describe("compteurs côté serveur", () => {
         "messages: channel=web_form, direction=inbound, handled_at is null",
         "brokerage_requests: status=new",
         "reservations: status=pending",
+        "part_reservations: status=pending",
         "imports: status=request_received",
       ]),
     );
@@ -106,6 +129,7 @@ describe("compteurs côté serveur", () => {
       messages: null,
       brokerage: null,
       reservations: null,
+      part_reservations: null,
       imports: null,
     });
     expect(db.calls).toEqual([]);
@@ -130,7 +154,13 @@ describe("route /api/admin/nouveautes", () => {
     const res = await GET();
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(await res.json()).toEqual({ messages: 2, brokerage: 0, reservations: 0, imports: 0 });
+    expect(await res.json()).toEqual({
+      messages: 2,
+      brokerage: 0,
+      reservations: 0,
+      part_reservations: 0,
+      imports: 0,
+    });
   });
 
   it("répond 500 si la base est indisponible", async () => {
@@ -158,7 +188,7 @@ describe("badge du menu", () => {
 describe("cloche de notification", () => {
   it("indique le total des nouvelles demandes", () => {
     const html = renderToStaticMarkup(<NotificationBellView counts={some} />);
-    expect(html).toContain('aria-label="Notifications : 124 nouvelles demandes"');
+    expect(html).toContain('aria-label="Notifications : 126 nouvelles demandes"');
     expect(html).toContain(">99+<");
   });
 
@@ -168,13 +198,15 @@ describe("cloche de notification", () => {
     expect(html).toContain("3 nouvelles demandes");
     expect(html).toContain('href="/admin/reservations?statut=pending"');
     expect(html).toContain("1 réservation en attente");
+    expect(html).toContain('href="/admin/reservations-pieces?statut=pending"');
+    expect(html).toContain("2 réservations en attente");
     expect(html).toContain('href="/admin/importations?statut=request_received"');
     expect(html).toContain('href="/admin/courtage?statut=new"');
     expect(html).toContain("Rien de nouveau");
   });
 
   it("dit qu'il n'y a rien de nouveau, sans badge", () => {
-    const none = { messages: 0, brokerage: 0, reservations: 0, imports: 0 };
+    const none = { messages: 0, brokerage: 0, reservations: 0, part_reservations: 0, imports: 0 };
     const html = renderToStaticMarkup(<NotificationBellView counts={none} defaultOpen />);
     expect(html).toContain('aria-label="Notifications : aucune nouvelle demande"');
     expect(html).toContain("Aucune nouvelle demande.");
@@ -188,7 +220,13 @@ describe("cloche de notification", () => {
   });
 
   it("n'apparaît pas pour un rôle sans accès aux demandes", () => {
-    const blind = { messages: null, brokerage: null, reservations: null, imports: null };
+    const blind = {
+      messages: null,
+      brokerage: null,
+      reservations: null,
+      part_reservations: null,
+      imports: null,
+    };
     expect(renderToStaticMarkup(<NotificationBellView counts={blind} />)).toBe("");
   });
 });

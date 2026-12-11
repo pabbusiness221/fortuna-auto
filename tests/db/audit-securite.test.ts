@@ -59,6 +59,7 @@ describe("surface de l'API publique (FA-194)", () => {
       "reservation_quote",
       "submit_brokerage_request",
       "submit_contact_message",
+      "submit_part_reservation",
       "submit_parts_request",
       "submit_reservation",
     ]);

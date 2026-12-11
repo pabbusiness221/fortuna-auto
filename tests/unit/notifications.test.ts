@@ -54,7 +54,25 @@ const brokerage = {
   customer_phone: "+221771234567",
   search: "Toyota RAV4",
 };
+const partReservation = {
+  reservation_id: "66666666-6666-4666-8666-666666666666",
+  reference: "RPD-2026-00001",
+  customer_name: "Awa Ndiaye",
+  customer_phone: "+221771234567",
+  part: "Plaquettes de frein avant",
+  part_reference: "PCE-2026-00001",
+  quantity: 2,
+  fulfilment: "delivery",
+  delivery_address: "Rue 10, Médina, Dakar",
+  currency: "XOF",
+  decimals: 0,
+  unit_price_minor: "25000",
+  delivery_fee_minor: "2000",
+  expires_at: "2026-12-15T23:59:59Z",
+  reason: null,
+};
 for (const t of EMAIL_TEMPLATES) {
+  if (t.startsWith("part_reservation_")) payloads[t] = partReservation;
   if (t.startsWith("reservation_")) payloads[t] = reservation;
   if (t.startsWith("brokerage_")) payloads[t] = brokerage;
 }
@@ -84,7 +102,34 @@ const audiences: Record<(typeof EMAIL_TEMPLATES)[number], Audience[]> = {
   brokerage_accepted: ["customer"],
   brokerage_refused: ["customer"],
   import_status: ["customer"],
+  part_reservation_received: ["internal", "customer"],
+  part_reservation_confirmed: ["customer"],
+  part_reservation_cancelled: ["customer"],
+  part_reservation_expired: ["customer"],
 };
+
+describe("e-mails des réservations de pièces (FA-256)", () => {
+  it("détaillent quantité, livraison et total, et mènent l'équipe à la réservation", () => {
+    const internal = renderEmail("part_reservation_received", partReservation, "internal", ctx)!;
+    const text = internal.text.replace(/\s/g, " ");
+    expect(text).toContain("Rue 10, Médina, Dakar");
+    expect(text).toContain("52 000 F CFA");
+    expect(internal.html).toContain(`/admin/reservations-pieces/${partReservation.reservation_id}`);
+  });
+
+  it("annoncent la date limite à la confirmation ; prix sur demande sans total inventé", () => {
+    const confirmed = renderEmail("part_reservation_confirmed", partReservation, "customer", ctx)!;
+    expect(confirmed.text).toContain("15 décembre 2026");
+    const onRequest = renderEmail(
+      "part_reservation_received",
+      { ...partReservation, unit_price_minor: null, delivery_fee_minor: null },
+      "customer",
+      ctx,
+    )!;
+    expect(onRequest.text).toContain("Sur demande");
+    expect(onRequest.text).not.toContain("Total");
+  });
+});
 
 describe("modèles d'e-mails", () => {
   for (const template of EMAIL_TEMPLATES) {

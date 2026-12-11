@@ -41,6 +41,24 @@ revérifie chaque opération, même si un bouton apparaissait par erreur.
 Sous chaque fiche, le visiteur trouve le formulaire de demande prérempli : la demande arrive
 dans **Demandes du site** avec la référence de la pièce (« Pièce du catalogue : PCE-… »).
 
+### Réservations de pièces (Commercial, Gestionnaire)
+
+Une pièce en stock ou sur commande peut être réservée en ligne (bouton **Réserver cette
+pièce** de la fiche), sans paiement : quantité (10 au plus), retrait au point de vente ou
+livraison avec l'adresse du client. Elle arrive dans **Réservations de pièces**, statut
+« En attente », et l'équipe est prévenue par e-mail.
+
+1. **Confirmer** : indiquer le prix unitaire (prérempli s'il était affiché), les frais de
+   livraison pour une livraison (0 s'ils sont offerts) et la date limite de retrait ou de
+   livraison. **Le stock est déduit à ce moment-là** ; la confirmation est refusée si le stock
+   est insuffisant (pièce sur commande : mettre le stock à jour à réception, puis confirmer).
+2. **Pièce remise au client** une fois la pièce retirée ou livrée.
+3. **Annuler** (motif obligatoire) : une réservation confirmée rend sa quantité au stock.
+4. Une réservation confirmée non remise à la date limite expire d'elle-même et rend son stock.
+
+Le client reçoit un e-mail à la réception, à la confirmation, à l'annulation et à
+l'expiration, s'il a donné son adresse.
+
 ### Traiter une demande du site (Commercial)
 
 **Demandes du site** regroupe les messages de contact, les demandes de pièces détachées (badge

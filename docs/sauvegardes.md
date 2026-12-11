@@ -43,13 +43,13 @@ Exécuter [`supabase/verification-restauration.sql`](../supabase/verification-re
 (SQL Editor, lecture seule) **sur la production puis sur la base restaurée** : les deux résultats
 doivent être identiques ligne à ligne.
 
-| Contrôle                      | Attendu                                                                                                                    |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `donnees.*`                   | Identiques : volumes, dernier événement du journal, total des paiements confirmés, compteurs de numérotation des documents |
-| `securite.tables_sans_rls`    | `0`                                                                                                                        |
-| `securite.fonctions_anonymes` | `reservation_quote, submit_brokerage_request, submit_contact_message, submit_parts_request, submit_reservation`            |
-| `securite.lectures_anonymes`  | Référentiels et vues `*_public` uniquement                                                                                 |
-| `securite.politiques_rls`     | Identique à la production                                                                                                  |
+| Contrôle                      | Attendu                                                                                                                                  |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `donnees.*`                   | Identiques : volumes, dernier événement du journal, total des paiements confirmés, compteurs de numérotation des documents               |
+| `securite.tables_sans_rls`    | `0`                                                                                                                                      |
+| `securite.fonctions_anonymes` | `reservation_quote, submit_brokerage_request, submit_contact_message, submit_part_reservation, submit_parts_request, submit_reservation` |
+| `securite.lectures_anonymes`  | Référentiels et vues `*_public` uniquement                                                                                               |
+| `securite.politiques_rls`     | Identique à la production                                                                                                                |
 
 ### Test automatisé
 

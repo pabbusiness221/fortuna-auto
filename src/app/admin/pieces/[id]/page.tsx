@@ -17,6 +17,10 @@ import { requirePermission } from "@/features/auth/session";
 import { getPartReferenceData, getSparePart } from "@/features/parts/admin-queries";
 import { partToFormValues } from "@/features/parts/form-values";
 import { partAvailability } from "@/features/parts/labels";
+import { partReservationStatusLabels } from "@/features/parts/reservation-labels";
+
+import { listOpenReservationsForPart } from "@/features/parts/reservation-queries";
+
 import { partPath } from "@/features/parts/url";
 
 export const metadata: Metadata = { title: "Fiche pièce" };
@@ -41,6 +45,10 @@ export default async function SparePartPage({
   const archived = part.publication_status === "archived";
   const canManage = can(user.role, "vehicles", "full");
   const canEdit = canManage && !archived;
+  // Réservations ouvertes (FA-256), pour les rôles qui ont accès aux réservations.
+  const reservations = can(user.role, "reservations", "read")
+    ? await listOpenReservationsForPart(part.id)
+    : null;
 
   return (
     <>
@@ -95,6 +103,30 @@ export default async function SparePartPage({
           </Section>
         </div>
         <aside className="grid content-start gap-6">
+          {reservations ? (
+            <Section title={`Réservations en cours (${reservations.length})`}>
+              {reservations.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Aucune réservation en cours.</p>
+              ) : (
+                <ul className="grid gap-2 text-sm">
+                  {reservations.map((r) => (
+                    <li key={r.id}>
+                      <Link
+                        href={`/admin/reservations-pieces/${r.id}`}
+                        className="underline underline-offset-4"
+                      >
+                        {r.reference}
+                      </Link>{" "}
+                      · {r.quantity} · {partReservationStatusLabels[r.status]}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-muted-foreground mt-3 text-xs">
+                Le stock affiché tient déjà compte des réservations confirmées.
+              </p>
+            </Section>
+          ) : null}
           {canManage ? (
             <Section title="Publication">
               <PartStatusPanel
