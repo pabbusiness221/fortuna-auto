@@ -64,9 +64,14 @@ test.describe("catalogue (FA-067 à FA-076)", () => {
   test("propose les filtres de la section 4.3", async ({ page }) => {
     await page.goto("/vehicules");
     const panel = page.locator("details").filter({ hasText: "Filtrer et trier" });
-    if (!(await panel.evaluate((el) => (el as HTMLDetailsElement).open))) {
-      await panel.locator("summary").click();
-    }
+    // Sur grand écran, le volet s'ouvre de lui-même après l'hydratation : un clic lancé juste
+    // avant le refermerait. On ne clique que s'il est fermé, et on recommence jusqu'à l'ouverture.
+    await expect(async () => {
+      if (!(await panel.evaluate((el) => (el as HTMLDetailsElement).open))) {
+        await panel.locator("summary").click();
+      }
+      await expect(panel).toHaveAttribute("open", "", { timeout: 1000 });
+    }).toPass();
     for (const label of ["Marque", "Modèle", "Catégorie", "État", "Carburant", "Transmission"]) {
       await expect(panel.getByLabel(label, { exact: true })).toBeVisible();
     }
