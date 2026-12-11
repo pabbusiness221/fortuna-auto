@@ -2,6 +2,7 @@ import {
   ArrowRight,
   CalendarCheck,
   CarFront,
+  Package,
   ReceiptText,
   SearchCheck,
   Ship,
@@ -13,6 +14,7 @@ import { Suspense } from "react";
 
 import { ClaimRecordsButton } from "@/components/account/claim-records-button";
 import { BrokerageStatusBadge } from "@/components/brokerage/brokerage-status-badge";
+import { PartReservationStatusBadge } from "@/components/parts/part-reservation-status-badge";
 import { ImportStatusBadge } from "@/components/imports/import-status-badge";
 import { ContactButtons } from "@/components/layout/contact-buttons";
 import { ReservationStatusBadge } from "@/components/reservations/reservation-status-badge";
@@ -22,12 +24,14 @@ import {
   getMyCustomer,
   listMyBrokerageRequests,
   listMyImports,
+  listMyPartReservations,
   listMyReservations,
 } from "@/features/account/queries";
 import { requireCustomer } from "@/features/auth/session";
 import { brokerageKindLabels } from "@/features/brokerage/labels";
 import { documentKindLabels } from "@/features/documents/labels";
 import { listMyDocuments } from "@/features/documents/queries";
+import { partFulfilmentLabels } from "@/features/parts/reservation-labels";
 import { formatPaymentAmount } from "@/features/payments/format";
 import { remainingMinor, salePaymentState } from "@/features/sales/labels";
 import { listMySales } from "@/features/sales/queries";
@@ -37,6 +41,7 @@ import { formatSenegalDisplay } from "@/utils/phone";
 
 /**
  * FA-199, FA-200 : réservations, achats, documents, importations et courtage du client.
+ * FA-258 : réservations de pièces détachées.
  * FA-250 : tableau de bord — synthèse chiffrée, sections affichées seulement si elles ont du
  * contenu, actions rapides, profil, rattachement des demandes et contact dans une colonne.
  */
@@ -75,10 +80,11 @@ const QUICK_ACTIONS: { href: string; icon: LucideIcon; title: string; text: stri
 
 async function AccountContent() {
   const user = await requireCustomer("/compte");
-  const [customer, reservations, sales, documents, imports, brokerage, settings] =
+  const [customer, reservations, partReservations, sales, documents, imports, brokerage, settings] =
     await Promise.all([
       getMyCustomer(user.id),
       listMyReservations(),
+      listMyPartReservations(),
       listMySales(),
       listMyDocuments(),
       listMyImports(),
@@ -92,6 +98,12 @@ async function AccountContent() {
       label: "Réservations",
       count: reservations.length,
       icon: CalendarCheck,
+    },
+    {
+      id: "mes-pieces",
+      label: "Pièces réservées",
+      count: partReservations.length,
+      icon: Package,
     },
     { id: "mes-achats", label: "Achats", count: sales.length, icon: ReceiptText },
     { id: "mes-importations", label: "Importations", count: imports.length, icon: Ship },
@@ -118,7 +130,7 @@ async function AccountContent() {
         <div className="grid gap-8">
           <ul
             aria-label="Synthèse de mon activité"
-            className="grid grid-cols-2 gap-3 md:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
           >
             {summary.map(({ id, label, count, icon: Icon }) => {
               const body = (
@@ -179,6 +191,33 @@ async function AccountContent() {
                         </p>
                       </div>
                       <ReservationStatusBadge status={r.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {partReservations.length > 0 ? (
+            <section aria-labelledby="mes-pieces" className="grid scroll-mt-32 gap-4">
+              <SectionTitle id="mes-pieces" count={partReservations.length}>
+                Mes réservations de pièces
+              </SectionTitle>
+              <ul className="grid gap-3">
+                {partReservations.map((r) => (
+                  <li key={r.id}>
+                    <Link href={`/compte/pieces/${r.id}`} className={ROW}>
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold">
+                          {r.part_label}
+                          {r.quantity > 1 ? ` × ${r.quantity}` : ""}
+                        </p>
+                        <p className={META}>
+                          {r.reference} · demandée le {formatDate(r.created_at)} ·{" "}
+                          {partFulfilmentLabels[r.fulfilment].toLowerCase()}
+                        </p>
+                      </div>
+                      <PartReservationStatusBadge status={r.status} />
                     </Link>
                   </li>
                 ))}
