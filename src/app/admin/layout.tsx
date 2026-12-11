@@ -6,7 +6,7 @@ import { AdminNewCountsProvider } from "@/components/admin/notifications/admin-n
 import { AdminSidebar, AdminSidebarSkeleton } from "@/components/admin/admin-sidebar";
 
 export const metadata: Metadata = {
-  title: { default: "Administration", template: "%s | Administration FORTUNA AUTO" },
+  title: { default: "Administration", template: "%s | Administration AXIS AUTO" },
   robots: { index: false, follow: false },
 };
 

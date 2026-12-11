@@ -24,7 +24,7 @@ export const metadata: Metadata = pageMetadata(
   {
     title: "Importation de voitures au Sénégal",
     description:
-      "FORTUNA AUTO importe votre voiture depuis l'Europe, l'Asie, l'Amérique ou les Émirats arabes unis et suit chaque étape jusqu'à sa remise au Sénégal.",
+      "AXIS AUTO importe votre voiture depuis l'Europe, l'Asie, l'Amérique ou les Émirats arabes unis et suit chaque étape jusqu'à sa remise au Sénégal.",
     path: "/importation",
   },
   { ownImage: true },

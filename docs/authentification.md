@@ -70,7 +70,7 @@ super administrateur, pour que la RLS, les triggers et le journal s'appliquent.
    - _Sign In / Providers → Google_ (FA-245) : activer, puis saisir l'identifiant et le secret du
      client OAuth créé dans Google Cloud (_APIs & Services → Credentials → OAuth client ID_, type
      « Web application »). Dans Google Cloud, _Authorized redirect URIs_ =
-     `https://<projet>.supabase.co/auth/v1/callback` ; écran de consentement : nom « FORTUNA
+     `https://<projet>.supabase.co/auth/v1/callback` ; écran de consentement : nom « AXIS
      AUTO », portées `openid`, `email`, `profile` uniquement (pas de validation Google requise) ;
    - _URL Configuration_ : Site URL = URL du site ; Redirect URLs = `https://<domaine>/**` (le
      retour de Google arrive sur `/auth/callback` de l'adresse où le client a cliqué) ;

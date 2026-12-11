@@ -174,11 +174,11 @@ export const SERVICES_FAQ: FaqItem[] = [
 
 export const ABOUT_FAQ: FaqItem[] = [
   {
-    question: "Que fait FORTUNA AUTO ?",
-    answer: `FORTUNA AUTO vend des voitures neuves et d'occasion au Sénégal, recherche sur mesure le véhicule de ses clients (courtage) et importe des véhicules depuis ${regions}.`,
+    question: "Que fait AXIS AUTO ?",
+    answer: `AXIS AUTO vend des voitures neuves et d'occasion au Sénégal, recherche sur mesure le véhicule de ses clients (courtage) et importe des véhicules depuis ${regions}.`,
   },
   {
-    question: "Où se trouve FORTUNA AUTO ?",
+    question: "Où se trouve AXIS AUTO ?",
     answer: "Au Sénégal. L'adresse du point de vente et les horaires figurent sur la page Contact.",
   },
   {

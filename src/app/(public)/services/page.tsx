@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata(
   {
     title: "Vente, importation et courtage de voitures",
     description:
-      "Vente de voitures neuves et d'occasion, importation sur mesure et courtage automobile : les services de FORTUNA AUTO au Sénégal, avec un seul interlocuteur.",
+      "Vente de voitures neuves et d'occasion, importation sur mesure et courtage automobile : les services de AXIS AUTO au Sénégal, avec un seul interlocuteur.",
     path: "/services",
   },
   { ownImage: true },

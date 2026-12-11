@@ -11,7 +11,7 @@
 export const PROVISOIRE = "PROVISOIRE – à fournir par le propriétaire";
 
 export const businessDefaults = {
-  name: "FORTUNA AUTO",
+  name: "AXIS AUTO",
   slogan: "Roulez vers un avenir meilleur",
   activities: ["Vente", "Courtage", "Importation"],
   /** Format E.164 (FA-184). À confirmer avant la mise en production (section 1.1). */

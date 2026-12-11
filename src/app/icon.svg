@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FORTUNA AUTO">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AXIS AUTO">
   <rect width="64" height="64" rx="14" fill="#101010"/>
   <path d="M12 46 C 24 38, 40 36, 54 40 C 40 39, 26 42, 14 49 Z" fill="#C99A32"/>
-  <text x="33" y="39" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="30" font-weight="900" font-style="italic" fill="#FFFFFF">F<tspan fill="#D8B66A">A</tspan></text>
+  <text x="33" y="39" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="30" font-weight="900" font-style="italic" fill="#FFFFFF">A<tspan fill="#D8B66A">A</tspan></text>
 </svg>

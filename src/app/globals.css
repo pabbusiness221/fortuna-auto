@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Palette officielle FORTUNA AUTO (section 1.2, FA-013), alignée sur la maquette de
+ * Palette officielle AXIS AUTO (section 1.2, FA-013), alignée sur la maquette de
  * référence (FA-235) : noir, or en dégradé, fonds clairs légèrement chauds.
  * L'or est un ACCENT : il ne doit jamais devenir la couleur dominante des surfaces.
  * Utilisation : bg-brand-black, text-brand-gold, bg-brand-champagne, bg-brand-gray-light...

@@ -15,7 +15,7 @@ import { businessDefaults } from "@/lib/business-defaults";
 export const SITE_TITLE = `${businessDefaults.name} – Vente et importation de voitures au Sénégal`;
 
 export const SITE_DESCRIPTION =
-  "FORTUNA AUTO vend des voitures neuves et d'occasion au Sénégal : catalogue en ligne, importation sur mesure et courtage automobile, suivis à chaque étape.";
+  "AXIS AUTO vend des voitures neuves et d'occasion au Sénégal : catalogue en ligne, importation sur mesure et courtage automobile, suivis à chaque étape.";
 
 /** Seul `NEXT_PUBLIC_APP_ENV=production` rend le site indexable. */
 export function isIndexable(appEnv: string | undefined = process.env.NEXT_PUBLIC_APP_ENV): boolean {
@@ -100,7 +100,7 @@ export function vehicleShareImage(
   return photoUrl === PLACEHOLDER_IMAGE ? DEFAULT_OG_IMAGE : { url: photoUrl, alt };
 }
 
-/** Longueur maximale d'un titre de page, avant le suffixe « | FORTUNA AUTO » (FA-223). */
+/** Longueur maximale d'un titre de page, avant le suffixe « | AXIS AUTO » (FA-223). */
 export const PAGE_TITLE_MAX = 60;
 
 /** Longueur maximale d'une description (FA-229) : au-delà, Google la tronque dans ses résultats. */
@@ -108,12 +108,12 @@ export const PAGE_DESCRIPTION_MAX = 155;
 
 /** Description de la rubrique Guides (FA-214, FA-229). */
 export const GUIDES_DESCRIPTION =
-  "Guides FORTUNA AUTO pour acheter ou importer une voiture au Sénégal : étapes de l'importation, choix entre neuf et occasion, fonctionnement du courtage.";
+  "Guides AXIS AUTO pour acheter ou importer une voiture au Sénégal : étapes de l'importation, choix entre neuf et occasion, fonctionnement du courtage.";
 
 /**
  * Titres qui citent la ville du point de vente (FA-223). La ville vient des paramètres. On prend la
  * première forme qui tient en 60 caractères ; sans ville, ou si aucune ne tient, le titre de repli.
- * La marque n'y figure pas, le modèle de titre ajoutant déjà « | FORTUNA AUTO ».
+ * La marque n'y figure pas, le modèle de titre ajoutant déjà « | AXIS AUTO ».
  */
 export function titleWithCity(
   city: string | null,

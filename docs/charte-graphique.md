@@ -1,16 +1,16 @@
-# Charte graphique FORTUNA AUTO (Sprint 1 – EPIC 02)
+# Charte graphique AXIS AUTO (Sprint 1 – EPIC 02)
 
 Référence visuelle : page interne `/charte` (désactivée en production), sources dans
 `src/app/globals.css`, `src/lib/brand.ts` et `src/components/`.
 
 ## 1. Logo (FA-011, FA-012, FA-017)
 
-| Déclinaison         | Fichier / composant                                                                                                                         | Usage                                         | Statut                 |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------------- |
-| Logo complet        | `public/logos/fortuna-auto-logo-complet.jpg` (original transmis, non modifié) ; dérivé web `.webp` ; `fortuna-auto-logo-email.png` (600 px) | Bannière, connexion admin, documents, e-mails | Officiel (capture JPG) |
-| Logotype horizontal | `<Logo variant="wordmark" />`                                                                                                               | En-tête, pied de page                         | **Provisoire**         |
-| Icône de marque     | `public/logos/fortuna-auto-icone.svg`, `<Logo variant="icon" />`                                                                            | Favicon, application mobile, avatar           | **Provisoire**         |
-| Favicon et icônes   | `src/app/icon.svg`, `src/app/apple-icon.png`, `public/icons/icon-192.png`, `icon-512.png`, `src/app/manifest.ts`                            | Navigateurs, écran d'accueil mobile           | **Provisoire**         |
+| Déclinaison         | Fichier / composant                                                                                                                   | Usage                                         | Statut                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ---------------------- |
+| Logo complet        | `public/logos/axis-auto-logo-complet.jpg` (original transmis, non modifié) ; dérivé web `.webp` ; `axis-auto-logo-email.png` (600 px) | Bannière, connexion admin, documents, e-mails | Officiel (capture JPG) |
+| Logotype horizontal | `<Logo variant="wordmark" />`                                                                                                         | En-tête, pied de page                         | **Provisoire**         |
+| Icône de marque     | `public/logos/axis-auto-icone.svg`, `<Logo variant="icon" />`                                                                         | Favicon, application mobile, avatar           | **Provisoire**         |
+| Favicon et icônes   | `src/app/icon.svg`, `src/app/apple-icon.png`, `public/icons/icon-192.png`, `icon-512.png`, `src/app/manifest.ts`                      | Navigateurs, écran d'accueil mobile           | **Provisoire**         |
 
 Règles :
 

@@ -8,9 +8,7 @@ const none = { facebook: null, instagram: null, tiktok: null, youtube: null };
 
 describe("réseaux sociaux (FA-215)", () => {
   it("n'affiche rien quand aucun réseau n'est renseigné", () => {
-    expect(renderToStaticMarkup(<SocialLinksList links={none} companyName="FORTUNA AUTO" />)).toBe(
-      "",
-    );
+    expect(renderToStaticMarkup(<SocialLinksList links={none} companyName="AXIS AUTO" />)).toBe("");
   });
 
   it("affiche seulement les réseaux renseignés, en lien externe sûr", () => {
@@ -21,12 +19,12 @@ describe("réseaux sociaux (FA-215)", () => {
           instagram: "https://www.instagram.com/x",
           youtube: "https://youtube.com/@x",
         }}
-        companyName="FORTUNA AUTO"
+        companyName="AXIS AUTO"
       />,
     );
     expect(html.match(/<a /g)).toHaveLength(2);
     expect(html).toContain('rel="noopener noreferrer"');
-    expect(html).toContain('aria-label="FORTUNA AUTO sur Instagram (nouvel onglet)"');
+    expect(html).toContain('aria-label="AXIS AUTO sur Instagram (nouvel onglet)"');
     expect(html).not.toContain("Facebook");
   });
 });

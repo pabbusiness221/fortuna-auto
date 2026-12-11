@@ -42,7 +42,7 @@ export async function generateMetadata({
   return {
     ...pageMetadata({
       title: brandHeading(name),
-      description: `Voitures ${name} neuves et d'occasion chez FORTUNA AUTO au Sénégal : fiches détaillées, prix et disponibilité. Importation et courtage sur demande.`,
+      description: `Voitures ${name} neuves et d'occasion chez AXIS AUTO au Sénégal : fiches détaillées, prix et disponibilité. Importation et courtage sur demande.`,
       path: brandPath(slug),
     }),
     // Marque sans véhicule publié : page utile au visiteur, mais non indexée.

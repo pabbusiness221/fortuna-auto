@@ -427,7 +427,7 @@ export function renderEmail(
 <body style="margin:0;background:#f4f4f2;font-family:Arial,Helvetica,sans-serif;color:#292929">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f2;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden">
-<tr><td style="background:#101010;padding:20px 28px;font-size:20px;font-weight:900;font-style:italic;letter-spacing:-0.5px"><span style="color:#ffffff">FORTUNA</span> <span style="color:#c99a32">AUTO</span></td></tr>
+<tr><td style="background:#101010;padding:20px 28px;font-size:20px;font-weight:900;font-style:italic;letter-spacing:-0.5px"><span style="color:#ffffff">AXIS</span> <span style="color:#c99a32">AUTO</span></td></tr>
 <tr><td style="padding:28px">
 <h1 style="margin:0 0 12px;font-size:20px;color:#101010">${escapeHtml(c.heading)}</h1>
 <p style="margin:0 0 16px;line-height:1.5">${escapeHtml(c.intro)}</p>

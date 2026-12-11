@@ -8,7 +8,7 @@ import { formatSenegalDisplay } from "@/utils/phone";
 export const metadata: Metadata = pageMetadata({
   title: "Mentions légales",
   description:
-    "Mentions légales du site FORTUNA AUTO : éditeur du site, hébergement, propriété intellectuelle et informations sur les prix des véhicules.",
+    "Mentions légales du site AXIS AUTO : éditeur du site, hébergement, propriété intellectuelle et informations sur les prix des véhicules.",
   path: "/mentions-legales",
 });
 

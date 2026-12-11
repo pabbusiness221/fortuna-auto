@@ -13,7 +13,7 @@ export default function LoginPage({ searchParams }: PageProps<"/connexion">) {
   return (
     <>
       <h1 className="font-display text-2xl font-bold">Connexion</h1>
-      <p className="text-muted-foreground mt-1 mb-6 text-sm">Accès à votre espace FORTUNA AUTO.</p>
+      <p className="text-muted-foreground mt-1 mb-6 text-sm">Accès à votre espace AXIS AUTO.</p>
       <Suspense fallback={null}>
         <GoogleOutcome searchParams={searchParams} />
       </Suspense>

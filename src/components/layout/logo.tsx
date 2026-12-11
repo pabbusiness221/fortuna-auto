@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { WORDMARK } from "./wordmark-paths";
 
 /**
- * Logo FORTUNA AUTO (FA-011, FA-012, section 1.3), trois déclinaisons :
+ * Logo AXIS AUTO (FA-011, FA-012, section 1.3 ; nom AXIS AUTO depuis FA-253), trois déclinaisons :
  * - `full` : logo complet officiel (image transmise, sur fond clair uniquement) ;
  * - `wordmark` : logotype horizontal, pour l'en-tête et le pied de page, dessiné en SVG (FA-227) :
  *   mêmes contours que l'ancien texte en Archivo italique, sans police à télécharger ;
@@ -23,8 +23,8 @@ export function Logo(props: LogoProps) {
   if (props.variant === "full") {
     return (
       <Image
-        src="/logos/fortuna-auto-logo-complet.webp"
-        alt="FORTUNA AUTO – Vente, courtage, importation"
+        src="/logos/axis-auto-logo-complet.webp"
+        alt="AXIS AUTO – Vente, courtage, importation"
         width={1080}
         height={700}
         preload={props.preload}
@@ -38,8 +38,8 @@ export function Logo(props: LogoProps) {
     const size = props.size ?? 40;
     return (
       <Image
-        src="/logos/fortuna-auto-icone.svg"
-        alt="FORTUNA AUTO"
+        src="/logos/axis-auto-icone.svg"
+        alt="AXIS AUTO"
         width={size}
         height={size}
         className={props.className}
@@ -53,7 +53,7 @@ export function Logo(props: LogoProps) {
       // align-top : sans texte, le bloc n'a plus de ligne de base ; aligné en haut, il garde la
       // place et la position de l'ancien logotype texte dans une ligne (lien de l'en-tête).
       className={cn("inline-flex flex-col align-top leading-none", className)}
-      aria-label="FORTUNA AUTO"
+      aria-label="AXIS AUTO"
       role="img"
     >
       {/* Même boîte que l'ancien texte : lettres de 20 px (text-xl), 24 px dès sm (text-2xl), et
@@ -64,10 +64,7 @@ export function Logo(props: LogoProps) {
         aria-hidden
         focusable="false"
       >
-        <path
-          d={WORDMARK.fortuna}
-          className={tone === "dark" ? "fill-brand-black" : "fill-white"}
-        />
+        <path d={WORDMARK.axis} className={tone === "dark" ? "fill-brand-black" : "fill-white"} />
         <path d={WORDMARK.auto} className="fill-[#c99a32]" />
       </svg>
       <span aria-hidden className="mt-1 h-px w-full bg-linear-to-r from-[#c99a32] to-transparent" />

@@ -8,7 +8,7 @@ const PAGES = [
   ["/importation", "Votre voiture importée"],
   ["/courtage", "Nous trouvons la voiture"],
   ["/services", "Vente, courtage et importation"],
-  ["/a-propos", "FORTUNA AUTO"],
+  ["/a-propos", "AXIS AUTO"],
   ["/contact", "Parlons de votre projet"],
   ["/mentions-legales", "Mentions légales"],
   ["/conditions", "Conditions générales"],

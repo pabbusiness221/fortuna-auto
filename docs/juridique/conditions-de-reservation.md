@@ -9,12 +9,12 @@ La qualification du versement détermine les conséquences d'une annulation. Les
 ci-dessous sont présentées pour décision ; leur portée exacte en droit sénégalais (Code des
 obligations civiles et commerciales) doit être confirmée par le juriste.
 
-|                         | Option A – Arrhes                             | Option B – Acompte                                               |
-| ----------------------- | --------------------------------------------- | ---------------------------------------------------------------- |
-| Principe usuel          | Chaque partie peut renoncer à la vente        | Premier versement d'un engagement ferme                          |
-| Si le client renonce    | Il perd les arrhes                            | Le client reste en principe engagé ; dommages-intérêts possibles |
-| Si FORTUNA AUTO renonce | Restitution, souvent au double (à confirmer)  | Restitution et dommages-intérêts possibles                       |
-| Adapté à                | Un blocage temporaire sans engagement d'achat | Une commande ferme (ex. importation sur demande)                 |
+|                      | Option A – Arrhes                             | Option B – Acompte                                               |
+| -------------------- | --------------------------------------------- | ---------------------------------------------------------------- |
+| Principe usuel       | Chaque partie peut renoncer à la vente        | Premier versement d'un engagement ferme                          |
+| Si le client renonce | Il perd les arrhes                            | Le client reste en principe engagé ; dommages-intérêts possibles |
+| Si AXIS AUTO renonce | Restitution, souvent au double (à confirmer)  | Restitution et dommages-intérêts possibles                       |
+| Adapté à             | Un blocage temporaire sans engagement d'achat | Une commande ferme (ex. importation sur demande)                 |
 
 Proposition de travail : **Option A pour la réservation d'un véhicule en stock**, une
 qualification distincte pouvant s'appliquer aux commandes d'importation (Phase 3).
@@ -24,7 +24,7 @@ qualification distincte pouvant s'appliquer aux commandes d'importation (Phase 3
 ### Article 1 – Objet
 
 Les présentes conditions régissent la réservation en ligne d'un véhicule présenté sur le site
-de FORTUNA AUTO. Une réservation bloque temporairement le véhicule ; elle ne vaut pas vente.
+de AXIS AUTO. Une réservation bloque temporairement le véhicule ; elle ne vaut pas vente.
 
 ### Article 2 – Demande de réservation
 
@@ -44,7 +44,7 @@ confirmée (article 4).
 ### Article 4 – Confirmation
 
 La réservation est confirmée lorsque le versement a été vérifié et confirmé par un
-collaborateur habilité de FORTUNA AUTO. Le client reçoit une confirmation de réservation
+collaborateur habilité de AXIS AUTO. Le client reçoit une confirmation de réservation
 numérotée. Le véhicule est alors bloqué pendant [À COMPLÉTER – durée, ex. 7 jours].
 
 ### Article 5 – Expiration
@@ -56,7 +56,7 @@ automatiquement et le véhicule redevient disponible. Sort du versement en cas d
 ### Article 6 – Annulation
 
 - Par le client : [À COMPLÉTER – délai, conséquences selon la qualification].
-- Par FORTUNA AUTO (véhicule indisponible, refus motivé) : restitution intégrale
+- Par AXIS AUTO (véhicule indisponible, refus motivé) : restitution intégrale
   [ou au double, selon la qualification].
 
 ### Article 7 – Remboursement

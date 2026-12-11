@@ -8,7 +8,7 @@ import { Logo } from "@/components/layout/logo";
 import { signOut } from "@/features/auth/actions";
 
 export const metadata: Metadata = {
-  title: { default: "Mon espace", template: "%s | Espace client FORTUNA AUTO" },
+  title: { default: "Mon espace", template: "%s | Espace client AXIS AUTO" },
   robots: { index: false, follow: false },
 };
 
@@ -23,7 +23,7 @@ export default function CustomerLayout({ children }: LayoutProps<"/compte">) {
       <header className="bg-background sticky top-0 z-40 border-b">
         <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-3">
           <div className="flex items-center gap-4">
-            <Link href="/" aria-label="FORTUNA AUTO – retour au site" className="shrink-0">
+            <Link href="/" aria-label="AXIS AUTO – retour au site" className="shrink-0">
               <Logo variant="wordmark" />
             </Link>
             <span className="text-brand-gold-deep hidden text-xs font-bold tracking-[0.2em] uppercase sm:inline">

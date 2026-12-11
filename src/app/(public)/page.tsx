@@ -328,7 +328,7 @@ export default async function HomePage() {
       </Section>
 
       {/* Avantages (point 11) : liste sobre, sans grille d'icônes. */}
-      <Section eyebrow="Pourquoi FORTUNA AUTO" title="Un accompagnement de A à Z">
+      <Section eyebrow="Pourquoi AXIS AUTO" title="Un accompagnement de A à Z">
         <ul className="grid border-t border-black/10 sm:grid-cols-2 lg:grid-cols-3">
           {ADVANTAGES.map(({ title, text }, i) => (
             <li

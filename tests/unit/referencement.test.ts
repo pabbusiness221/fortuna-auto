@@ -42,7 +42,7 @@ import { generalSettingsSchema } from "@/schemas/settings";
 
 describe("données de l'entreprise (FA-209)", () => {
   const base = {
-    companyName: "FORTUNA AUTO",
+    companyName: "AXIS AUTO",
     slogan: "Roulez vers un avenir meilleur",
     phone: "78 181 30 43",
     phoneSecondary: "",
@@ -173,7 +173,7 @@ describe("données de l'entreprise (FA-209)", () => {
 describe("données structurées (FA-210)", () => {
   const site = "https://www.fortuna-auto.sn";
   const bare: PublicSettings = {
-    companyName: "FORTUNA AUTO",
+    companyName: "AXIS AUTO",
     slogan: "Roulez vers un avenir meilleur",
     phoneE164: "+221781813043",
     phoneSecondaryE164: null,
@@ -316,7 +316,7 @@ describe("rien d'indexable avant la production", () => {
 
 describe("titres et descriptions (FA-211)", () => {
   it("fixe un titre et une description par défaut optimisés", () => {
-    expect(SITE_TITLE).toBe("FORTUNA AUTO – Vente et importation de voitures au Sénégal");
+    expect(SITE_TITLE).toBe("AXIS AUTO – Vente et importation de voitures au Sénégal");
     expect(SITE_DESCRIPTION.length).toBeGreaterThanOrEqual(140);
     expect(SITE_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
@@ -326,7 +326,7 @@ describe("titres et descriptions (FA-211)", () => {
       pageMetadata({ title: "Importation", description: "Texte", path: "/importation" }),
     ).toMatchObject({
       alternates: { canonical: "/importation" },
-      openGraph: { siteName: "FORTUNA AUTO", locale: "fr_SN", url: "/importation" },
+      openGraph: { siteName: "AXIS AUTO", locale: "fr_SN", url: "/importation" },
     });
   });
 
