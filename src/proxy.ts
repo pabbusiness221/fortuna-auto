@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { loginPath } from "@/features/auth/redirect";
 import { catalogueRedirect } from "@/features/catalogue/page-bounds";
+import { partCatalogueRedirect } from "@/features/parts/catalogue-href";
 import { isMissingDetailPage } from "@/features/seo/missing-pages";
 
 /**
@@ -13,9 +14,9 @@ import { isMissingDetailPage } from "@/features/seo/missing-pages";
  * 2. Redirige de façon OPTIMISTE les visiteurs sans session : l'administration vers /connexion,
  *    l'espace client vers /inscription (code e-mail). Ce n'est pas le contrôle d'accès : chaque page et
  *    chaque Server Action revérifie la session et le rôle (src/features/auth/session.ts).
- * 3. Redirige en 308 une adresse du catalogue non canonique (FA-231) ou au-delà de la dernière page
- *    (FA-230) : la page, rendue en streaming, ne peut plus changer son statut une fois la réponse
- *    commencée.
+ * 3. Redirige en 308 une adresse du catalogue non canonique (FA-231, pièces : FA-278) ou au-delà
+ *    de la dernière page (FA-230) : la page, rendue en streaming, ne peut plus changer son statut
+ *    une fois la réponse commencée.
  * 4. Répond 404 pour une fiche inexistante (FA-275) : la page, rendue en streaming, ne pourrait
  *    plus que la signaler en `noindex` avec un statut 200 (src/features/seo/missing-pages.ts).
  */
@@ -66,7 +67,8 @@ export async function proxy(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl;
-  const catalogueTarget = await catalogueRedirect(request.nextUrl);
+  const catalogueTarget =
+    (await catalogueRedirect(request.nextUrl)) ?? partCatalogueRedirect(request.nextUrl);
   if (catalogueTarget) {
     const redirect = NextResponse.redirect(new URL(catalogueTarget, request.url), 308);
     // Permanente pour les moteurs, mais jamais gardée en cache : une page au-delà de la dernière

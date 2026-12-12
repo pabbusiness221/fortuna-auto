@@ -1,11 +1,10 @@
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 
+import { FilterPanel } from "@/components/catalogue/filter-panel";
 import { UnavailableNotice } from "@/components/catalogue/unavailable-notice";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { paginationItems } from "@/features/catalogue/filters";
+import { activePartFilterCount } from "@/features/parts/catalogue-filters";
 import { partCatalogueHref } from "@/features/parts/catalogue-href";
 import {
   PART_CATALOGUE_PAGE_SIZE,
@@ -17,10 +16,12 @@ import { cn } from "@/lib/utils";
 import type { PartCatalogueSearch } from "@/schemas/spare-part";
 
 import { PartCard } from "./part-card";
+import { PartFilters } from "./part-filters";
 
 /**
- * Catalogue des pièces (FA-255) : filtres (formulaire GET, sans JavaScript), cartes et
- * pagination. Catalogue vide : message d'attente, la demande reste possible juste après.
+ * Catalogue des pièces (FA-255) : volet « Filtrer et trier » comme pour les véhicules (FA-278 ;
+ * formulaire GET, sans JavaScript), cartes et pagination. Catalogue vide : message d'attente,
+ * la demande reste possible juste après.
  */
 export async function PartCatalogue({ search }: { search: PartCatalogueSearch }) {
   const [result, facets, settings] = await Promise.all([
@@ -47,97 +48,47 @@ export async function PartCatalogue({ search }: { search: PartCatalogueSearch })
   }
 
   const { rows, total } = result.data;
-  const filtered = Boolean(search.q || search.categorie || search.marque);
+  const active = activePartFilterCount(search);
   return (
-    <div className="grid gap-8">
-      <form
-        method="get"
-        action="/pieces-detachees#catalogue"
-        role="search"
-        aria-label="Rechercher une pièce"
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]"
-      >
-        <div className="relative">
-          <label htmlFor="pieces-q" className="sr-only">
-            Rechercher une pièce
-          </label>
-          <Search
-            aria-hidden
-            className="text-brand-gray-dark/70 absolute top-1/2 left-3 size-4 -translate-y-1/2"
-          />
-          <Input
-            id="pieces-q"
-            name="q"
-            defaultValue={search.q}
-            placeholder="Nom, modèle, référence…"
-            className="h-11 pl-9"
-          />
+    <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
+      <aside>
+        <FilterPanel activeCount={active}>
+          {/* Clé = recherche : le formulaire (valeurs par défaut) se remet à jour après une
+              navigation sans rechargement, par exemple « Effacer les filtres ». */}
+          <PartFilters key={partCatalogueHref(search, "")} search={search} facets={facets.data} />
+        </FilterPanel>
+      </aside>
+
+      <div className="grid content-start gap-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p role="status" className="text-brand-gray-dark text-sm">
+            {total} pièce{total > 1 ? "s" : ""}
+            {active > 0 ? " correspondant à votre recherche" : " au catalogue"}
+          </p>
+          {active > 0 ? (
+            <Link href={partCatalogueHref({})} className="text-brand-gold-deep text-sm underline">
+              Effacer les filtres
+            </Link>
+          ) : null}
         </div>
-        <label htmlFor="pieces-categorie" className="sr-only">
-          Catégorie
-        </label>
-        <NativeSelect
-          id="pieces-categorie"
-          name="categorie"
-          defaultValue={search.categorie ?? ""}
-          className="h-11"
-        >
-          <option value="">Toutes les catégories</option>
-          {facets.data.categories.map((c) => (
-            <option key={c.slug} value={c.slug}>
-              {c.name}
-            </option>
-          ))}
-        </NativeSelect>
-        <label htmlFor="pieces-marque" className="sr-only">
-          Marque du véhicule
-        </label>
-        <NativeSelect
-          id="pieces-marque"
-          name="marque"
-          defaultValue={search.marque ?? ""}
-          className="h-11"
-        >
-          <option value="">Toutes les marques</option>
-          {facets.data.brands.map((b) => (
-            <option key={b.slug} value={b.slug}>
-              {b.name}
-            </option>
-          ))}
-        </NativeSelect>
-        <Button type="submit" className="h-11">
-          Rechercher
-        </Button>
-      </form>
 
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p role="status" className="text-brand-gray-dark text-sm">
-          {total} pièce{total > 1 ? "s" : ""}
-          {filtered ? " correspondant à votre recherche" : " au catalogue"}
-        </p>
-        {filtered ? (
-          <Link href={partCatalogueHref({})} className="text-brand-gold-deep text-sm underline">
-            Effacer les filtres
-          </Link>
-        ) : null}
+        {rows.length === 0 ? (
+          <p className="bg-brand-gray-light text-brand-gray-dark rounded-xl p-6">
+            Aucune pièce ne correspond à cette recherche. Décrivez-nous la pièce dans le formulaire
+            ci-dessous : nous la recherchons pour vous.
+          </p>
+        ) : (
+          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {rows.map((part, i) => (
+              <li key={part.id} className="flex">
+                <PartCard part={part} eager={i < 3} />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <PartPagination search={search} total={total} />
       </div>
-
-      {rows.length === 0 ? (
-        <p className="bg-brand-gray-light text-brand-gray-dark rounded-xl p-6">
-          Aucune pièce ne correspond à cette recherche. Décrivez-nous la pièce dans le formulaire
-          ci-dessous : nous la recherchons pour vous.
-        </p>
-      ) : (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {rows.map((part, i) => (
-            <li key={part.id} className="flex">
-              <PartCard part={part} eager={i < 4} />
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <PartPagination search={search} total={total} />
     </div>
   );
 }
