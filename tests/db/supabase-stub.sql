@@ -16,6 +16,10 @@ alter default privileges in schema public grant truncate, references, trigger on
   to authenticated, service_role;
 alter default privileges in schema public revoke execute on functions from public;
 
+-- Schéma des extensions de Supabase (pgcrypto y est installée).
+create schema extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
+
 create schema auth;
 grant usage on schema auth to anon, authenticated, service_role;
 

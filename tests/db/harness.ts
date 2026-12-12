@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { PGlite, type Transaction } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 
 /**
  * Banc de test de la base (FA-158, FA-194) : PostgreSQL embarqué (PGlite), sans Docker.
@@ -11,7 +12,8 @@ import { PGlite, type Transaction } from "@electric-sql/pglite";
 const MIGRATIONS_DIR = "supabase/migrations";
 
 export async function createTestDb(options: { seed?: boolean } = {}): Promise<PGlite> {
-  const db = new PGlite();
+  // pgcrypto : HMAC de la clé signée des formulaires (FA-263), comme sur Supabase.
+  const db = new PGlite({ extensions: { pgcrypto } });
   await db.exec(readFileSync("tests/db/supabase-stub.sql", "utf8"));
 
   const migrations = readdirSync(MIGRATIONS_DIR)

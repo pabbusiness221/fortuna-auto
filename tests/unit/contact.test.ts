@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clientIp, clientKey } from "@/features/contact/anti-spam";
+import { clientIp, clientKey, formKeySignature } from "@/features/contact/anti-spam";
 import {
   contactSchema,
   looksAutomated,
@@ -69,6 +69,13 @@ describe("clé client de la limitation de débit", () => {
     expect(key).toBe(clientKey("196.207.1.2", secret));
     expect(key).not.toBe(clientKey("196.207.1.3", secret));
     expect(key).not.toContain("196");
+  });
+
+  it("signe l'empreinte : la moitié droite dépend du secret et de la moitié gauche (FA-263)", () => {
+    const key = clientKey("196.207.1.2", secret)!;
+    expect(key.slice(32)).toBe(formKeySignature(key.slice(0, 32), secret));
+    expect(key.slice(32)).not.toBe(formKeySignature(key.slice(0, 32), "t".repeat(32)));
+    expect(formKeySignature("0".repeat(32), secret)).toMatch(/^[a-f0-9]{32}$/);
   });
 
   it("refuse un secret absent ou trop court", () => {

@@ -52,6 +52,21 @@ de [`.env.example`](../.env.example) **séparément pour Preview et pour Product
 contient des véhicules de démonstration. Créer ensuite le premier super administrateur avec
 `scripts/create-admin.mjs` (voir [authentification](authentification.md)), puis un second.
 
+**Clé signée des formulaires (FA-263)** : la base refuse les formulaires publics qui ne viennent
+pas du site. Une fois le code déployé, enregistrer dans l'éditeur SQL de Supabase la **même
+valeur** que `RATE_LIMIT_SECRET` de Vercel (Production) :
+
+```sql
+insert into private.form_signing_key (secret) values ('<valeur de RATE_LIMIT_SECRET>')
+on conflict (singleton) do update set secret = excluded.secret, updated_at = now();
+```
+
+Vérifier sans afficher le secret : `select private.form_signing_key_fingerprint();` doit donner
+la même empreinte que `node --env-file=.env.local scripts/empreinte-cle-formulaires.mjs`. Tout
+environnement qui partage ce projet Supabase (Preview, poste local) doit utiliser la même
+valeur de `RATE_LIMIT_SECRET`, sinon ses formulaires sont refusés (« Requête invalide »). Pour
+changer le secret : modifier Vercel, redéployer, puis rejouer la requête ci-dessus.
+
 Dans Supabase, ouvrir _Authentication → URL Configuration_ :
 
 - _Site URL_ : `https://<domaine>`.

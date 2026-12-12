@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { loadFixtures } from "./fixtures";
@@ -19,7 +20,7 @@ beforeAll(async () => {
   original = await createTestDb();
   await loadFixtures(original);
   const dump = await original.dumpDataDir("none");
-  restored = new PGlite({ loadDataDir: dump });
+  restored = new PGlite({ loadDataDir: dump, extensions: { pgcrypto } });
   await restored.waitReady;
 });
 
