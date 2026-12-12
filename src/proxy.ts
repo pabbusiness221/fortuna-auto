@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { loginPath } from "@/features/auth/redirect";
 import { catalogueRedirect } from "@/features/catalogue/page-bounds";
+import { isMissingDetailPage } from "@/features/seo/missing-pages";
 
 /**
  * Proxy Next.js 16 (ex-middleware) – FA-050, FA-052.
@@ -15,9 +16,14 @@ import { catalogueRedirect } from "@/features/catalogue/page-bounds";
  * 3. Redirige en 308 une adresse du catalogue non canonique (FA-231) ou au-delà de la dernière page
  *    (FA-230) : la page, rendue en streaming, ne peut plus changer son statut une fois la réponse
  *    commencée.
+ * 4. Répond 404 pour une fiche inexistante (FA-275) : la page, rendue en streaming, ne pourrait
+ *    plus que la signaler en `noindex` avec un statut 200 (src/features/seo/missing-pages.ts).
  */
 
 const PROTECTED_PREFIXES = ["/admin", "/compte"];
+
+/** Page introuvable du site public, prérendue avec le statut 404 (FA-275). */
+const MISSING_PAGE_PATH = "/page-introuvable";
 
 function isProtected(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -75,6 +81,14 @@ export async function proxy(request: NextRequest) {
     const redirect = NextResponse.redirect(new URL(loginPath(`${pathname}${search}`), request.url));
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
     return redirect;
+  }
+
+  if (await isMissingDetailPage(request)) {
+    // Réécrite vers la page introuvable prérendue, servie en 404 (un `status` passé à la
+    // réécriture de l'adresse d'origine serait ignoré : la page partirait en streaming, en 200).
+    const missing = NextResponse.rewrite(new URL(MISSING_PAGE_PATH, request.url));
+    for (const cookie of response.cookies.getAll()) missing.cookies.set(cookie);
+    return missing;
   }
 
   return response;
