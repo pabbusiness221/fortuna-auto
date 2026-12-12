@@ -299,6 +299,17 @@
           "subject": "Réinitialisation de votre mot de passe AXIS AUTO",
           "content_path": "./supabase/templates/recuperation.html",
         },
+        // Espace client (FA-272, audit BUG-015) : le code à saisir, pour une première connexion
+        // (Confirm signup) comme pour les suivantes (Magic Link). Sans ces deux entrées, Supabase
+        // envoie son modèle anglais avec un lien, et l'inscription par code est impossible.
+        "confirmation": {
+          "subject": "Votre code de connexion AXIS AUTO",
+          "content_path": "./supabase/templates/code-client.html",
+        },
+        "magic_link": {
+          "subject": "Votre code de connexion AXIS AUTO",
+          "content_path": "./supabase/templates/code-client.html",
+        },
       },
 
       // Uncomment to customize notification email template
