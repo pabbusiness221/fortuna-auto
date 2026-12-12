@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { updateOwnProfile } from "@/features/accounts/actions";
 import { profileSchema, type ProfileInput, type ProfileOutput } from "@/schemas/auth";
+import { callAction } from "@/lib/call-action";
 
 const PHONE_HINT = "Numéro sénégalais (78 181 30 43) ou international (+33…).";
 
@@ -29,7 +30,7 @@ export function ProfileForm({ defaultValues }: { defaultValues: ProfileInput }) 
     setResult(null);
     startTransition(async () => {
       // Saisie d'origine envoyée : le serveur revalide et normalise lui-même (E.164).
-      const res = await updateOwnProfile(getValues());
+      const res = await callAction(() => updateOwnProfile(getValues()));
       setResult(
         res.ok
           ? { tone: "success", text: res.message ?? "Enregistré." }

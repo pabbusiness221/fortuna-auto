@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
         headers: buildSecurityHeaders({
           supabaseUrl,
           isDev: process.env.NODE_ENV === "development",
+          turnstile: Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY),
         }),
       },
     ];

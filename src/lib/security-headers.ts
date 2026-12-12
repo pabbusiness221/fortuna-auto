@@ -12,12 +12,23 @@
  * `/_vercel/speed-insights`), couverts par `'self'`. Aucune origine tierce n'est donc ouverte ;
  * les versions « debug » servies par va.vercel-scripts.com ne sont jamais chargées, la mesure
  * étant désactivée hors production.
+ *
+ * Seule exception, l'anti-robot Cloudflare Turnstile (FA-188, FA-260) : son widget charge un script
+ * et un cadre servis par `challenges.cloudflare.com`. Cette origine n'est ouverte (script-src,
+ * frame-src) que si la clé publique est configurée, c'est-à-dire quand le widget est affiché. Sans
+ * cette ouverture, la CSP bloquait le widget : aucun jeton, et le serveur refusait tous les
+ * formulaires publics. La clé et les en-têtes étant fixés au build, ajouter ou retirer la clé
+ * impose un redéploiement.
  */
+
+export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
 type HeaderOptions = {
   /** URL du projet Supabase (photos publiques, appels navigateur éventuels). */
   supabaseUrl?: string;
   isDev: boolean;
+  /** Vrai si `NEXT_PUBLIC_TURNSTILE_SITE_KEY` est configurée (widget anti-robot affiché). */
+  turnstile?: boolean;
 };
 
 function supabaseOrigins(supabaseUrl?: string): { https: string; wss: string } | null {
@@ -30,16 +41,25 @@ function supabaseOrigins(supabaseUrl?: string): { https: string; wss: string } |
   }
 }
 
-export function buildContentSecurityPolicy({ supabaseUrl, isDev }: HeaderOptions): string {
+export function buildContentSecurityPolicy({
+  supabaseUrl,
+  isDev,
+  turnstile = false,
+}: HeaderOptions): string {
   const supabase = supabaseOrigins(supabaseUrl);
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : [])],
+    "script-src": [
+      "'self'",
+      "'unsafe-inline'",
+      ...(isDev ? ["'unsafe-eval'"] : []),
+      ...(turnstile ? [TURNSTILE_ORIGIN] : []),
+    ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "blob:", "data:", ...(supabase ? [supabase.https] : [])],
     "font-src": ["'self'"],
     "connect-src": ["'self'", ...(supabase ? [supabase.https, supabase.wss] : [])],
-    "frame-src": ["'none'"],
+    "frame-src": turnstile ? [TURNSTILE_ORIGIN] : ["'none'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

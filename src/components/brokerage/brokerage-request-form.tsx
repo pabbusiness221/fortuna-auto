@@ -13,6 +13,7 @@ import type { BrokerageKind } from "@/features/brokerage/labels";
 import type { OriginCountry } from "@/features/imports/reference-queries";
 
 import { CriteriaFields, criteriaFromForm } from "./criteria-fields";
+import { callAction } from "@/lib/call-action";
 
 /** Identifiant du contrôle de chaque champ visible (pour y porter l'erreur et le focus). */
 const FIELD_IDS: Record<string, string> = {
@@ -120,20 +121,22 @@ export function BrokerageRequestForm({
         const get = (k: string) => String(data.get(k) ?? "");
         setError(null);
         startTransition(async () => {
-          const res = await submitBrokerageRequest({
-            firstName: get("firstName"),
-            lastName: get("lastName"),
-            phone: get("phone"),
-            email: get("email"),
-            criteria: criteriaFromForm(data),
-            website: get("website"),
-            elapsedMs: Math.round(performance.now() - mountedAt.current),
-            captchaToken: token.current,
-          });
+          const res = await callAction(() =>
+            submitBrokerageRequest({
+              firstName: get("firstName"),
+              lastName: get("lastName"),
+              phone: get("phone"),
+              email: get("email"),
+              criteria: criteriaFromForm(data),
+              website: get("website"),
+              elapsedMs: Math.round(performance.now() - mountedAt.current),
+              captchaToken: token.current,
+            }),
+          );
           setCaptchaReset((n) => n + 1);
           if (res.ok) setReference(res.reference);
           else {
-            const field = res.field && res.field in FIELD_IDS ? res.field : null;
+            const field = "field" in res && res.field && res.field in FIELD_IDS ? res.field : null;
             setError({ message: res.error, field });
           }
         });

@@ -17,6 +17,7 @@ import {
   type ReservationRequestInput,
   type ReservationRequestOutput,
 } from "@/schemas/reservation";
+import { callAction } from "@/lib/call-action";
 
 const textareaClass =
   "border-input bg-background placeholder:text-muted-foreground min-h-24 w-full rounded-md border px-3 py-2 text-base shadow-xs outline-none md:text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:border-destructive";
@@ -77,7 +78,7 @@ export function ReservationForm({
       setServerError(null);
       const values = getValues();
       startTransition(async () => {
-        const res = await submitReservation(values);
+        const res = await callAction(() => submitReservation(values));
         setCaptchaReset((n) => n + 1);
         if (res.ok) setReference(res.reference);
         else setServerError(res.error);

@@ -12,6 +12,7 @@ import { submitContact } from "@/features/contact/actions";
 import { contactSchema, type ContactInput, type ContactOutput } from "@/schemas/contact";
 
 import { Turnstile } from "./turnstile";
+import { callAction } from "@/lib/call-action";
 
 const textareaClass =
   "border-input bg-background placeholder:text-muted-foreground min-h-36 w-full rounded-md border px-3 py-2 text-base shadow-xs outline-none md:text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:border-destructive";
@@ -66,7 +67,7 @@ export function ContactForm({
       setResult(null);
       const values = getValues();
       startTransition(async () => {
-        const res = await submitContact(values);
+        const res = await callAction(() => submitContact(values));
         if (res.ok) reset({ ...values, subject: "", message: "", captchaToken: "" });
         setCaptchaReset((n) => n + 1);
         setResult(

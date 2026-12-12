@@ -14,6 +14,7 @@ import {
   type ResetPasswordInput,
   type ResetPasswordOutput,
 } from "@/schemas/auth";
+import { callAction } from "@/lib/call-action";
 
 const HINT = `Au moins ${PASSWORD_MIN_LENGTH} caractères, dont une lettre et un chiffre.`;
 
@@ -32,7 +33,7 @@ export function ResetPasswordForm() {
   const onSubmit = handleSubmit((values) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await updatePassword(values);
+      const result = await callAction(() => updatePassword(values));
       if (result && !result.ok) setServerError(result.error);
     });
   });

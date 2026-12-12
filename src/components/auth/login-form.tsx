@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signIn } from "@/features/auth/actions";
 import { loginSchema, type LoginInput, type LoginOutput } from "@/schemas/auth";
+import { callAction } from "@/lib/call-action";
 
 /** FA-045 : formulaire de connexion. La validation définitive est faite par le serveur. */
 export function LoginForm() {
@@ -29,7 +30,7 @@ export function LoginForm() {
   const onSubmit = handleSubmit((values) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await signIn(values);
+      const result = await callAction(() => signIn(values));
       if (result && !result.ok) setServerError(result.error);
     });
   });

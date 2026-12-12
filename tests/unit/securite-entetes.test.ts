@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { buildContentSecurityPolicy, buildSecurityHeaders } from "@/lib/security-headers";
+import {
+  TURNSTILE_ORIGIN,
+  buildContentSecurityPolicy,
+  buildSecurityHeaders,
+} from "@/lib/security-headers";
 
 // FA-164 : en-têtes de sécurité HTTP.
 const SUPABASE = "https://exemple.supabase.co";
@@ -45,6 +49,25 @@ describe("politique de sécurité du contenu (CSP)", () => {
       expect(directive(csp, "img-src")).toEqual(["'self'", "blob:", "data:"]);
       expect(directive(csp, "connect-src")).toEqual(["'self'"]);
     }
+  });
+
+  it("n'ouvre Cloudflare Turnstile que si la clé publique est configurée (FA-260)", () => {
+    const without = buildContentSecurityPolicy({ supabaseUrl: SUPABASE, isDev: false });
+    const withKey = buildContentSecurityPolicy({
+      supabaseUrl: SUPABASE,
+      isDev: false,
+      turnstile: true,
+    });
+    expect(directive(without, "frame-src")).toEqual(["'none'"]);
+    expect(directive(withKey, "script-src")).toEqual([
+      "'self'",
+      "'unsafe-inline'",
+      TURNSTILE_ORIGIN,
+    ]);
+    expect(directive(withKey, "frame-src")).toEqual([TURNSTILE_ORIGIN]);
+    // Le widget charge son script depuis cette origine (src/components/site/turnstile.tsx).
+    expect(TURNSTILE_ORIGIN).toBe("https://challenges.cloudflare.com");
+    expect(directive(withKey, "frame-ancestors")).toEqual(["'none'"]);
   });
 
   it("utilise ws: pour une instance Supabase locale en HTTP", () => {
