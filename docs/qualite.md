@@ -74,6 +74,24 @@ production. Les revoir si l'une des conditions indiquées change.
   affiché tel quel (`dangerouslySetInnerHTML`, Markdown converti en HTML), ou si Next.js permet un
   nonce compatible avec le pré-rendu partiel.
 
+## Régénération des pages pré-générées (FA-271) — 12 décembre 2026
+
+Constat d'audit BUG-013, reproduit sur le build de production (`next start`) avec une base
+Supabase locale : après un enregistrement dans l'administration (par exemple les réglages des
+réservations), les fiches véhicule et les pages marque pré-générées (`/vehicules/[slug]`,
+`/marques/[slug]`) répondaient en 500 jusqu'au déploiement suivant. Journal :
+« `usePathname()` in a Client Component outside of `<Suspense>` ».
+
+- **Cause** : avec `cacheComponents`, l'adresse de la page n'est connue qu'à la demande. Les menus
+  de l'en-tête (`desktop-nav.tsx`, `mobile-nav.tsx`) et la mesure d'audience la lisaient sans
+  `<Suspense>`, ce qui bloque la régénération des pages à paramètres.
+- **Correction** : ces trois composants lisent l'adresse sous `<Suspense>`. Le rendu d'attente
+  montre les mêmes menus, sans page signalée ; le lien de la page en cours est signalé dès que
+  l'adresse arrive.
+- **Garde-fou** : `tests/unit/navigation-suspense.test.ts` vérifie que tout composant de
+  `src/components/site` qui lit l'adresse se protège par `<Suspense>`.
+- **Vérification** : même scénario après la correction, les 7 pages pré-générées restent en 200.
+
 ## Performances (FA-163) — mesure de référence
 
 Mesures faites sur le build de production (`next start`), JavaScript compressé (gzip) chargé à la

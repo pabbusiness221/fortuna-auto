@@ -2,19 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { MAIN_NAV } from "./navigation";
+import { isMainNavActive, MAIN_NAV } from "./navigation";
 
-/** Navigation principale sur grand écran (FA-020), page courante signalée. */
+/**
+ * Navigation principale sur grand écran (FA-020), page courante signalée.
+ *
+ * FA-271 : l'adresse lue par `usePathname()` n'est connue qu'à la demande. Sans `<Suspense>`,
+ * Next.js (cacheComponents) ne peut plus régénérer les pages pré-générées à paramètres
+ * (/vehicules/[slug], /marques/[slug]) après une modification dans l'administration : elles
+ * répondaient en 500. Le rendu d'attente montre les mêmes liens, sans page signalée.
+ */
 export function DesktopNav() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<DesktopNavList pathname={null} />}>
+      <CurrentDesktopNav />
+    </Suspense>
+  );
+}
+
+function CurrentDesktopNav() {
+  return <DesktopNavList pathname={usePathname()} />;
+}
+
+function DesktopNavList({ pathname }: { pathname: string | null }) {
   return (
     <nav aria-label="Navigation principale" className="hidden lg:block">
       <ul className="flex items-center gap-5 text-sm font-medium xl:gap-6">
         {MAIN_NAV.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const active = isMainNavActive(pathname, item.href);
           return (
             <li key={item.href}>
               <Link
