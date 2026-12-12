@@ -25,7 +25,12 @@ import {
   vehicleSeoTitle,
 } from "@/features/catalogue/vehicle-title";
 import { referenceFromSlug, vehiclePath, vehicleSlug } from "@/features/catalogue/vehicle-url";
-import { BASE_OPEN_GRAPH, restrictedRobots, vehicleShareImage } from "@/features/seo/metadata";
+import {
+  BASE_OPEN_GRAPH,
+  fittedTitle,
+  restrictedRobots,
+  vehicleShareImage,
+} from "@/features/seo/metadata";
 import { breadcrumbJsonLd, vehicleJsonLd } from "@/features/seo/structured-data";
 import { getPublicSettings } from "@/features/site/settings";
 import { countryLabel } from "@/features/vehicles/countries";
@@ -81,7 +86,7 @@ export async function generateMetadata({
   );
 
   return {
-    title,
+    title: fittedTitle(title),
     description,
     alternates: { canonical: vehiclePath(vehicle) },
     openGraph: {

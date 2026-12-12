@@ -76,7 +76,7 @@ export function pageMetadata(
   options: { ownImage?: boolean } = {},
 ): Metadata {
   return {
-    title: page.title,
+    title: fittedTitle(page.title),
     description: page.description,
     alternates: { canonical: page.path },
     openGraph: {
@@ -102,6 +102,19 @@ export function vehicleShareImage(
 
 /** Longueur maximale d'un titre de page, avant le suffixe « | AXIS AUTO » (FA-223). */
 export const PAGE_TITLE_MAX = 60;
+
+/** Suffixe ajouté par le modèle de titre du site (`src/app/layout.tsx`). */
+export const TITLE_SUFFIX = ` | ${businessDefaults.name}`;
+
+/**
+ * Titre affiché dans l'onglet et dans Google (audit BUG-009, FA-267). Le suffixe « | AXIS AUTO »
+ * n'est ajouté que si le titre complet tient en 60 caractères ; sinon, le titre de la page seul
+ * (Google coupe vers 60 caractères, et c'est le début du titre qui compte). Les règles de
+ * longueur des titres eux-mêmes (FA-220, FA-223) ne changent pas.
+ */
+export function fittedTitle(title: string): string | { absolute: string } {
+  return title.length + TITLE_SUFFIX.length <= PAGE_TITLE_MAX ? title : { absolute: title };
+}
 
 /** Longueur maximale d'une description (FA-229) : au-delà, Google la tronque dans ses résultats. */
 export const PAGE_DESCRIPTION_MAX = 155;
