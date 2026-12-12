@@ -6,18 +6,35 @@ import { z } from "zod";
 
 /**
  * Protection des formulaires publics (FA-188), côté serveur :
- * - clé client : empreinte HMAC de l'adresse IP (jamais stockée en clair), utilisée par la
- *   limitation de débit en base (`private.enforce_form_rate_limit`) ;
+ * - clé client : empreinte HMAC de l'adresse IP (jamais stockée en clair), signée, utilisée par
+ *   la limitation de débit en base (`private.enforce_form_rate_limit`) ;
  * - vérification Cloudflare Turnstile, si la clé secrète est configurée.
  */
 
 const secretSchema = z.string().min(32);
 
-/** Empreinte de l'adresse IP (64 caractères hexadécimaux) ; `null` si le secret manque. */
+/**
+ * Clé client SIGNÉE transmise à la base (64 caractères hexadécimaux) ; `null` si le secret manque.
+ *
+ * Moitié gauche : empreinte de l'adresse IP (jamais stockée en clair), qui compte les envois.
+ * Moitié droite : signature de cette empreinte. Avec le même secret enregistré en base
+ * (`private.form_signing_key`), la base refuse toute clé non signée : un script qui appelle
+ * directement les fonctions des formulaires, sans passer par le site, ne peut pas en fabriquer
+ * (audit BUG-007, FA-263). La clé n'est jamais envoyée au navigateur.
+ */
 export function clientKey(ip: string, secret: string | undefined): string | null {
   const parsed = secretSchema.safeParse(secret);
   if (!parsed.success) return null;
-  return createHmac("sha256", parsed.data).update(ip).digest("hex");
+  const fingerprint = createHmac("sha256", parsed.data).update(ip).digest("hex").slice(0, 32);
+  return fingerprint + formKeySignature(fingerprint, parsed.data);
+}
+
+/** Signature (32 caractères) d'une empreinte ; même calcul que `private.enforce_form_rate_limit`. */
+export function formKeySignature(fingerprint: string, secret: string): string {
+  return createHmac("sha256", secret)
+    .update(`form-key-v1:${fingerprint}`)
+    .digest("hex")
+    .slice(0, 32);
 }
 
 /** Adresse IP du visiteur transmise par l'hébergeur (première entrée de `x-forwarded-for`). */
