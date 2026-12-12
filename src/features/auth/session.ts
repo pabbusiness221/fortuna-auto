@@ -22,6 +22,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  *
  * Le résultat est mémorisé pour la durée d'une requête (React `cache`), jamais au-delà : un
  * compte désactivé ou un rôle retiré prend effet à la requête suivante.
+ *
+ * FA-276 (audit BUG-017) : la session est validée par le serveur d'authentification
+ * (`getUser`), pas seulement par la signature du jeton (`getClaims`). Une session fermée
+ * (déconnexion, suppression) est ainsi refusée à la requête suivante, et non à l'expiration du
+ * jeton (1 h au plus), même si ses cookies ont été copiés ailleurs. Coût : un appel au serveur
+ * d'authentification par requête connectée ; aucun pour un visiteur sans session.
  */
 
 export type CurrentUser = {
@@ -44,8 +50,8 @@ type ProfileRow = {
 /** Utilisateur connecté et actif, ou `null` (anonyme, session invalide, compte désactivé). */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.getClaims();
-  const userId = data?.claims?.sub;
+  const { data, error } = await supabase.auth.getUser();
+  const userId = data?.user?.id;
   if (error || !userId) return null;
 
   const { data: profile } = await supabase
@@ -58,7 +64,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 
   return {
     id: userId,
-    email: typeof data.claims.email === "string" ? data.claims.email : null,
+    email: data.user.email ?? null,
     fullName: profile.full_name,
     phone: profile.phone_e164,
     role: profile.role,
