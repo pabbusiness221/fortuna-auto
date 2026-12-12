@@ -97,6 +97,21 @@ export const sparePartListFiltersSchema = z.object({
 export type SparePartListFilters = z.output<typeof sparePartListFiltersSchema>;
 
 /** Filtres du catalogue public (paramètres d'URL lisibles). */
+/** Filtres du catalogue public (FA-278), en français dans l'adresse comme pour les véhicules. */
+export const PART_CONDITION_PARAMS = ["neuve", "occasion"] as const;
+export const PART_AVAILABILITY_PARAMS = ["en-stock", "sur-commande", "epuisee"] as const;
+export const PART_SORT_PARAMS = ["prix-croissant", "prix-decroissant", "nom"] as const;
+
+/** Montant saisi en unités principales (« 15 000 ») : chiffres seuls, converti plus tard. */
+const optionalAmount = z
+  .string()
+  .transform((v) => {
+    const digits = v.replace(/\s/g, "");
+    return /^\d{1,12}$/.test(digits) ? digits : undefined;
+  })
+  .optional()
+  .catch(undefined);
+
 export const partCatalogueSearchSchema = z.object({
   q: z.string().trim().max(80).optional().catch(undefined),
   categorie: z
@@ -109,6 +124,12 @@ export const partCatalogueSearchSchema = z.object({
     .regex(/^[a-z0-9-]{1,60}$/)
     .optional()
     .catch(undefined),
+  etat: z.enum(PART_CONDITION_PARAMS).optional().catch(undefined),
+  disponibilite: z.enum(PART_AVAILABILITY_PARAMS).optional().catch(undefined),
+  prixMin: optionalAmount,
+  prixMax: optionalAmount,
+  devise: z.enum(["XOF", "EUR"]).optional().catch(undefined),
+  tri: z.enum(PART_SORT_PARAMS).optional().catch(undefined),
   page: z.coerce.number().int().min(1).max(500).catch(1),
 });
 export type PartCatalogueSearch = z.output<typeof partCatalogueSearchSchema>;

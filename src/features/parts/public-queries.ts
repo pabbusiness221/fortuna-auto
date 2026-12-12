@@ -7,6 +7,7 @@ import type { Loaded } from "@/features/catalogue/queries";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import type { PartCatalogueSearch } from "@/schemas/spare-part";
 
+import { partQueryPlan } from "./catalogue-filters";
 import type { PartAvailability, PartCondition } from "./labels";
 
 /**
@@ -71,17 +72,20 @@ export async function searchParts(
   let query = createSupabasePublicClient()
     .from("spare_parts_public")
     .select(SUMMARY_COLUMNS, { count: "exact" });
-  if (search.categorie) query = query.eq("category_slug", search.categorie);
-  if (search.marque) query = query.eq("compatible_brand_slug", search.marque);
+  const plan = partQueryPlan(search);
+  for (const c of plan.conditions) {
+    query = c.op === "eq" ? query.eq(c.column, c.value) : query[c.op](c.column, c.value);
+  }
   if (search.q) {
     const p = likePattern(search.q);
     query = query.or(
       `name.ilike.${p},compatibility.ilike.${p},part_number.ilike.${p},reference.ilike.${p}`,
     );
   }
+  for (const o of plan.order) {
+    query = query.order(o.column, { ascending: o.ascending, nullsFirst: o.nullsFirst });
+  }
   const { data, count, error } = await query
-    .order("published_at", { ascending: false })
-    .order("id")
     .range(from, from + PART_CATALOGUE_PAGE_SIZE - 1)
     .returns<PublicPartSummary[]>();
   if (error && error.code !== RANGE_NOT_SATISFIABLE) {

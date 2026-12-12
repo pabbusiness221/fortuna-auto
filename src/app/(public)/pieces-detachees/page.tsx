@@ -11,6 +11,7 @@ import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
 import { PartsRequestForm } from "@/components/site/parts-request-form";
 import { Button } from "@/components/ui/button";
+import { activePartFilterCount } from "@/features/parts/catalogue-filters";
 import { pageMetadata, restrictedRobots } from "@/features/seo/metadata";
 import { PARTS_FAQ, PARTS_REQUEST_ITEMS } from "@/features/site/service-content";
 import { partCatalogueSearchSchema } from "@/schemas/spare-part";
@@ -26,7 +27,7 @@ export async function generateMetadata({
   searchParams,
 }: PageProps<"/pieces-detachees">): Promise<Metadata> {
   const search = partCatalogueSearchSchema.parse(await searchParams);
-  const filtered = Boolean(search.q || search.categorie || search.marque || search.page > 1);
+  const filtered = activePartFilterCount(search) > 0 || Boolean(search.tri) || search.page > 1;
   // Recherche filtrée ou page suivante : non indexée, liens suivis (fiches).
   return filtered
     ? { ...BASE_METADATA, robots: restrictedRobots({ follow: true }) }

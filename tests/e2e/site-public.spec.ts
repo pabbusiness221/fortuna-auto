@@ -145,6 +145,28 @@ test.describe("catalogue des pièces détachées (FA-255)", () => {
     expect(top1!.y).toBeLessThan(top2!.y);
   });
 
+  test("recherche et filtres comme pour les véhicules (FA-278)", async ({ page, isMobile }) => {
+    await page.goto("/pieces-detachees?etat=occasion&disponibilite=en-stock&tri=nom#catalogue");
+    // Le catalogue arrive en streaming : attendre les filtres ou le message « catalogue vide ».
+    const filtres = page.getByRole("search", { name: "Rechercher une pièce" });
+    const vide = page.getByText("Notre catalogue de pièces arrive bientôt").first();
+    const volet = page.locator("#catalogue details");
+    await expect(volet.or(vide)).toBeVisible();
+    test.skip(await vide.isVisible(), "Aucune pièce publiée dans cette base : pas de filtres.");
+    // Comme pour les véhicules : volet replié sur mobile (on l'ouvre), ouvert sur grand écran.
+    if (isMobile) await volet.getByText("Filtrer et trier").click();
+    await expect(volet).toHaveAttribute("open", "");
+    await expect(filtres.getByLabel("Rechercher")).toBeVisible();
+    await expect(filtres.getByLabel("État")).toHaveValue("occasion");
+    await expect(filtres.getByLabel("Disponibilité")).toHaveValue("en-stock");
+    await expect(filtres.getByLabel("Trier par")).toHaveValue("nom");
+    await expect(page.getByText(/correspondant à votre recherche/)).toBeVisible();
+
+    await filtres.getByRole("link", { name: "Effacer les filtres" }).click();
+    await expect(page).toHaveURL(/\/pieces-detachees#catalogue$/);
+    await expect(filtres.getByLabel("État")).toHaveValue("");
+  });
+
   test("une fiche sans référence affiche la page introuvable", async ({ page }) => {
     await page.goto("/pieces-detachees/piece-inexistante");
     await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
