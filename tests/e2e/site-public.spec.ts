@@ -147,12 +147,17 @@ test.describe("catalogue des pièces détachées (FA-255)", () => {
 
   test("recherche et filtres comme pour les véhicules (FA-278)", async ({ page, isMobile }) => {
     await page.goto("/pieces-detachees?etat=occasion&disponibilite=en-stock&tri=nom#catalogue");
-    // Le catalogue arrive en streaming : attendre les filtres ou le message « catalogue vide ».
+    // Le catalogue arrive en streaming : attendre le volet des filtres, ou l'un des deux messages
+    // sans pièce à filtrer (aucune pièce publiée ; base absente, comme dans la CI).
     const filtres = page.getByRole("search", { name: "Rechercher une pièce" });
-    const vide = page.getByText("Notre catalogue de pièces arrive bientôt").first();
     const volet = page.locator("#catalogue details");
-    await expect(volet.or(vide)).toBeVisible();
-    test.skip(await vide.isVisible(), "Aucune pièce publiée dans cette base : pas de filtres.");
+    const sansCatalogue = page
+      .getByText(
+        /Notre catalogue de pièces arrive bientôt|Le catalogue est momentanément indisponible/,
+      )
+      .first();
+    await expect(volet.or(sansCatalogue)).toBeVisible();
+    test.skip(await sansCatalogue.isVisible(), "Aucune pièce à filtrer dans cette base.");
     // Comme pour les véhicules : volet replié sur mobile (on l'ouvre), ouvert sur grand écran.
     if (isMobile) await volet.getByText("Filtrer et trier").click();
     await expect(volet).toHaveAttribute("open", "");
