@@ -92,6 +92,29 @@ réservations), les fiches véhicule et les pages marque pré-générées (`/veh
   `src/components/site` qui lit l'adresse se protège par `<Suspense>`.
 - **Vérification** : même scénario après la correction, les 7 pages pré-générées restent en 200.
 
+## Fiche inexistante : vrai statut 404 (FA-275) — 12 décembre 2026
+
+Audit BUG-014 : une fiche inexistante (véhicule, réservation, pièce, marque, guide) répondait 200
+à sa première visite, puis 404. Avec Cache Components, une adresse que `generateStaticParams` ne
+connaît pas est rendue à la demande : le squelette part aussitôt en 200, et le `notFound()` de la
+page ne peut plus qu'ajouter un `noindex` (documentation Next.js, « Status codes »).
+
+- Le proxy vérifie l'existence avant le rendu (`src/features/seo/missing-pages.ts`) : un comptage
+  sur la vue publique (`vehicles_public`, `spare_parts_public`, `brands`), aucune requête pour une
+  adresse sans référence valable ; pour les guides, la liste des fichiers fixée au build
+  (`GUIDE_SLUGS`, `next.config.ts`).
+- Fiche absente : réécriture vers `/page-introuvable`, prérendue en 404 avec l'en-tête et le pied
+  du site. Un `status: 404` passé à la réécriture de l'adresse d'origine est ignoré par Next.
+- Seul le chargement complet d'une page est contrôlé : une navigation interne (RSC, préchargement)
+  ne fait aucune requête. Base indisponible : la page s'affiche comme avant, jamais de 404 par
+  erreur.
+- Coût : une requête légère (comptage, sans contenu) par chargement complet d'une fiche.
+- Limite : un guide en brouillon, en production, reste une page « introuvable » en 200 avec
+  `noindex` (aucun brouillon à ce jour).
+- Vérifié en local (site construit) : 8 adresses inexistantes en 404 dès la première visite,
+  12 pages existantes en 200, navigation interne et redirection d'une ancienne adresse intactes.
+- Test : `tests/unit/fiche-inexistante-404.test.ts`.
+
 ## Performances (FA-163) — mesure de référence
 
 Mesures faites sur le build de production (`next start`), JavaScript compressé (gzip) chargé à la

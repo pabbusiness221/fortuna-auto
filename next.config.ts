@@ -1,3 +1,6 @@
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+
 import type { NextConfig } from "next";
 
 import { supabaseImagePatterns } from "./src/lib/image-patterns";
@@ -6,8 +9,15 @@ import { buildSecurityHeaders } from "./src/lib/security-headers";
 // Photos des véhicules et des pièces : compartiments publics du projet Supabase (FA-149, FA-261).
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
+// Articles de la rubrique Guides (FA-214), connus au build : le proxy répond 404 pour un autre
+// nom sans lire le disque (FA-275).
+const guideSlugs = readdirSync(join(process.cwd(), "content", "guides"))
+  .filter((file) => file.endsWith(".md"))
+  .map((file) => file.slice(0, -3));
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  env: { GUIDE_SLUGS: guideSlugs.join(",") },
   // En-têtes de sécurité sur toutes les réponses (FA-164).
   async headers() {
     return [
