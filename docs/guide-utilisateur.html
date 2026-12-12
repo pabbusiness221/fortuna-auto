@@ -699,12 +699,34 @@
           </p>
           <h2>Le catalogue des pièces détachées</h2>
           <p>
-            La page <strong>Pièces détachées</strong> présente d'abord le catalogue (recherche,
-            catégorie, marque du véhicule), puis juste après le formulaire de demande pour une pièce
-            introuvable. Chaque pièce a sa fiche, suivie du même formulaire prérempli. Le public
-            voit la disponibilité (« En stock », « Sur commande », « Épuisé »), jamais la quantité ;
-            le prix s'affiche s'il est renseigné, sinon « Prix sur demande ».
+            La page <strong>Pièces détachées</strong> présente d'abord le catalogue, puis juste
+            après le formulaire de demande pour une pièce introuvable. Chaque pièce a sa fiche,
+            suivie du même formulaire prérempli. Le public voit la disponibilité (« En stock », «
+            Sur commande », « Épuisé »), jamais la quantité ; le prix s'affiche s'il est renseigné,
+            sinon « Prix sur demande ».
           </p>
+          <p>
+            Comme pour les véhicules, un volet <strong>Filtrer et trier</strong> accompagne le
+            catalogue : ouvert à gauche sur ordinateur, replié sur téléphone avec le nombre de
+            filtres actifs. Filtres :
+          </p>
+          <div class="chips">
+            <span class="chip">Recherche : nom, modèle, référence</span
+            ><span class="chip">Catégorie</span><span class="chip">Marque du véhicule</span
+            ><span class="chip">Neuve ou occasion</span><span class="chip">Disponibilité</span
+            ><span class="chip">Prix min. et max., devise</span>
+          </div>
+          <p>
+            Tri : plus récentes, prix croissant, prix décroissant, nom. Les listes Catégorie et
+            Marque ne proposent que les valeurs des pièces publiées. Une pièce « Prix sur demande »
+            n'apparaît pas dans une recherche par prix et passe en dernier dans un tri par prix.
+            <strong>Effacer les filtres</strong> revient au catalogue complet.
+          </p>
+          <div class="note">
+            Tant qu'aucune pièce n'est publiée, la page affiche « Notre catalogue de pièces arrive
+            bientôt » à la place du catalogue et du volet de filtres. Ils apparaissent dès la
+            première pièce publiée.
+          </div>
           <h2>La réservation en ligne</h2>
           <ol class="steps">
             <li>
@@ -820,6 +842,13 @@
               >
             </div>
             <div class="card">
+              <b>Stock des pièces détachées</b
+              ><small
+                >Pièces hors archives (dont publiées), unités en stock, pièces sans stock (sur
+                commande ou épuisées), unités réservées à remettre au client</small
+              >
+            </div>
+            <div class="card">
               <b>Activité commerciale</b
               ><small
                 >Réservations à traiter et confirmées, importations en cours, courtages ouverts,
@@ -836,7 +865,9 @@
           </div>
           <div class="note">
             Les montants sont toujours donnés par devise (F CFA, euro) et jamais additionnés entre
-            devises. Les marges n'apparaissent qu'aux rôles qui ont droit aux coûts.
+            devises. Les marges n'apparaissent qu'aux rôles qui ont droit aux coûts. Le stock des
+            pièces suit les droits du menu Pièces détachées ; ses unités en stock sont déjà
+            diminuées des réservations confirmées.
           </div>
           <h2>Exports pour Excel</h2>
           <p>
