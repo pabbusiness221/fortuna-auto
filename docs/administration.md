@@ -7,23 +7,25 @@ revérifie chaque opération, même si un bouton apparaissait par erreur.
 
 ## Les rôles
 
-| Rôle                     | Travail principal                                                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Super administrateur** | Tout, plus les comptes du personnel, les paramètres, le journal d'activité et la mise en ligne                                 |
-| **Gestionnaire**         | Catalogue, clients, réservations, importations, courtage, ventes, dépenses ; voit les coûts et les marges                      |
-| **Commercial**           | Demandes du site, clients, réservations, enregistrement des paiements (en attente) ; ne voit ni les prix d'achat ni les marges |
-| **Comptable**            | Confirmation des paiements, remboursements, dépenses, taux de change, exports                                                  |
+| Rôle                     | Travail principal                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Super administrateur** | Tout, plus les comptes du personnel, les paramètres, le journal d'activité et la mise en ligne                                                                |
+| **Gestionnaire**         | Catalogue (véhicules, pièces, témoignages), réservations, importations ; consulte clients, courtage, ventes, dépenses, coûts et marges                        |
+| **Commercial**           | Demandes du site, clients, réservations, courtage, création des ventes, enregistrement des paiements (en attente) ; ne voit ni les prix d'achat ni les marges |
+| **Comptable**            | Confirmation des paiements, remboursements, finalisation des ventes, reçus et factures, prix d'achat, dépenses, taux de change, exports                       |
 
 ## Tâches courantes
 
 ### Publier un véhicule (Gestionnaire)
 
 1. Aller dans **Véhicules → Nouveau**. Remplir la fiche : prix de vente, devise, état, origine.
-   Le prix d'achat est enregistré à part et reste invisible pour le public et le Commercial.
+   Le prix d'achat est enregistré à part, par le Comptable ou le Super administrateur ; le
+   Gestionnaire le consulte. Il reste invisible pour le public et le Commercial.
 2. Ajouter les photos, puis choisir la photo de couverture. Ajouter les documents publics si
    besoin.
 3. **Publier**. Le véhicule apparaît aussitôt sur le site. Un véhicule ne se supprime pas : il se
-   dépublie ou s'archive. Seul un brouillon jamais publié peut être supprimé.
+   dépublie ou s'archive. Seul un brouillon jamais publié peut être supprimé, par le Super
+   administrateur.
 
 ### Gérer le catalogue des pièces détachées (Gestionnaire)
 
@@ -78,26 +80,35 @@ Pour chaque demande :
 2. Le client paie (Wave, Orange Money, espèces, virement). Le Commercial **enregistre** le
    paiement, avec la référence de transaction et le justificatif.
 3. Le Comptable **confirme** le paiement. Un paiement confirmé ne se modifie plus.
-4. Le Commercial **confirme** la réservation. Le véhicule passe « Réservé » et le reçu est
-   émis.
-5. Sans suite à l'échéance, la réservation **expire** automatiquement et le véhicule redevient
+4. Le Commercial **confirme** la réservation (la durée de validité doit être réglée dans les
+   paramètres des réservations). Le véhicule passe « Réservé ».
+5. Documents, émis à la demande par le bouton **Émettre** : la confirmation de réservation depuis
+   la réservation, le reçu de l'acompte par le Comptable depuis le paiement. Chaque type a sa
+   numérotation continue.
+6. Sans suite à l'échéance, la réservation **expire** automatiquement et le véhicule redevient
    disponible.
-6. Une annulation exige un motif. Le remboursement de l'acompte est réservé au Comptable : il
+7. Une annulation exige un motif. Le remboursement de l'acompte est réservé au Comptable : il
    est plafonné au montant payé et se fait dans la même devise.
 
-### Vente (Gestionnaire)
+### Vente (Commercial, puis Comptable)
 
-1. **Ventes → Nouvelle** : choisir le client et le véhicule. Un seul brouillon est possible par
-   véhicule.
-2. Enregistrer les paiements. Le Comptable les confirme.
-3. **Finaliser** une fois le prix encaissé en totalité (réglage par défaut). La facture est
-   émise avec une numérotation continue. Le véhicule passe « Vendu ».
+1. Le Commercial ouvre **Ventes → Nouvelle** : choisir le client et le véhicule. Un seul
+   brouillon est possible par véhicule. L'acompte d'une réservation d'origine est repris.
+2. Le Commercial enregistre les paiements. Le Comptable les confirme.
+3. Le Comptable **finalise** une fois le prix encaissé en totalité (réglage par défaut). Le
+   véhicule passe « Vendu ».
+4. Le Comptable émet ensuite la facture (**Émettre : facture**), avec une numérotation continue.
+   Il faut d'abord renseigner, dans les paramètres de facturation (Super administrateur), la
+   raison sociale, le NINEA, le RCCM, l'adresse et la mention fiscale.
 
-### Importation et courtage (Gestionnaire)
+Le Gestionnaire consulte les ventes sans les modifier.
 
-- **Importations** : suivre les étapes (chaque changement est historisé) et saisir les dépenses
+### Importation (Gestionnaire) et courtage (Commercial)
+
+- **Importations** (Gestionnaire) : suivre les étapes (chaque changement est historisé) et saisir les dépenses
   dans leur devise. Le taux de change est figé à la saisie, et le coût de revient est calculé.
-- **Courtage** : enregistrer les propositions faites au client. Une demande acceptée se
+- **Courtage** (Commercial ; le Gestionnaire consulte) : enregistrer les propositions faites au
+  client. Une demande acceptée se
   transforme en opération. Chaque demande a un type : **Recherche** (formulaire de `/courtage`)
   ou **Importation** (formulaire de `/importation`, FA-246). Même traitement ; le filtre « Type »
   de la liste les sépare, et une demande d'importation acceptée se transforme en dossier
