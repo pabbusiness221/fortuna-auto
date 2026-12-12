@@ -3,18 +3,38 @@
 import { Menu, UserRound, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { Suspense, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-import { CUSTOMER_AREA, MAIN_NAV } from "./navigation";
+import { CUSTOMER_AREA, isMainNavActive, MAIN_NAV } from "./navigation";
 
 /**
  * Menu mobile (FA-021) : `<details>` natif, utilisable même avant le chargement du JavaScript.
  * Il se referme après le choix d'une page.
+ *
+ * FA-271 : `usePathname()` sous `<Suspense>`, comme la navigation sur grand écran ; le rendu
+ * d'attente est le même menu, sans page signalée.
  */
 export function MobileNav({ children }: { children?: React.ReactNode }) {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<MobileNavMenu pathname={null}>{children}</MobileNavMenu>}>
+      <CurrentMobileNav>{children}</CurrentMobileNav>
+    </Suspense>
+  );
+}
+
+function CurrentMobileNav({ children }: { children?: React.ReactNode }) {
+  return <MobileNavMenu pathname={usePathname()}>{children}</MobileNavMenu>;
+}
+
+function MobileNavMenu({
+  pathname,
+  children,
+}: {
+  pathname: string | null;
+  children?: React.ReactNode;
+}) {
   const ref = useRef<HTMLDetailsElement>(null);
   const close = () => ref.current?.removeAttribute("open");
 
@@ -33,7 +53,7 @@ export function MobileNav({ children }: { children?: React.ReactNode }) {
       >
         <ul className="container-page flex flex-col py-3">
           {MAIN_NAV.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const active = isMainNavActive(pathname, item.href);
             return (
               <li key={item.href}>
                 <Link

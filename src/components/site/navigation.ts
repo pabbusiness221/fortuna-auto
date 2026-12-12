@@ -22,3 +22,11 @@ export const LEGAL_NAV = [
   { href: "/conditions", label: "Conditions générales et de réservation" },
   { href: "/confidentialite", label: "Confidentialité et cookies" },
 ] as const;
+
+/**
+ * Lien de navigation de la page courante. Sans adresse connue (`null` : rendu d'attente, FA-271),
+ * aucun lien n'est signalé.
+ */
+export function isMainNavActive(pathname: string | null, href: string): boolean {
+  return pathname !== null && (pathname === href || pathname.startsWith(`${href}/`));
+}
