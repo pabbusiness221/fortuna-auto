@@ -15,7 +15,8 @@
 | Routes                 | Cron : secret ≥ 16 caractères, comparaison à temps constant ; redirections `suivant` limitées aux chemins internes ; exports et justificatifs revérifient session et permission | Conforme                                                                                                                                               |
 | Secrets                | Variables d'environnement uniquement ; rotation de la clé secrète Supabase conseillée                                                                                           | Rappel                                                                                                                                                 |
 
-Les fonctions `private.*` restent exécutables par `anon` parce que les règles RLS les appellent.
+Les fonctions `private.*` utilisées par les règles RLS restent exécutables par `anon`, parce que ces règles les appellent.
+Les fonctions internes que seules des fonctions `security definer` appellent sont réservées à leur propriétaire : `private.enforce_form_rate_limit` (FA-270) et `private.form_signing_key_fingerprint` (FA-263).
 Le schéma `private` n'est pas publié par l'API REST : elles ne sont pas appelables par HTTP.
 
 ## Points d'audit acceptés (FA-269) — 12 décembre 2026

@@ -132,6 +132,43 @@ describe("clé client signée des formulaires (FA-263)", () => {
     }
   });
 
+  it("la limitation de débit n'est appelable que par les formulaires (FA-270)", async () => {
+    await registerSecret();
+    const key = clientKey("41.82.1.30", SECRET);
+    const { rows } = await db.query<{ role: string; allowed: boolean }>(
+      `select r.rolname as role,
+              has_function_privilege(r.oid, 'private.enforce_form_rate_limit(text, text, text)',
+                                     'execute') as allowed
+         from pg_roles r where r.rolname in ('anon', 'authenticated', 'service_role')
+        order by 1`,
+    );
+    expect(rows).toEqual([
+      { role: "anon", allowed: false },
+      { role: "authenticated", allowed: false },
+      { role: "service_role", allowed: false },
+    ]);
+    const direct = "select private.enforce_form_rate_limit('contact', $1, null)";
+    for (const actor of [
+      anon,
+      { role: "authenticated" as const, userId: "00000000-0000-0000-0000-000000000001" },
+    ]) {
+      await as(db, actor, async (tx) => {
+        expect(await failure(tx, direct, [key])).toMatch(/permission denied/);
+      });
+    }
+    // Les formulaires l'appellent toujours, avec les droits de leur propriétaire : une clé signée
+    // passe, une clé forgée est refusée par la vérification qu'elle contient.
+    await as(db, anon, async (tx) => {
+      expect(await failure(tx, SUBMIT, contact(key, "+221770000130"))).toBeNull();
+    });
+    await as(db, anon, async (tx) => {
+      const forged = clientKey("41.82.1.30", OTHER_SECRET);
+      expect(await failure(tx, SUBMIT, contact(forged, "+221770000131"))).toMatch(
+        /Requête invalide/,
+      );
+    });
+  });
+
   it("refuse un secret trop court et n'en garde qu'un", async () => {
     await db.transaction(async (tx) => {
       expect(
