@@ -234,14 +234,19 @@ export default async function HomePage() {
 
       {/* Sélection (point 6) : véhicules mis en avant depuis l'administration. */}
       {featured.ok && featured.data.length > 0 && (
-        <Section tone="muted" eyebrow="Notre sélection" title="Véhicules recommandés">
+        <Section
+          className="render-later"
+          tone="muted"
+          eyebrow="Notre sélection"
+          title="Véhicules recommandés"
+        >
           <VehicleGrid vehicles={featured.data} layout="carousel" />
           <SeeAll />
         </Section>
       )}
 
       {/* Dernières nouveautés (point 7). */}
-      <Section eyebrow="Nouveautés" title="Derniers véhicules arrivés">
+      <Section className="render-later" eyebrow="Nouveautés" title="Derniers véhicules arrivés">
         {!latest.ok ? (
           <UnavailableNotice
             phoneE164={settings.phoneE164}
@@ -261,7 +266,12 @@ export default async function HomePage() {
       </Section>
 
       {/* Neuf et occasion (point 8) : deux grands panneaux menant au catalogue filtré. */}
-      <Section tone="dark" eyebrow="Notre offre" title="Neuf ou occasion, à vous de choisir">
+      <Section
+        className="render-later"
+        tone="dark"
+        eyebrow="Notre offre"
+        title="Neuf ou occasion, à vous de choisir"
+      >
         <div className="grid gap-px overflow-hidden rounded-2xl bg-white/10 md:grid-cols-2">
           {(
             [
@@ -311,6 +321,7 @@ export default async function HomePage() {
 
       {/* Importation, courtage (points 9 et 10) et pièces détachées (FA-254). */}
       <Section
+        className="render-later"
         tone="muted"
         eyebrow="Nos services"
         title="Importation, courtage et pièces détachées"
@@ -341,7 +352,11 @@ export default async function HomePage() {
       </Section>
 
       {/* Avantages (point 11) : liste sobre, sans grille d'icônes. */}
-      <Section eyebrow="Pourquoi AXIS AUTO" title="Un accompagnement de A à Z">
+      <Section
+        className="render-later"
+        eyebrow="Pourquoi AXIS AUTO"
+        title="Un accompagnement de A à Z"
+      >
         <ul className="grid border-t border-black/10 sm:grid-cols-2 lg:grid-cols-3">
           {ADVANTAGES.map(({ title, text }, i) => (
             <li
@@ -364,7 +379,12 @@ export default async function HomePage() {
 
       {/* Témoignages (point 12) : affichés seulement s'il en existe de publiés. */}
       {testimonials.length > 0 && (
-        <Section tone="muted" eyebrow="Témoignages" title="Ils nous ont fait confiance">
+        <Section
+          className="render-later"
+          tone="muted"
+          eyebrow="Témoignages"
+          title="Ils nous ont fait confiance"
+        >
           <ul className="grid gap-6 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <li
@@ -406,7 +426,12 @@ export default async function HomePage() {
 
       {/* Coordonnées (point 14). FA-249 : les numéros ne sont affichés qu'une fois, sur les
           boutons d'appel, sans répétition en grand à côté. */}
-      <Section tone="dark" eyebrow="Contact" title="Parlons de votre projet">
+      <Section
+        className="render-later"
+        tone="dark"
+        eyebrow="Contact"
+        title="Parlons de votre projet"
+      >
         <div
           data-reveal
           suppressHydrationWarning

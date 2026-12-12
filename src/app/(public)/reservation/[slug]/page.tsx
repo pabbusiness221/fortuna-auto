@@ -37,7 +37,8 @@ export function generateStaticParams() {
 export default function ReservationPage({ params }: PageProps<"/reservation/[slug]">) {
   return (
     <div className="container-page py-10 lg:py-14">
-      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-2xl" />}>
+      {/* Hauteur d'écran réservée pendant le chargement (audit BUG-005, FA-264). */}
+      <Suspense fallback={<div className="bg-muted min-h-svh animate-pulse rounded-2xl" />}>
         <ReservationContent params={params} />
       </Suspense>
     </div>

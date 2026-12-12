@@ -360,12 +360,16 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
 
 function DetailSkeleton() {
   return (
-    <div className="container-page grid gap-10 py-14 lg:grid-cols-[3fr_2fr]" aria-busy="true">
-      <div className="bg-brand-gray-light aspect-4/3 animate-pulse rounded-xl" />
-      <div className="flex flex-col gap-4">
-        <div className="bg-brand-gray-light h-10 w-3/4 animate-pulse rounded" />
-        <div className="bg-brand-gray-light h-6 w-1/2 animate-pulse rounded" />
-        <div className="bg-brand-gray-light h-12 animate-pulse rounded" />
+    // Hauteur d'écran réservée : le pied de page reste sous la ligne de flottaison pendant le
+    // chargement (audit BUG-005, FA-264).
+    <div className="min-h-svh">
+      <div className="container-page grid gap-10 py-14 lg:grid-cols-[3fr_2fr]" aria-busy="true">
+        <div className="bg-brand-gray-light aspect-4/3 animate-pulse rounded-xl" />
+        <div className="flex flex-col gap-4">
+          <div className="bg-brand-gray-light h-10 w-3/4 animate-pulse rounded" />
+          <div className="bg-brand-gray-light h-6 w-1/2 animate-pulse rounded" />
+          <div className="bg-brand-gray-light h-12 animate-pulse rounded" />
+        </div>
       </div>
     </div>
   );

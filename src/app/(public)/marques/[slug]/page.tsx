@@ -53,7 +53,15 @@ export async function generateMetadata({
 /** Page d'une marque (FA-212) : ses véhicules publiés et des liens vers le catalogue filtré. */
 export default function BrandPage({ params }: PageProps<"/marques/[slug]">) {
   return (
-    <Suspense fallback={<div className="bg-brand-black h-64 animate-pulse" />}>
+    <Suspense
+      fallback={
+        /* Hauteur d'écran réservée : le pied de page reste sous la ligne de flottaison pendant
+           le chargement (audit BUG-005, FA-264). */
+        <div aria-hidden className="min-h-svh">
+          <div className="bg-brand-black h-64 animate-pulse" />
+        </div>
+      }
+    >
       <BrandContent params={params} />
     </Suspense>
   );

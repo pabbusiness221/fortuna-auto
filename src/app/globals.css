@@ -211,6 +211,18 @@
   animation-delay: calc(var(--step, 0) * 90ms);
 }
 
+/* Rendu différé (audit BUG-008, FA-265) : une section hors écran n'est mise en page et peinte
+   qu'à l'approche de la zone visible. Le premier affichage de l'accueil sur mobile ne calcule
+   plus que la bannière. Hauteur provisoire proche de la moyenne mesurée des sections (900 px
+   sur mobile, 700 px sur grand écran), remplacée par la hauteur réelle dès le premier rendu. */
+@utility render-later {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+  @media (width >= 64rem) {
+    contain-intrinsic-size: auto 700px;
+  }
+}
+
 /* Photo de bandeau : léger recul de caméra à l'arrivée. */
 @utility animate-settle {
   animation: settle 12s cubic-bezier(0.2, 0.6, 0.2, 1) both;
