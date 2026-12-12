@@ -1086,6 +1086,12 @@
             l'acompte, validité d'une réservation confirmée, conditions d'annulation et de
             remboursement. Sans acompte ni validité, la réservation en ligne reste fermée.
           </p>
+          <p>
+            Les conditions d'annulation et de remboursement s'affichent au client, sous les titres «
+            Annulation » et « Remboursement », sur la page <strong>Réserver ce véhicule</strong>,
+            avant tout envoi. Les retours à la ligne y sont conservés. Si vous changez le délai de
+            paiement ou la validité, mettez aussi à jour les durées écrites dans ces textes.
+          </p>
         </section>
 
         <section class="panel" id="importations" data-t="Importations et courtage" data-i="ship">
@@ -1286,11 +1292,30 @@
             </table>
           </div>
           <p>Les coordonnées modifiées s'affichent aussitôt sur tout le site public.</p>
+          <div class="note">
+            <strong>Ce que voit le public.</strong> Un champ facultatif laissé vide n'apparaît nulle
+            part. Sans e-mail de contact, la page Contact et le pied de page n'affichent pas
+            d'e-mail ; seuls les réseaux sociaux renseignés ont leur icône (adresse complète en
+            <code>https://</code>). Les comptes
+            <strong>Wave et Orange Money sont internes</strong> : jamais affichés sur le site, ils
+            servent à l'équipe pour indiquer au client où verser l'acompte ; écrivez le numéro suivi
+            du nom du titulaire, tel que l'application de paiement l'affiche. La latitude et la
+            longitude ne servent qu'aux moteurs de recherche : le site n'affiche pas de carte. Sur
+            les factures, l'adresse et la mention fiscale s'affichent sur une seule ligne.
+          </div>
           <h2>Mise en ligne</h2>
           <p>
             <strong>Paramètres → Mise en ligne</strong> liste ce qui manque avant l'ouverture :
             chaque point est OK, bloquant, recommandé ou à vérifier hors de l'application, avec un
             lien vers l'écran où le corriger. Objectif : <strong>zéro point bloquant</strong>.
+          </p>
+          <p>
+            Les points se rangent en quatre familles : les informations légales (raison sociale,
+            forme juridique, NINEA, RCCM, mention fiscale), les coordonnées et les paiements, les
+            réservations et le catalogue (au moins un véhicule publié, aucune donnée de
+            démonstration), et la configuration du serveur (domaine en HTTPS, envoi des e-mails,
+            secrets). Cette dernière famille se règle dans l'hébergement Vercel, par la personne qui
+            gère la technique, et jamais dans l'administration.
           </p>
           <h2>Journal d'activité</h2>
           <p>
