@@ -1,12 +1,10 @@
 import type { NextConfig } from "next";
 
+import { supabaseImagePatterns } from "./src/lib/image-patterns";
 import { buildSecurityHeaders } from "./src/lib/security-headers";
 
-// Photos des véhicules : compartiment public `vehicle-images` du projet Supabase (FA-149).
+// Photos des véhicules et des pièces : compartiments publics du projet Supabase (FA-149, FA-261).
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const vehicleImagesPattern = supabaseUrl
-  ? [new URL(`${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/vehicle-images/**`)]
-  : [];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -30,7 +28,7 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "4.5mb" },
   },
   images: {
-    remotePatterns: vehicleImagesPattern,
+    remotePatterns: supabaseImagePatterns(supabaseUrl),
     // AVIF d'abord (le plus léger), WebP sinon ; l'original seulement pour un navigateur ancien (FA-224).
     formats: ["image/avif", "image/webp"],
     // 60 : photo de l'accueil (sous des voiles sombres) ; 75 : valeur par défaut des autres images.

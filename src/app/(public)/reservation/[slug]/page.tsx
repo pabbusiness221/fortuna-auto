@@ -76,7 +76,8 @@ async function ReservationContent({
       <h1 className="font-display text-brand-black text-3xl font-bold tracking-tight sm:text-4xl">
         Réserver ce véhicule
       </h1>
-      <div className="mt-8 grid gap-10 lg:grid-cols-[2fr_3fr]">
+      {/* grid-cols-1 : colonne bornée à la largeur de l'écran sur mobile (audit BUG-004, FA-262). */}
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[2fr_3fr] [&>*]:min-w-0">
         <VehicleSummary vehicle={vehicle} title={title} />
         <ReservationPanel vehicle={vehicle} settings={settings} />
       </div>
@@ -158,7 +159,8 @@ async function ReservationPanel({
         <h2 id="acompte" className="text-brand-gold text-sm font-semibold tracking-wide uppercase">
           Acompte de réservation
         </h2>
-        <p className="mt-1 text-3xl font-black">{deposit}</p>
+        {/* Montant insécable (espaces fines) : taille réduite sur mobile, coupure en dernier recours. */}
+        <p className="mt-1 text-2xl font-black [overflow-wrap:anywhere] sm:text-3xl">{deposit}</p>
         <p className="mt-3 text-sm text-white/80">
           Votre demande est d&apos;abord vérifiée par notre équipe, qui vous communique les
           modalités de paiement. Le véhicule vous est réservé dès que l&apos;acompte est confirmé
