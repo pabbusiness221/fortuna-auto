@@ -1,6 +1,7 @@
 import { LogOut, Menu } from "lucide-react";
 import Link from "next/link";
 
+import { AdminNewCountsActivator } from "@/components/admin/notifications/admin-new-counts";
 import { NavNewBadge } from "@/components/admin/notifications/nav-new-badge";
 import { NotificationBell } from "@/components/admin/notifications/notification-bell";
 import { Logo } from "@/components/layout/logo";
@@ -53,6 +54,8 @@ export async function AdminSidebar() {
 
   return (
     <aside className="bg-brand-black relative text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-hidden">
+      {/* Personnel seulement : les compteurs de nouveautés peuvent être lus (FA-274). */}
+      <AdminNewCountsActivator />
       {/* Mobile : barre supérieure et menu dépliant natif (sans JavaScript). */}
       <details className="group lg:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 pr-4 pl-4">
