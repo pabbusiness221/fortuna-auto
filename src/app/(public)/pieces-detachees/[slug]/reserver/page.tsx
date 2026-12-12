@@ -70,7 +70,8 @@ async function ReservationContent({
       <h1 className="font-display text-brand-black text-3xl font-bold tracking-tight sm:text-4xl">
         Réserver cette pièce
       </h1>
-      <div className="mt-8 grid gap-10 lg:grid-cols-[2fr_3fr]">
+      {/* grid-cols-1 : colonne bornée à la largeur de l'écran sur mobile (audit BUG-004, FA-262). */}
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[2fr_3fr] [&>*]:min-w-0">
         <PartSummary part={part} />
         {part.availability === "out_of_stock" ? (
           <div className="bg-brand-gray-light self-start rounded-2xl p-6 text-sm leading-relaxed">

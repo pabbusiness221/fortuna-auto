@@ -243,7 +243,12 @@ export function ReservationForm({
             {serverError}
           </FormMessage>
         ) : null}
-        <Button type="submit" size="lg" className="h-12 text-base">
+        {/* Libellé long : retour à la ligne permis sur petit écran (audit BUG-004, FA-262). */}
+        <Button
+          type="submit"
+          size="lg"
+          className="h-auto min-h-12 py-2 text-base whitespace-normal sm:whitespace-nowrap"
+        >
           {pending ? "Envoi…" : "Envoyer ma demande de réservation"}
         </Button>
       </fieldset>
