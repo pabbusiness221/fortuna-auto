@@ -14,11 +14,15 @@ import { requireStaff } from "@/features/auth/session";
 import { EXPORT_LABELS, EXPORT_PERMISSIONS, EXPORT_TYPES } from "@/features/dashboard/csv";
 import { monthlySeries } from "@/features/dashboard/figures";
 import { resolvePeriod, periodQuery } from "@/features/dashboard/period";
+import { getPartsStock } from "@/features/dashboard/parts-stock-queries";
 import { getDashboardFigures, getMarginReport } from "@/features/dashboard/queries";
 import { formatPaymentAmount } from "@/features/payments/format";
 import { formatDate, todayInDakar } from "@/utils/dates";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
+
+/** « 1 pièce », « 2 pièces » : accord du mot avec le nombre. */
+const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 const percent = (bp: number | null) =>
   bp === null
@@ -35,9 +39,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
   const period = resolvePeriod(await searchParams, todayInDakar());
   const role = user.role;
   const showCosts = canSeeCosts(role);
-  const [figures, margins] = await Promise.all([
+  const showParts = can(role, "vehicles");
+  const [figures, margins, partsStock] = await Promise.all([
     getDashboardFigures(period),
     showCosts && can(role, "sales") ? getMarginReport(period) : Promise.resolve(null),
+    showParts ? getPartsStock() : Promise.resolve(null),
   ]);
   const exports = EXPORT_TYPES.filter((t) => can(role, EXPORT_PERMISSIONS[t]));
   const query = periodQuery(period);
@@ -96,6 +102,42 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
               <StatTile label="En transit (importation)" value={figures.stock.inImport} />
               <StatTile label="Indisponibles" value={figures.stock.unavailable} />
             </DashboardSection>
+          ) : null}
+
+          {showParts ? (
+            partsStock ? (
+              <DashboardSection title="Stock des pièces détachées">
+                <StatTile
+                  label="Pièces (hors archives)"
+                  value={partsStock.references}
+                  hint={`${plural(partsStock.published, "publiée")} sur le site`}
+                  href="/admin/pieces"
+                />
+                <StatTile
+                  label="Unités en stock"
+                  value={partsStock.units}
+                  hint={`Réparties sur ${plural(partsStock.inStock, "pièce")}`}
+                />
+                <StatTile
+                  label="Pièces sans stock"
+                  value={partsStock.outOfStock}
+                  hint={`${partsStock.onOrder} sur commande · ${plural(partsStock.soldOut, "épuisée")}`}
+                />
+                <StatTile
+                  label="Unités réservées"
+                  value={partsStock.reservedUnits}
+                  hint="Réservations confirmées, à remettre au client"
+                  href={can(role, "reservations") ? "/admin/reservations-pieces" : undefined}
+                />
+              </DashboardSection>
+            ) : (
+              <p
+                role="alert"
+                className="mb-8 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm"
+              >
+                Stock des pièces détachées momentanément indisponible. Réessayez dans un instant.
+              </p>
+            )
           ) : null}
 
           <DashboardSection title="Activité commerciale">
