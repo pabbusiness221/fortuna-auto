@@ -64,4 +64,25 @@ test.describe("demande de courtage publique (FA-089)", () => {
     await form.getByRole("button", { name: "Envoyer ma demande" }).click();
     await expect(form.getByLabel(/marque souhaitée/i)).toBeFocused();
   });
+  test("signale toutes les erreurs d'un envoi vide sans appeler le serveur (FA-266)", async ({
+    page,
+  }) => {
+    await page.goto("/courtage");
+    const form = page.getByRole("form", { name: /courtage/i });
+    await expect(form).toBeVisible();
+    const posts: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST") posts.push(request.url());
+    });
+    await form.getByRole("button", { name: "Envoyer ma demande" }).click();
+    // Prénom, nom et téléphone signalés en une fois ; le focus va sur le premier champ fautif.
+    await expect(form.getByLabel("Prénom")).toBeFocused();
+    for (const label of ["Prénom", /^téléphone/i]) {
+      await expect(form.getByLabel(label)).toHaveAttribute("aria-invalid", "true");
+    }
+    await expect(form.getByLabel("Nom", { exact: true })).toHaveAttribute("aria-invalid", "true");
+    await expect(form.getByText("Indiquez votre prénom.")).toBeVisible();
+    await expect(form.getByText("Indiquez votre nom.")).toBeVisible();
+    expect(posts).toEqual([]);
+  });
 });

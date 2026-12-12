@@ -49,6 +49,9 @@ test.describe("coupure réseau pendant l'envoi (FA-260)", () => {
     await cutNetworkOnSubmit(page);
     await page.getByLabel("Prénom").fill("Awa");
     await page.getByLabel("Nom", { exact: true }).fill("Diop");
+    // Saisie valide : depuis FA-266, une saisie incomplète est arrêtée dans le navigateur.
+    await page.getByLabel(/^téléphone/i).fill("78 181 30 43");
+    await page.getByLabel(/marque souhaitée/i).fill("Toyota");
     await page.getByRole("button", { name: "Envoyer ma demande" }).click();
     await expectNoErrorPage(page);
     await expect(page.getByLabel("Prénom")).toHaveValue("Awa");

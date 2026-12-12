@@ -86,12 +86,27 @@ export function buildSitemap(
 ): MetadataRoute.Sitemap {
   const { vehicles, brands, guides, parts = [] } = content;
   const url = (path: string) => new URL(path, siteUrl).toString();
+  // Date de dernière modification des pages de liste (audit BUG-010, FA-268) : celle de leur
+  // contenu le plus récent. Les pages rédactionnelles (services, à propos, mentions…) n'ont pas
+  // de date fiable : mieux vaut ne rien indiquer qu'une date inventée.
+  const vehiclesDate = latest(vehicles.map(lastModifiedOf));
+  const partsDate = latest(parts.map((p) => p.updated_at));
+  const listDates: Partial<Record<string, string>> = {
+    "/": latest([vehiclesDate, partsDate]),
+    "/vehicules": vehiclesDate,
+    "/marques": latest(brands.map((b) => b.lastModified ?? undefined)),
+    "/pieces-detachees": partsDate,
+  };
   return [
-    ...PUBLIC_ROUTES.map((r) => ({
-      url: url(r.path),
-      changeFrequency: r.changeFrequency,
-      priority: r.priority,
-    })),
+    ...PUBLIC_ROUTES.map((r) => {
+      const lastModified = listDates[r.path];
+      return {
+        url: url(r.path),
+        ...(lastModified ? { lastModified } : {}),
+        changeFrequency: r.changeFrequency,
+        priority: r.priority,
+      };
+    }),
     // Pages « voitures neuves » et « voitures d'occasion » (FA-222), seulement si non vides.
     ...(Object.entries(CONDITION_PARAMS) as [keyof typeof CONDITION_PARAMS, VehicleCondition][])
       .map(([param, condition]) => ({

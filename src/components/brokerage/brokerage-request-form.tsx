@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { submitBrokerageRequest } from "@/features/brokerage/actions";
 import type { BrokerageKind } from "@/features/brokerage/labels";
 import type { OriginCountry } from "@/features/imports/reference-queries";
+import { brokerageRequestSchema, type BrokerageRequestInput } from "@/schemas/brokerage";
 
 import { CriteriaFields, criteriaFromForm } from "./criteria-fields";
 import { callAction } from "@/lib/call-action";
@@ -35,6 +36,27 @@ const FIELD_IDS: Record<string, string> = {
   comments: "crt-comments",
 };
 
+/** Nom du champ visé par une erreur de validation (les critères sont imbriqués sous `criteria`). */
+function issueField(path: readonly PropertyKey[]): string | null {
+  const name = path[0] === "criteria" ? path[1] : path[0];
+  return typeof name === "string" && name in FIELD_IDS ? name : null;
+}
+
+/**
+ * Contrôle dans le navigateur avec le même schéma que le serveur (audit BUG-006, FA-266) : toutes
+ * les erreurs sont signalées en une fois, sans attendre un aller-retour par champ.
+ */
+export function validateBrokerageRequest(input: BrokerageRequestInput): Record<string, string> {
+  const parsed = brokerageRequestSchema.safeParse(input);
+  if (parsed.success) return {};
+  const errors: Record<string, string> = {};
+  for (const issue of parsed.error.issues) {
+    const field = issueField(issue.path);
+    if (field && !(field in errors)) errors[field] = issue.message;
+  }
+  return errors;
+}
+
 /**
  * Formulaire public de courtage (FA-089) ou d'importation (FA-246), avec ou sans compte client.
  * `kind` choisit le type proposé par défaut : le visiteur peut le changer dans le formulaire.
@@ -52,8 +74,11 @@ export function BrokerageRequestForm({
   signedIn: boolean;
   turnstileSiteKey: string | undefined;
 }) {
-  // Erreur générale (affichée au-dessus du bouton) ou erreur d'un champ (affichée sous celui-ci).
-  const [error, setError] = useState<{ message: string; field: string | null } | null>(null);
+  // Erreur générale (affichée au-dessus du bouton) et erreurs des champs (sous chacun d'eux).
+  const [error, setError] = useState<{
+    message: string | null;
+    fields: Record<string, string>;
+  } | null>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const [reference, setReference] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -72,11 +97,13 @@ export function BrokerageRequestForm({
   // Attendre la fin de l'envoi : un champ encore désactivé ne peut pas recevoir le focus.
   useEffect(() => {
     if (!error || pending) return;
-    const target = error.field ? document.getElementById(FIELD_IDS[error.field]) : errorRef.current;
+    // Premier champ fautif dans l'ordre du formulaire, sinon le message général.
+    const first = Object.keys(FIELD_IDS).find((name) => name in error.fields);
+    const target = first ? document.getElementById(FIELD_IDS[first]) : errorRef.current;
     target?.scrollIntoView({ block: "center", behavior: "smooth" });
     target?.focus({ preventScroll: true });
   }, [error, pending]);
-  const fieldError = (name: string) => (error?.field === name ? error.message : undefined);
+  const fieldError = (name: string) => error?.fields[name];
 
   if (reference) {
     return (
@@ -119,25 +146,33 @@ export function BrokerageRequestForm({
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         const get = (k: string) => String(data.get(k) ?? "");
+        const input: BrokerageRequestInput = {
+          firstName: get("firstName"),
+          lastName: get("lastName"),
+          phone: get("phone"),
+          email: get("email"),
+          criteria: criteriaFromForm(data),
+          website: get("website"),
+          elapsedMs: Math.round(performance.now() - mountedAt.current),
+          captchaToken: token.current,
+        };
+        const invalid = validateBrokerageRequest(input);
+        if (Object.keys(invalid).length > 0) {
+          setError({ message: null, fields: invalid });
+          return;
+        }
         setError(null);
         startTransition(async () => {
-          const res = await callAction(() =>
-            submitBrokerageRequest({
-              firstName: get("firstName"),
-              lastName: get("lastName"),
-              phone: get("phone"),
-              email: get("email"),
-              criteria: criteriaFromForm(data),
-              website: get("website"),
-              elapsedMs: Math.round(performance.now() - mountedAt.current),
-              captchaToken: token.current,
-            }),
-          );
+          const res = await callAction(() => submitBrokerageRequest(input));
           setCaptchaReset((n) => n + 1);
           if (res.ok) setReference(res.reference);
           else {
             const field = "field" in res && res.field && res.field in FIELD_IDS ? res.field : null;
-            setError({ message: res.error, field });
+            setError(
+              field
+                ? { message: null, fields: { [field]: res.error } }
+                : { message: res.error, fields: {} },
+            );
           }
         });
       }}
@@ -201,7 +236,7 @@ export function BrokerageRequestForm({
           idPrefix="crt"
           countries={countries}
           defaults={{ kind }}
-          errors={error?.field ? { [error.field]: error.message } : undefined}
+          errors={error?.fields}
         />
 
         {/* Champ piège (FA-188) : invisible pour les visiteurs, rempli par les robots. */}
@@ -219,7 +254,7 @@ export function BrokerageRequestForm({
           </a>
           .
         </p>
-        {error && !error.field ? (
+        {error?.message ? (
           <FormMessage tone="error" ref={errorRef}>
             {error.message}
           </FormMessage>
