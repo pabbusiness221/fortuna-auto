@@ -11,6 +11,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { inviteStaff } from "@/features/accounts/actions";
 import { ROLE_LABELS, STAFF_ROLES } from "@/features/auth/permissions";
 import { inviteStaffSchema, type InviteStaffInput, type InviteStaffOutput } from "@/schemas/auth";
+import { callAction } from "@/lib/call-action";
 
 /** FA-053 : invitation par e-mail ; la personne choisit elle-même son mot de passe. */
 export function InviteStaffForm({ disabled }: { disabled: boolean }) {
@@ -30,7 +31,7 @@ export function InviteStaffForm({ disabled }: { disabled: boolean }) {
   const onSubmit = handleSubmit(() => {
     setResult(null);
     startTransition(async () => {
-      const res = await inviteStaff(getValues());
+      const res = await callAction(() => inviteStaff(getValues()));
       if (res.ok) reset();
       setResult(
         res.ok

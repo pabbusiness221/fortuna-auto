@@ -5,6 +5,7 @@ import { useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { ActionResult } from "@/features/auth/session";
+import { callAction } from "@/lib/call-action";
 
 type Saved = { id: string; name: string };
 
@@ -39,7 +40,7 @@ export function ReferenceInlineAdd({
     }
     setError(null);
     startTransition(async () => {
-      const res = await save(value);
+      const res = await callAction(() => save(value));
       if (res.ok && res.data) {
         onSaved(res.data);
       } else {

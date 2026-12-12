@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import type { ActionResult } from "@/features/auth/session";
+import { callAction } from "@/lib/call-action";
 
 export type Feedback = { tone: "error" | "success"; text: string } | null;
 
@@ -14,7 +15,7 @@ export function useActionFeedback() {
   function run<T>(action: () => Promise<ActionResult<T> | undefined>, onSuccess?: () => void) {
     setFeedback(null);
     startTransition(async () => {
-      const res = await action();
+      const res = await callAction(() => action());
       if (!res) return; // redirection effectuée par l'action
       if (res.ok) {
         onSuccess?.();

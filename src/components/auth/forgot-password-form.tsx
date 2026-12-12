@@ -15,6 +15,7 @@ import {
   type ForgotPasswordInput,
   type ForgotPasswordOutput,
 } from "@/schemas/auth";
+import { callAction } from "@/lib/call-action";
 
 /** FA-047 : demande de lien de réinitialisation. */
 export function ForgotPasswordForm() {
@@ -37,7 +38,7 @@ export function ForgotPasswordForm() {
   const onSubmit = handleSubmit((values) => {
     setResult(null);
     startTransition(async () => {
-      const res = await requestPasswordReset(values);
+      const res = await callAction(() => requestPasswordReset(values));
       setResult(
         res.ok
           ? { tone: "success", text: res.message ?? "Demande envoyée." }

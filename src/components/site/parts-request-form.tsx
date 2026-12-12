@@ -16,6 +16,7 @@ import {
 } from "@/schemas/parts";
 
 import { Turnstile } from "./turnstile";
+import { callAction } from "@/lib/call-action";
 
 const textareaClass =
   "border-input bg-background placeholder:text-muted-foreground min-h-28 w-full rounded-md border px-3 py-2 text-base shadow-xs outline-none md:text-sm focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:border-destructive";
@@ -76,7 +77,7 @@ export function PartsRequestForm({
       setResult(null);
       const values = getValues();
       startTransition(async () => {
-        const res = await submitPartsRequest(values);
+        const res = await callAction(() => submitPartsRequest(values));
         if (res.ok) {
           reset({
             ...values,

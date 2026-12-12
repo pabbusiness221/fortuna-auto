@@ -8,6 +8,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { changeRole, setAccountActive } from "@/features/accounts/actions";
 import type { StaffAccount } from "@/features/accounts/queries";
 import { ROLE_LABELS, STAFF_ROLES } from "@/features/auth/permissions";
+import { callAction } from "@/lib/call-action";
 
 const dateFormat = new Intl.DateTimeFormat("fr-SN", { dateStyle: "medium", timeStyle: "short" });
 
@@ -20,7 +21,7 @@ export function StaffAccountRow({ account, isSelf }: { account: StaffAccount; is
   ) {
     setMessage(null);
     startTransition(async () => {
-      const res = await action();
+      const res = await callAction(() => action());
       setMessage(
         res.ok ? { ok: true, text: res.message ?? "Fait." } : { ok: false, text: res.error },
       );
