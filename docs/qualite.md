@@ -18,6 +18,61 @@
 Les fonctions `private.*` restent exécutables par `anon` parce que les règles RLS les appellent.
 Le schéma `private` n'est pas publié par l'API REST : elles ne sont pas appelables par HTTP.
 
+## Points d'audit acceptés (FA-269) — 12 décembre 2026
+
+Deux constats de l'audit de décembre 2026 sont conservés en l'état, après vérification en
+production. Les revoir si l'une des conditions indiquées change.
+
+### `Access-Control-Allow-Origin: *` sur les pages publiques (audit BUG-011)
+
+- **Constat** : Vercel ajoute cet en-tête aux réponses servies depuis son cache (pages pré-rendues,
+  `sitemap.xml`, réponses 404). Il n'est pas émis par le code du site et sa présence varie selon
+  l'état du cache : une même page peut l'avoir ou non d'un chargement à l'autre. Il est absent des
+  redirections de `/admin` et `/compte`.
+- **Pourquoi c'est sans risque** :
+  - un autre site peut seulement lire le HTML public, que n'importe qui obtient déjà en ouvrant la
+    page ;
+  - `Access-Control-Allow-Credentials` n'est jamais envoyé : avec `*`, le navigateur refuse de
+    transmettre les cookies d'une requête venant d'un autre site. Aucune page de compte ou
+    d'administration n'est donc lisible ainsi ;
+  - la requête de contrôle préalable (`OPTIONS`) n'autorise que `GET`, `HEAD` et `OPTIONS` : un
+    autre site ne peut pas déclencher les envois de formulaires (actions serveur).
+- **Décision** : conservé, pas de neutralisation dans `headers()` (on ne sait pas si un en-tête
+  déclaré par Next.js l'emporterait sur celui du cache de Vercel : non testé).
+- **À revoir si** : une route renvoie un jour des données personnelles sans session (lien signé,
+  export), ou si `Access-Control-Allow-Credentials` apparaît dans les en-têtes.
+- **Vérification** :
+
+  ```sh
+  curl -sI -H "Origin: https://exemple-tiers.test" https://<domaine>/vehicules | grep -i access-control
+  ```
+
+  Attendu : au plus `Access-Control-Allow-Origin: *`, jamais `Access-Control-Allow-Credentials`.
+
+### `'unsafe-inline'` dans `script-src` (audit BUG-012)
+
+- **Constat** : la CSP autorise les scripts en ligne, ce qui affaiblit la protection contre
+  l'injection de script (XSS).
+- **Pourquoi** : Next.js écrit des scripts en ligne pour l'hydratation. Un nonce imposerait le
+  rendu dynamique de chaque page et casserait le pré-rendu partiel (`cacheComponents`) ; une
+  empreinte (`sha256-…`) est impossible, car le contenu de ces scripts change avec chaque page.
+  Voir `src/lib/security-headers.ts`.
+- **Protections en place** :
+  - React échappe tout texte affiché ;
+  - une seule injection de HTML brut dans le site : les données structurées JSON-LD
+    (`src/components/seo/json-ld.tsx`), échappées par `serializeJsonLd` (`<`, `>`, `&`, U+2028,
+    U+2029), qui ne peuvent donc pas fermer la balise `<script>` ;
+  - aucun script tiers : seule l'origine de Cloudflare Turnstile est ouverte, et seulement quand sa
+    clé est configurée ;
+  - le reste de la CSP limite les dégâts d'une injection : `object-src 'none'`,
+    `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`, `connect-src` limité au
+    site et à Supabase ;
+  - la CSP est figée par `tests/unit/securite-entetes.test.ts`.
+- **Décision** : conservé (choix documenté depuis FA-164).
+- **À revoir si** : un script tiers est ajouté, si du HTML saisi par l'équipe ou les clients est
+  affiché tel quel (`dangerouslySetInnerHTML`, Markdown converti en HTML), ou si Next.js permet un
+  nonce compatible avec le pré-rendu partiel.
+
 ## Performances (FA-163) — mesure de référence
 
 Mesures faites sur le build de production (`next start`), JavaScript compressé (gzip) chargé à la
