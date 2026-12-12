@@ -33,6 +33,12 @@ Messages d'erreur génériques : on ne révèle jamais si une adresse possède u
   désactivé ou un rôle retiré prend effet immédiatement, et `private.app_role()` renvoie `null`
   pour un compte désactivé, ce qui coupe toute la RLS.
 - La désactivation bloque aussi la connexion dans Supabase Auth (`ban_duration`).
+- Session validée par Supabase Auth à chaque requête connectée (`getUser`, FA-276) : une
+  session fermée (déconnexion, suppression) est refusée dès la requête suivante, même si ses
+  cookies ont été copiés sur un autre appareil. Le proxy, lui, ne fait qu'un contrôle optimiste
+  du jeton (`getClaims`). Limite : un jeton copié reste accepté par l'API Supabase elle-même
+  (PostgREST) jusqu'à son expiration ; seule une durée de jeton plus courte, dans le tableau de
+  bord Supabase, réduirait cette fenêtre.
 - Durée maximale et expiration après inactivité (`auth.sessions.timebox` / `inactivity_timeout`) :
   disponibles sur le plan payant Supabase. Valeurs proposées : 7 jours / 8 heures, à activer
   lors de la souscription (FA-176).

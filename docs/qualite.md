@@ -115,6 +115,23 @@ page ne peut plus qu'ajouter un `noindex` (documentation Next.js, « Status code
   12 pages existantes en 200, navigation interne et redirection d'une ancienne adresse intactes.
 - Test : `tests/unit/fiche-inexistante-404.test.ts`.
 
+## Session fermée refusée aussitôt (FA-276) — 12 décembre 2026
+
+Audit BUG-017 : une session supprimée ou fermée restait acceptée jusqu'à l'expiration du jeton
+d'accès (1 h au plus), car `getCurrentUser` ne vérifiait que la signature du jeton
+(`getClaims`). Cas concret : des cookies copiés sur un autre appareil restaient valables après la
+déconnexion de leur propriétaire.
+
+- `getCurrentUser` valide désormais la session auprès de Supabase Auth (`getUser`) : pages, Server
+  Actions et routes protégées refusent une session fermée dès la requête suivante.
+- Coût : un appel à Supabase Auth par requête connectée (une seule par requête, mémorisée) ; aucun
+  pour un visiteur sans session.
+- Limite : l'API Supabase (PostgREST) accepte encore un jeton copié jusqu'à son expiration.
+- Vérifié en local : session supprimée (personnel et client) et cookies copiés puis déconnectés
+  sur l'appareil d'origine : accès coupé à la requête suivante ; navigation normale inchangée ;
+  connexion, mot de passe oublié et désactivation d'un compte toujours conformes.
+- Test : `tests/unit/session-revoquee.test.ts`.
+
 ## Performances (FA-163) — mesure de référence
 
 Mesures faites sur le build de production (`next start`), JavaScript compressé (gzip) chargé à la
