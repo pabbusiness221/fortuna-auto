@@ -323,12 +323,16 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
 
 function DetailSkeleton() {
   return (
-    <div aria-hidden className="container-page grid gap-10 py-10 lg:grid-cols-[3fr_2fr]">
-      <div className="bg-brand-gray-light aspect-4/3 animate-pulse rounded-xl" />
-      <div className="grid content-start gap-4">
-        <div className="bg-brand-gray-light h-8 w-2/3 animate-pulse rounded" />
-        <div className="bg-brand-gray-light h-6 w-1/3 animate-pulse rounded" />
-        <div className="bg-brand-gray-light h-12 animate-pulse rounded" />
+    // Hauteur d'écran réservée : le pied de page reste sous la ligne de flottaison pendant le
+    // chargement (audit BUG-005, FA-264).
+    <div className="min-h-svh">
+      <div aria-hidden className="container-page grid gap-10 py-10 lg:grid-cols-[3fr_2fr]">
+        <div className="bg-brand-gray-light aspect-4/3 animate-pulse rounded-xl" />
+        <div className="grid content-start gap-4">
+          <div className="bg-brand-gray-light h-8 w-2/3 animate-pulse rounded" />
+          <div className="bg-brand-gray-light h-6 w-1/3 animate-pulse rounded" />
+          <div className="bg-brand-gray-light h-12 animate-pulse rounded" />
+        </div>
       </div>
     </div>
   );

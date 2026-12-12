@@ -27,8 +27,9 @@ export async function SiteFooter({
 }) {
   const year = await currentYear();
 
+  // Rendu différé hors écran (audit BUG-008, FA-265).
   return (
-    <footer className="dark bg-brand-black border-t border-white/10 text-white">
+    <footer className="dark bg-brand-black render-later border-t border-white/10 text-white">
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         {/* Logo complet officiel : fond clair obligatoire, d'où la carte blanche. */}
         <div>
