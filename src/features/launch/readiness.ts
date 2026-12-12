@@ -238,7 +238,7 @@ export function evaluateReadiness(data: LaunchData, config: ServerConfig): Readi
           label: "Mention fiscale des factures (régime de TVA)",
           status: recommended(filled(s.invoiceTaxMention)),
           tickets: "FA-206, FA-207",
-          hint: "À définir avec un comptable ; les factures restent émises sans elle.",
+          hint: "À définir avec un comptable ; sans elle, aucune facture n'est émise.",
           href: billing,
         },
         {
