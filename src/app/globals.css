@@ -5,26 +5,25 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Palette officielle AXIS AUTO (section 1.2, FA-013), alignée sur la maquette de
- * référence (FA-235) : noir, or en dégradé, fonds clairs légèrement chauds.
+ * Palette officielle AXIS AUTO (section 1.2, FA-013). FA-280 : l'or est de nouveau exactement
+ * celui du logo, en aplat (plus de dégradé ni de halo), sur blanc, noir et gris acier.
  * L'or est un ACCENT : il ne doit jamais devenir la couleur dominante des surfaces.
  * Utilisation : bg-brand-black, text-brand-gold, bg-brand-champagne, bg-brand-gray-light...
  */
 @theme {
   --color-brand-black: #111111;
-  --color-brand-gold: #d3ac41;
-  --color-brand-champagne: #e3c566;
+  --color-brand-gold: #c99a32;
+  --color-brand-champagne: #d8b66a;
   --color-brand-white: #ffffff;
-  --color-brand-gray-light: #f4f3f0;
+  --color-brand-gray-light: #f0f2f3;
   --color-brand-gray-dark: #292929;
   /* Or assombri, réservé aux petits textes et icônes dorés sur fond clair (contraste AA). */
-  --color-brand-gold-deep: #8a6000;
+  --color-brand-gold-deep: #7d5f1c;
 
-  /* Typographies (FA-014, FA-235) : Playfair Display pour les titres, Inter pour les textes. */
-  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
-  /* FA-238 : Playfair dessine par défaut des chiffres « elzéviriens » (3, 4, 5, 7, 9 sous la
-     ligne). On force les chiffres alignés pour des prix et numéros lisibles. */
-  --font-display--font-feature-settings: "lnum" 1;
+  /* Typographie (FA-014, FA-280) : Archivo, la police du logotype, pour tout le site. Les titres
+     l'emploient élargie, comme le logo (voir `.font-display` plus bas), les textes en largeur
+     normale. */
+  --font-display: var(--font-archivo), "Arial Black", Arial, sans-serif;
   --font-script: var(--font-great-vibes), cursive;
 
   /* Espacements de mise en page (FA-015) : marges latérales et rythme vertical. */
@@ -38,7 +37,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter), system-ui, Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-archivo), system-ui, Arial, Helvetica, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -79,47 +78,47 @@
 
 :root {
   --radius: 0.5rem;
-  /* Variables shadcn/ui alignées sur la palette de marque (FA-235). */
+  /* Largeur des titres et forme des boutons : le site public reprend la lettre large et la plaque
+     arrondie du logo ; l'administration et les documents gardent une forme compacte (FA-280). */
+  --display-width: 120%;
+  --button-radius: 999px;
+  /* Variables shadcn/ui alignées sur la palette de marque. */
   --background: #ffffff;
   --foreground: #111111;
   --card: #ffffff;
   --card-foreground: #111111;
   --popover: #ffffff;
   --popover-foreground: #111111;
-  /* Boutons principaux : noir sur texte blanc ; l'or en dégradé reste un accent. */
+  /* Boutons principaux : noir, texte blanc ; l'or reste un accent. */
   --primary: #111111;
   --primary-foreground: #fcfcfc;
-  --secondary: #f8f5ee;
+  --secondary: #f0f2f3;
   --secondary-foreground: #111111;
-  --muted: #f4f3f0;
-  --muted-foreground: #5d5d5d;
-  --accent: #f8eed5;
+  --muted: #f0f2f3;
+  --muted-foreground: #55595c;
+  --accent: #f3ead6;
   --accent-foreground: #111111;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #e4e1da;
-  --input: #e4e1da;
-  --ring: #d3ac41;
-  --chart-1: #d3ac41;
+  /* 5,7:1 sur le fond rosé des messages d'erreur (4,36:1 avec la teinte d'origine). */
+  --destructive: #c4000a;
+  --border: #dcdfe1;
+  --input: #c9cdd0;
+  --ring: #c99a32;
+  --chart-1: #c99a32;
   --chart-2: #292929;
-  --chart-3: #e3c566;
+  --chart-3: #d8b66a;
   --chart-4: #8a8a86;
   --chart-5: #111111;
   --sidebar: #111111;
   --sidebar-foreground: #ffffff;
-  --sidebar-primary: #d3ac41;
+  --sidebar-primary: #c99a32;
   --sidebar-primary-foreground: #111111;
   --sidebar-accent: #292929;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #292929;
-  --sidebar-ring: #d3ac41;
-  /* Or en dégradé (boutons d'appel, logotype) et halo doré des cartes au survol. */
-  --gradient-gold: linear-gradient(135deg, #e3c566, #d3ac41 45%, #ac7d1b);
-  /* Texte doré sur fond clair : dégradé assombri, contraste 3:1 pour les grands titres. */
-  --gradient-gold-text: linear-gradient(135deg, #b08a2a, #a97e2c 45%, #8a6000);
-  --shadow-gold: 0 12px 32px -12px color-mix(in oklab, #d3ac41 55%, transparent);
+  --sidebar-ring: #c99a32;
 }
 
-/* Surfaces sombres (bandeaux de titre, pied de page) : ajouter la classe .dark sur le conteneur. */
+/* Surfaces sombres (carte des importations, contact, pied de page) : ajouter la classe .dark sur le conteneur. */
 .dark {
   --background: #111111;
   --foreground: #ffffff;
@@ -127,7 +126,7 @@
   --card-foreground: #ffffff;
   --popover: #1c1c1c;
   --popover-foreground: #ffffff;
-  --primary: #d3ac41;
+  --primary: #c99a32;
   --primary-foreground: #111111;
   --secondary: #292929;
   --secondary-foreground: #ffffff;
@@ -138,8 +137,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: rgb(255 255 255 / 12%);
   --input: rgb(255 255 255 / 18%);
-  --ring: #d3ac41;
-  --gradient-gold-text: var(--gradient-gold);
+  --ring: #c99a32;
 }
 
 @layer base {
@@ -148,7 +146,27 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Archivo a des espaces étroites : un peu d'air entre les mots et dans les numéros. */
+    word-spacing: 0.06em;
   }
+}
+
+/* Titres (FA-280) : Archivo élargi, comme les lettres du logo. */
+@layer components {
+  .font-display {
+    font-stretch: var(--display-width);
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Administration : titres et boutons compacts, y compris dans les fenêtres ouvertes sur <body>. */
+.admin {
+  --display-width: 100%;
+  --button-radius: 0.5rem;
+}
+body:has(.admin) {
+  --display-width: 100%;
+  --button-radius: 0.5rem;
 }
 
 /* Conteneur de page : largeur maximale et marges latérales responsives (FA-015, FA-018). */
@@ -162,53 +180,23 @@
   }
 }
 
+/*
+ * Photo de l'accueil sur téléphone et tablette (FA-280). Le bas de la voiture est aux trois quarts
+ * de la photo ; dessous, il ne reste que la route, où se pose le titre. La hauteur est calculée pour
+ * que l'en-tête, la photo, le titre et les boutons tiennent dans la partie visible de l'écran, barre
+ * d'adresse comprise, et que le haut de la recherche dépasse pour inviter à défiler (24,5 rem en
+ * tout, hors photo).
+ */
+@utility hero-photo {
+  --photo: clamp(18rem, calc((100svh - 24.5rem) / 0.76), 35rem);
+}
+
 /* Rythme vertical d'une section (FA-015). */
 @utility section-y {
   padding-block: var(--spacing-section);
   @media (width >= 48rem) {
     padding-block: var(--spacing-section-lg);
   }
-}
-
-/* Or en dégradé (FA-235) : fond des boutons d'appel, texte des mots mis en avant. */
-@utility bg-gold-gradient {
-  background-image: var(--gradient-gold);
-}
-@utility text-gold-gradient {
-  background-image: var(--gradient-gold-text);
-  background-clip: text;
-  color: transparent;
-}
-@utility shadow-gold {
-  box-shadow: var(--shadow-gold);
-}
-
-/* Mouvement : sobre et court, jamais décoratif en boucle. Tout est coupé si l'utilisateur a
-   demandé à réduire les animations. Sans JavaScript, rien n'est masqué (classe posée par
-   ScrollReveal). */
-@keyframes rise {
-  from {
-    opacity: 0.01;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes settle {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-
-/* Apparition échelonnée : `[--step:N]` décale de N × 90 ms. */
-@utility animate-rise {
-  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--step, 0) * 90ms);
 }
 
 /* Rendu différé (audit BUG-008, FA-265) : une section hors écran n'est mise en page et peinte
@@ -223,32 +211,22 @@
   }
 }
 
-/* Photo de bandeau : léger recul de caméra à l'arrivée. */
-@utility animate-settle {
-  animation: settle 12s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+/* Mouvement (FA-280) : un seul moment animé, les routes de la carte qui rejoignent Dakar quand elle
+   arrive à l'écran. Rien n'est masqué sans JavaScript (classe posée par ScrollReveal) ni si
+   l'utilisateur a demandé à réduire les animations. */
+.reveal-ready [data-reveal] .map-route {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
-
-.reveal-ready [data-reveal] {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.7s ease,
-    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: calc(var(--step, 0) * 80ms);
-}
-.reveal-ready [data-reveal][data-revealed] {
-  opacity: 1;
-  transform: none;
+.reveal-ready [data-reveal][data-revealed] .map-route {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.3, 0.1, 0.2, 1);
+  transition-delay: calc(var(--step, 0) * 220ms + 200ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise,
-  .animate-settle {
-    animation: none;
-  }
-  .reveal-ready [data-reveal] {
-    opacity: 1;
-    transform: none;
+  .reveal-ready [data-reveal] .map-route {
+    stroke-dashoffset: 0;
     transition: none;
   }
 }

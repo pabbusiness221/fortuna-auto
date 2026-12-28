@@ -38,7 +38,7 @@ export default function ReservationPage({ params }: PageProps<"/reservation/[slu
   return (
     <div className="container-page py-10 lg:py-14">
       {/* Hauteur d'écran réservée pendant le chargement (audit BUG-005, FA-264). */}
-      <Suspense fallback={<div className="bg-muted min-h-svh animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-muted min-h-svh animate-pulse rounded-md" />}>
         <ReservationContent params={params} />
       </Suspense>
     </div>
@@ -74,7 +74,7 @@ async function ReservationContent({
       >
         <ArrowLeft aria-hidden className="size-4" /> Retour à la fiche du véhicule
       </Link>
-      <h1 className="font-display text-brand-black text-3xl font-bold tracking-tight sm:text-4xl">
+      <h1 className="font-display text-brand-black text-3xl font-semibold tracking-tight sm:text-4xl">
         Réserver ce véhicule
       </h1>
       {/* grid-cols-1 : colonne bornée à la largeur de l'écran sur mobile (audit BUG-004, FA-262). */}
@@ -88,17 +88,18 @@ async function ReservationContent({
 
 function VehicleSummary({ vehicle, title }: { vehicle: PublicVehicle; title: string }) {
   return (
-    <aside className="flex flex-col gap-4 self-start rounded-2xl border bg-white p-4">
+    <aside className="flex flex-col gap-5 self-start lg:sticky lg:top-24">
       <Image
         src={vehicleImageUrl(vehicle.cover_image_path)}
         alt={vehicle.cover_image_alt ?? title}
         width={640}
         height={420}
-        unoptimized
-        className="bg-muted aspect-[3/2] w-full rounded-xl object-cover"
+        sizes="(max-width: 1024px) 100vw, 40vw"
+        loading="eager"
+        className="bg-muted aspect-[3/2] w-full rounded-sm object-cover"
       />
       <div>
-        <p className="text-brand-black text-lg font-bold">{title}</p>
+        <p className="font-display text-brand-black text-2xl font-semibold">{title}</p>
         <p className="text-brand-gray-dark/70 text-sm">Réf. {vehicle.reference}</p>
       </div>
       <Price
@@ -134,7 +135,7 @@ async function ReservationPanel({
 
   if (!quote || quote.status !== "open" || quote.depositMinor === null) {
     return (
-      <div className="bg-brand-gray-light self-start rounded-2xl p-6 text-sm leading-relaxed">
+      <div className="bg-brand-gray-light self-start rounded-md p-6 text-sm leading-relaxed">
         {quote?.status === "unavailable" ? (
           <p>Ce véhicule n&apos;est plus disponible à la réservation.</p>
         ) : (
@@ -156,13 +157,15 @@ async function ReservationPanel({
 
   return (
     <div className="grid content-start gap-6">
-      <section aria-labelledby="acompte" className="bg-brand-black rounded-2xl p-6 text-white">
-        <h2 id="acompte" className="text-brand-gold text-sm font-semibold tracking-wide uppercase">
+      <section aria-labelledby="acompte" className="bg-brand-black rounded-md p-6 text-white">
+        <h2 id="acompte" className="font-display text-brand-gold text-xl font-semibold">
           Acompte de réservation
         </h2>
         {/* Montant insécable (espaces fines) : taille réduite sur mobile, coupure en dernier recours. */}
-        <p className="mt-1 text-2xl font-black [overflow-wrap:anywhere] sm:text-3xl">{deposit}</p>
-        <p className="mt-3 text-sm text-white/80">
+        <p className="font-display mt-2 text-3xl font-semibold [overflow-wrap:anywhere] sm:text-4xl">
+          {deposit}
+        </p>
+        <p className="mt-3 text-white/80">
           Votre demande est d&apos;abord vérifiée par notre équipe, qui vous communique les
           modalités de paiement. Le véhicule vous est réservé dès que l&apos;acompte est confirmé
           {quote.validityHours ? `, pour ${formatHours(quote.validityHours)}` : ""}.
@@ -170,7 +173,7 @@ async function ReservationPanel({
       </section>
 
       {settings.cancellationTerms || settings.refundTerms ? (
-        <section className="rounded-2xl border bg-white p-6 text-sm leading-relaxed">
+        <section className="bg-brand-gray-light rounded-md p-6 leading-relaxed">
           {settings.cancellationTerms ? (
             <>
               <h2 className="font-semibold">Annulation</h2>
@@ -186,7 +189,7 @@ async function ReservationPanel({
         </section>
       ) : null}
 
-      <div className="rounded-2xl border bg-white p-6">
+      <div>
         <ReservationForm
           vehicleId={vehicle.id}
           depositLabel={deposit}

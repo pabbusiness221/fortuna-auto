@@ -20,10 +20,7 @@ export function FilterPanel({
   }, []);
 
   return (
-    <details
-      ref={ref}
-      className="group rounded-xl border border-black/10 bg-white shadow-xs lg:sticky lg:top-24"
-    >
+    <details ref={ref} className="group bg-brand-gray-light rounded-md lg:sticky lg:top-24">
       <summary className="text-brand-black flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
         <span className="inline-flex items-center gap-2">
           <SlidersHorizontal className="size-4" aria-hidden />
@@ -41,7 +38,7 @@ export function FilterPanel({
           Masquer
         </span>
       </summary>
-      <div className="border-t border-black/5 px-5 py-5">{children}</div>
+      <div className="px-5 pt-1 pb-6">{children}</div>
     </details>
   );
 }

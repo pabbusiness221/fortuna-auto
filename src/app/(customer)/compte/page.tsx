@@ -47,14 +47,14 @@ import { formatSenegalDisplay } from "@/utils/phone";
  */
 export default function AccountPage() {
   return (
-    <Suspense fallback={<div className="bg-muted h-64 animate-pulse rounded-2xl" />}>
+    <Suspense fallback={<div className="bg-muted h-64 animate-pulse rounded-md" />}>
       <AccountContent />
     </Suspense>
   );
 }
 
 const ROW =
-  "hover:border-brand-gold focus-visible:ring-ring/50 grid gap-2 rounded-xl border bg-white p-4 outline-none transition-colors focus-visible:ring-[3px] sm:grid-cols-[1fr_auto] sm:items-center";
+  "hover:border-brand-gold focus-visible:ring-ring/50 grid gap-2 rounded-md border bg-white p-4 outline-none transition-colors focus-visible:ring-[3px] sm:grid-cols-[1fr_auto] sm:items-center";
 const META = "text-brand-gray-dark/70 text-xs";
 
 const QUICK_ACTIONS: { href: string; icon: LucideIcon; title: string; text: string }[] = [
@@ -114,10 +114,7 @@ async function AccountContent() {
   return (
     <div className="grid gap-8">
       <header>
-        <p className="text-brand-gold-deep text-xs font-bold tracking-[0.2em] uppercase">
-          Mon espace
-        </p>
-        <h1 className="font-display text-brand-black mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+        <h1 className="font-display text-brand-black text-3xl font-semibold tracking-tight sm:text-4xl">
           {customer ? `Bonjour ${customer.first_name}` : "Bienvenue dans votre espace"}
         </h1>
         <p className="text-brand-gray-dark/70 mt-2 text-sm">
@@ -136,7 +133,7 @@ async function AccountContent() {
               const body = (
                 <>
                   <Icon className="text-brand-gold-deep size-5" aria-hidden />
-                  <span className="font-display text-brand-black mt-3 block text-3xl font-bold tabular-nums">
+                  <span className="font-display text-brand-black mt-3 block text-3xl font-semibold tabular-nums">
                     {count}
                   </span>
                   <span className="text-brand-gray-dark/80 text-sm">{label}</span>
@@ -147,12 +144,12 @@ async function AccountContent() {
                   {count > 0 ? (
                     <a
                       href={`#${id}`}
-                      className="hover:border-brand-gold focus-visible:ring-ring/50 block h-full rounded-2xl border bg-white p-4 transition-colors outline-none focus-visible:ring-[3px]"
+                      className="hover:border-brand-gold focus-visible:ring-ring/50 block h-full rounded-md border bg-white p-4 transition-colors outline-none focus-visible:ring-[3px]"
                     >
                       {body}
                     </a>
                   ) : (
-                    <div className="h-full rounded-2xl border bg-white/60 p-4">{body}</div>
+                    <div className="h-full rounded-md border bg-white/60 p-4">{body}</div>
                   )}
                 </li>
               );
@@ -236,7 +233,7 @@ async function AccountContent() {
                   return (
                     <li
                       key={s.id}
-                      className="grid gap-2 rounded-xl border bg-white p-4 sm:grid-cols-[1fr_auto] sm:items-center"
+                      className="grid gap-2 rounded-md border bg-white p-4 sm:grid-cols-[1fr_auto] sm:items-center"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-semibold">{s.vehicle_label ?? "Véhicule"}</p>
@@ -348,7 +345,7 @@ async function AccountContent() {
         </div>
 
         <aside aria-label="Mon compte et aide" className="grid gap-4">
-          <div className="rounded-2xl border bg-white p-5">
+          <div className="rounded-md border bg-white p-5">
             <div className="flex items-center gap-3">
               <span className="bg-brand-gray-light text-brand-gold-deep flex size-10 shrink-0 items-center justify-center rounded-full">
                 <UserRound className="size-5" aria-hidden />
@@ -391,7 +388,7 @@ async function AccountContent() {
             )}
           </div>
 
-          <div className="rounded-2xl border bg-white p-5">
+          <div className="rounded-md border bg-white p-5">
             <h2 className="text-brand-black font-bold">Une demande faite sans compte ?</h2>
             <p className="text-brand-gray-dark/80 mt-2 mb-4 text-sm">
               Retrouvez les demandes envoyées avec votre adresse e-mail et rattachez-les à votre
@@ -400,7 +397,7 @@ async function AccountContent() {
             <ClaimRecordsButton />
           </div>
 
-          <div className="bg-brand-black rounded-2xl p-5 text-white">
+          <div className="bg-brand-black rounded-md p-5 text-white">
             <h2 className="font-bold">Besoin d&apos;aide ?</h2>
             <p className="mt-2 text-sm text-white/70">
               Un conseiller répond à vos questions sur vos réservations et vos dossiers.
@@ -445,7 +442,7 @@ function QuickActions() {
         <li key={href}>
           <Link
             href={href}
-            className="group hover:border-brand-gold focus-visible:ring-ring/50 flex h-full flex-col rounded-2xl border bg-white p-5 transition-colors outline-none focus-visible:ring-[3px]"
+            className="group hover:border-brand-gold focus-visible:ring-ring/50 flex h-full flex-col rounded-md border bg-white p-5 transition-colors outline-none focus-visible:ring-[3px]"
           >
             <Icon className="text-brand-gold-deep size-6" aria-hidden />
             <span className="text-brand-black mt-3 font-semibold">{title}</span>

@@ -30,7 +30,6 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
     <>
       <BreadcrumbJsonLd items={[{ name: "Contact", path: "/contact" }]} />
       <PageHero
-        eyebrow="Contact"
         title="Parlons de votre projet"
         intro="WhatsApp et téléphone sont les moyens les plus rapides de nous joindre. Vous pouvez aussi nous écrire ci-dessous."
       />
@@ -38,18 +37,18 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
       <Section>
         <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
           <div>
-            <h2 className="font-display text-brand-black text-2xl font-bold">Nous écrire</h2>
+            <h2 className="font-display text-brand-black text-2xl font-semibold">Nous écrire</h2>
             <div className="mt-6">
               <Suspense
-                fallback={<div className="bg-brand-gray-light h-96 animate-pulse rounded-xl" />}
+                fallback={<div className="bg-brand-gray-light h-96 animate-pulse rounded-md" />}
               >
                 <ContactFormWithSubject searchParams={searchParams} />
               </Suspense>
             </div>
           </div>
           <aside className="flex flex-col gap-6">
-            <div className="bg-brand-gray-light rounded-2xl p-6">
-              <h2 className="font-display text-brand-black text-xl font-bold">
+            <div className="bg-brand-gray-light rounded-md p-6 sm:p-8">
+              <h2 className="font-display text-brand-black text-xl font-semibold">
                 Nous joindre directement
               </h2>
               <ContactButtons
@@ -75,11 +74,10 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
       <Section
         id="retrait"
         tone="muted"
-        eyebrow="Remise du véhicule"
         title="Retrait au point de vente"
         intro="Votre véhicule vous est remis au point de vente. Aucune livraison à domicile n'est proposée pour le moment."
       >
-        <dl className="grid gap-6 md:grid-cols-2">
+        <dl className="grid gap-x-12 gap-y-10 md:grid-cols-2">
           <InfoBlock icon={<MapPin aria-hidden />} title="Adresse du point de vente">
             <ToComplete value={settings.address} />
           </InfoBlock>
@@ -123,12 +121,12 @@ function InfoBlock({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl bg-white p-6 shadow-xs">
-      <dt className="text-brand-black [&_svg]:text-brand-gold-deep flex items-center gap-2 font-semibold [&_svg]:size-5">
+    <div>
+      <dt className="text-brand-black [&_svg]:text-brand-gold-deep flex items-center gap-2 text-xl font-semibold [&_svg]:size-6">
         {icon}
         {title}
       </dt>
-      <dd className="text-brand-gray-dark/80 mt-2">{children}</dd>
+      <dd className="text-muted-foreground mt-2 max-w-prose text-lg">{children}</dd>
     </div>
   );
 }

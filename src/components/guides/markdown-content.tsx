@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import type { Block, Inline } from "@/features/guides/markdown";
+import { frenchSpaces } from "@/utils/typography";
 
 /** Rendu des blocs d'un article (FA-214) : éléments React uniquement, aucun HTML injecté. */
 export function MarkdownContent({ blocks }: { blocks: Block[] }) {
@@ -13,17 +14,17 @@ export function MarkdownContent({ blocks }: { blocks: Block[] }) {
               <h2
                 key={i}
                 id={block.id}
-                className="font-display text-brand-black scroll-mt-28 pt-6 text-2xl font-bold"
+                className="font-display text-brand-black scroll-mt-28 pt-6 text-2xl font-semibold"
               >
-                {block.text}
+                {frenchSpaces(block.text)}
               </h2>
             ) : (
               <h3
                 key={i}
                 id={block.id}
-                className="font-display text-brand-black scroll-mt-28 pt-2 text-xl font-bold"
+                className="font-display text-brand-black scroll-mt-28 pt-2 text-xl font-semibold"
               >
-                {block.text}
+                {frenchSpaces(block.text)}
               </h3>
             );
           case "paragraph":
@@ -58,7 +59,7 @@ function InlineContent({ content }: { content: Inline[] }) {
     if (part.type === "strong") {
       return (
         <strong key={i} className="text-brand-black font-semibold">
-          {part.text}
+          {frenchSpaces(part.text)}
         </strong>
       );
     }
@@ -66,14 +67,14 @@ function InlineContent({ content }: { content: Inline[] }) {
       const className = "text-brand-gold-deep font-semibold underline underline-offset-2";
       return part.href.startsWith("/") ? (
         <Link key={i} href={part.href} className={className}>
-          {part.text}
+          {frenchSpaces(part.text)}
         </Link>
       ) : (
         <a key={i} href={part.href} className={className} rel="noopener noreferrer">
-          {part.text}
+          {frenchSpaces(part.text)}
         </a>
       );
     }
-    return part.text;
+    return frenchSpaces(part.text);
   });
 }

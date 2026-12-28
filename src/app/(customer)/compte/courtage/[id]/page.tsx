@@ -31,7 +31,7 @@ export default function MyBrokeragePage({ params }: PageProps<"/compte/courtage/
           ← Mon espace
         </Link>
       </p>
-      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-md" />}>
         <BrokerageContent params={params} />
       </Suspense>
     </div>
@@ -50,7 +50,7 @@ async function BrokerageContent({ params }: Pick<PageProps<"/compte/courtage/[id
     <>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-brand-black text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-brand-black text-2xl font-semibold tracking-tight sm:text-3xl">
             {[r.brand, r.model].filter(Boolean).join(" ") ||
               (r.kind === "import" ? "Importation de véhicule" : "Recherche de véhicule")}
           </h1>

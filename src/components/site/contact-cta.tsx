@@ -22,7 +22,10 @@ export async function ContactCta({
           whatsappMessage={`Bonjour ${settings.companyName}, ${whatsappMessage}`}
           className="md:max-w-xl md:flex-1"
         />
-        <Link href="/contact" className="text-brand-gold font-semibold hover:underline">
+        <Link
+          href="/contact"
+          className="decoration-brand-gold hover:text-brand-champagne font-semibold underline decoration-2 underline-offset-4"
+        >
           Ou écrivez-nous via le formulaire de contact
         </Link>
       </div>

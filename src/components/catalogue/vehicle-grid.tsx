@@ -1,5 +1,3 @@
-import type * as React from "react";
-
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
 import { toVehicleCard } from "@/features/catalogue/card";
 import type { PublicVehicleSummary } from "@/features/catalogue/queries";
@@ -10,6 +8,7 @@ export function VehicleGrid({
   vehicles,
   eagerFirst = false,
   layout = "grid",
+  besideFilters = false,
 }: {
   vehicles: PublicVehicleSummary[];
   /**
@@ -23,12 +22,15 @@ export function VehicleGrid({
    * pour inviter à faire glisser) au lieu de s'empiler sur plusieurs écrans. Grille dès `sm`.
    */
   layout?: "grid" | "carousel";
+  /** Place réduite par le volet des filtres : trois colonnes seulement si la largeur le permet. */
+  besideFilters?: boolean;
 }) {
   const carousel = layout === "carousel";
   return (
     <ul
       className={cn(
-        "grid gap-6 sm:grid-cols-2 lg:grid-cols-3",
+        "grid gap-x-6 gap-y-12 sm:grid-cols-2",
+        besideFilters ? vehicles.length > 2 && "xl:grid-cols-3" : "lg:grid-cols-3",
         carousel &&
           "max-sm:-mx-gutter max-sm:px-gutter max-sm:scroll-px-gutter max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-4 max-sm:overflow-x-auto max-sm:pb-2",
       )}
@@ -38,9 +40,6 @@ export function VehicleGrid({
         return (
           <li
             key={v.id}
-            data-reveal
-            suppressHydrationWarning
-            style={{ "--step": i % 3 } as React.CSSProperties}
             className={cn("flex", carousel && "max-sm:w-[85%] max-sm:shrink-0 max-sm:snap-start")}
           >
             <VehicleCard vehicle={card.data} href={card.href} eager={eagerFirst && i < 3} />

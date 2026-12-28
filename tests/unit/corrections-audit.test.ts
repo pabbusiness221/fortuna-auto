@@ -275,14 +275,15 @@ describe("image de l'accueil (FA-224)", () => {
   });
 });
 
-describe("polices (FA-225)", () => {
+describe("polices (FA-225, FA-280)", () => {
   const layout = readFileSync("src/app/layout.tsx", "utf8");
+  const css = readFileSync("src/app/globals.css", "utf8");
   const call = (name: string) =>
     layout.slice(layout.indexOf(`${name}({`), layout.indexOf("});", layout.indexOf(`${name}({`)));
 
-  it("précharge les polices du premier écran : Playfair Display (titres) et Inter (textes)", () => {
-    expect(call("Playfair_Display")).not.toContain("preload: false");
-    expect(call("Inter")).not.toContain("preload: false");
+  it("précharge Archivo, la police du logotype, avec son axe de largeur", () => {
+    expect(call("Archivo")).not.toContain("preload: false");
+    expect(call("Archivo")).toContain('axes: ["wdth"]');
   });
 
   it("ne précharge pas Great Vibes, réservée au slogan", () => {
@@ -290,18 +291,35 @@ describe("polices (FA-225)", () => {
   });
 
   it("ne charge que le sous-ensemble latin", () => {
-    for (const name of ["Playfair_Display", "Inter", "Great_Vibes"]) {
+    for (const name of ["Archivo", "Great_Vibes"]) {
       expect(call(name)).toContain('subsets: ["latin"]');
     }
   });
 
-  it("ne charge plus les anciennes polices (FA-235)", () => {
-    expect(layout).not.toMatch(/Archivo|Manrope/);
+  it("ne charge plus les polices de l'ancienne maquette", () => {
+    expect(layout).not.toMatch(/Playfair|Inter\(|Manrope/);
   });
 
-  it("affiche des chiffres alignés en Playfair Display, pour les prix et numéros (FA-238)", () => {
+  it("élargit les titres du site, pas ceux de l'administration", () => {
+    expect(css).toContain("font-stretch: var(--display-width)");
+    expect(css).toMatch(/:root \{[^}]*--display-width: 120%/);
+    expect(css).toMatch(/\.admin[^{]*\{[^}]*--display-width: 100%/);
+  });
+});
+
+describe("carte des importations (FA-280)", () => {
+  it("reste légère et sans contenu actif", () => {
+    const map = readFileSync("public/images/carte-dakar.svg", "utf8");
+    expect(map.length).toBeLessThan(20_000);
+    expect(map).not.toMatch(/<script|\son\w+=|href=/i);
+  });
+
+  it("se lit sans l'image et respecte la réduction des animations", () => {
+    const component = readFileSync("src/components/site/import-map.tsx", "utf8");
+    expect(component).toContain('role="img"');
+    expect(component).toMatch(/aria-label=/);
     const css = readFileSync("src/app/globals.css", "utf8");
-    expect(css).toContain('--font-display--font-feature-settings: "lnum" 1;');
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)[^@]*\.map-route/);
   });
 });
 

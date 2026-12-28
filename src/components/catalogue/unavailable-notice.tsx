@@ -10,7 +10,7 @@ export function UnavailableNotice({
   phoneSecondaryE164?: string | null;
 }) {
   return (
-    <div role="status" className="bg-brand-gray-light mx-auto max-w-xl rounded-xl p-8 text-center">
+    <div role="status" className="bg-brand-gray-light mx-auto max-w-xl rounded-md p-8 text-center">
       <p className="text-brand-black font-semibold">Le catalogue est momentanément indisponible.</p>
       <p className="text-brand-gray-dark/80 mt-2 text-sm">
         Réessayez dans quelques instants, ou contactez-nous directement.

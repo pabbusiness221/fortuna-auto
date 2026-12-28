@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Espace client" };
 export default function CustomerAccessPage({ searchParams }: PageProps<"/inscription">) {
   return (
     <>
-      <h1 className="font-display text-2xl font-bold">Espace client</h1>
+      <h1 className="font-display text-2xl font-semibold">Espace client</h1>
       <p className="text-muted-foreground mt-1 mb-6 text-sm">
         Suivez vos réservations et vos demandes. Pas de mot de passe : continuez avec Google ou
         recevez un code par e-mail.

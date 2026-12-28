@@ -181,7 +181,7 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
         <div className="flex flex-col gap-6">
           <header>
             <PartAvailabilityBadge availability={part.availability} />
-            <h1 className="font-display text-brand-black mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+            <h1 className="font-display text-brand-black mt-3 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
               {part.name}
             </h1>
             <p className="text-brand-gray-dark/80 mt-1 text-lg">
@@ -193,7 +193,7 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
           </header>
 
           {part.price_minor === null ? (
-            <p className="font-display text-brand-black text-2xl font-bold">Prix sur demande</p>
+            <p className="font-display text-brand-black text-2xl font-semibold">Prix sur demande</p>
           ) : (
             <Price
               amountMinor={part.price_minor}
@@ -248,7 +248,7 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
         </div>
 
         <section aria-labelledby="caracteristiques" className="lg:col-span-2 lg:max-w-4xl">
-          <h2 id="caracteristiques" className="font-display text-brand-black text-xl font-bold">
+          <h2 id="caracteristiques" className="font-display text-brand-black text-xl font-semibold">
             Caractéristiques
           </h2>
           <dl className="mt-4 grid grid-cols-1 border-t border-black/10 text-sm sm:grid-cols-2 sm:gap-x-8">
@@ -266,7 +266,9 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
           </dl>
           {part.description ? (
             <>
-              <h2 className="font-display text-brand-black mt-10 text-xl font-bold">Description</h2>
+              <h2 className="font-display text-brand-black mt-10 text-xl font-semibold">
+                Description
+              </h2>
               <p className="text-brand-gray-dark mt-4 whitespace-pre-line">{part.description}</p>
             </>
           ) : null}
@@ -281,7 +283,7 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
         <div className="container-page py-12 md:py-16">
           <h2
             id="demande-titre"
-            className="font-display text-brand-black text-2xl font-bold sm:text-3xl"
+            className="font-display text-brand-black text-2xl font-semibold sm:text-3xl"
           >
             {part.availability === "out_of_stock"
               ? "Demander cette pièce"
@@ -304,7 +306,7 @@ async function PartDetail({ params }: { params: PageProps<"/pieces-detachees/[sl
               </>
             )}
           </p>
-          <div className="mt-8 max-w-3xl rounded-2xl border bg-white p-6">
+          <div className="mt-8 max-w-3xl">
             <PartsRequestForm
               turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
               catalogPart={{ id: part.id, name: part.name, reference: part.reference }}
@@ -327,7 +329,7 @@ function DetailSkeleton() {
     // chargement (audit BUG-005, FA-264).
     <div className="min-h-svh">
       <div aria-hidden className="container-page grid gap-10 py-10 lg:grid-cols-[3fr_2fr]">
-        <div className="bg-brand-gray-light aspect-4/3 animate-pulse rounded-xl" />
+        <div className="bg-brand-gray-light aspect-4/3 animate-pulse rounded-md" />
         <div className="grid content-start gap-4">
           <div className="bg-brand-gray-light h-8 w-2/3 animate-pulse rounded" />
           <div className="bg-brand-gray-light h-6 w-1/3 animate-pulse rounded" />

@@ -57,6 +57,8 @@ export interface CommercialDocumentProps {
   paymentMethod?: string;
   notes?: string;
   className?: string;
+  /** Le document est le contenu de sa page ; `h2` quand il est montré dans une autre page. */
+  heading?: "h1" | "h2";
 }
 
 const dateFormatter = new Intl.DateTimeFormat("fr-SN", {
@@ -77,6 +79,7 @@ export function CommercialDocument({
   paymentMethod,
   notes,
   className,
+  heading: Heading = "h1",
 }: CommercialDocumentProps) {
   const company: DocumentCompany = issuer ?? businessDefaults;
   const total = sumMinor(lines.map((l) => lineTotalMinor(l.unitMinor, l.quantity)));
@@ -87,7 +90,7 @@ export function CommercialDocument({
     <article
       data-print-root
       className={cn(
-        "text-brand-gray-dark mx-auto w-full max-w-[210mm] bg-white p-8 text-sm shadow-xl sm:p-12",
+        "text-brand-gray-dark mx-auto w-full max-w-[210mm] bg-white p-8 text-sm shadow-xl [--display-width:100%] sm:p-12",
         className,
       )}
     >
@@ -102,9 +105,9 @@ export function CommercialDocument({
           />
         </div>
         <div className="sm:text-right">
-          <h2 className="font-display text-brand-black text-xl font-bold tracking-tight uppercase">
+          <Heading className="font-display text-brand-black text-xl font-bold tracking-tight uppercase">
             {documentTitles[kind]}
-          </h2>
+          </Heading>
           <p className="mt-1 font-semibold">N° {number}</p>
           <p className="text-brand-gray-dark/70">Dakar, le {dateFormatter.format(issuedAt)}</p>
         </div>

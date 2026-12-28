@@ -8,10 +8,11 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { Faq } from "@/components/site/faq";
 import { CheckList } from "@/components/site/check-list";
-import { PageHero } from "@/components/site/page-hero";
+import { ImportMap } from "@/components/site/import-map";
+import { Steps } from "@/components/site/steps";
 import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/features/seo/metadata";
-import { IMPORT_REGIONS, IMPORT_STEPS } from "@/features/site/content";
+import { IMPORT_STEPS } from "@/features/site/content";
 import {
   IMPORT_DELAY_FACTORS,
   IMPORT_DOCUMENTS,
@@ -35,51 +36,55 @@ export default function ImportationPage() {
   return (
     <>
       <BreadcrumbJsonLd items={[{ name: "Importation", path: "/importation" }]} />
-      <PageHero
-        eyebrow="Importation"
-        title="Votre voiture importée, suivie étape par étape"
-        intro={`Nous importons votre véhicule depuis ${IMPORT_REGIONS.slice(0, -1).join(", ")} et les ${IMPORT_REGIONS.at(-1)}, jusqu'à sa remise au Sénégal.`}
-      >
-        <Button asChild size="lg" className="mt-8 h-12 text-base">
-          <a href="#demande">Demander une importation</a>
-        </Button>
-      </PageHero>
+      {/* La carte vue de Dakar tient lieu de bandeau : c'est le sujet de la page (FA-280). */}
+      <div className="dark bg-brand-black overflow-hidden text-white">
+        <div className="container-page grid items-center gap-x-12 gap-y-8 pt-10 pb-12 lg:grid-cols-[6fr_6fr] lg:py-6">
+          <div>
+            <h1 className="font-display text-[2rem] leading-[1.04] font-semibold text-balance sm:text-5xl">
+              Votre voiture importée, suivie étape par étape
+            </h1>
+            <p className="mt-5 max-w-prose text-base text-white/75 sm:text-lg">
+              Nous importons votre véhicule depuis l&apos;Europe, l&apos;Asie, l&apos;Amérique et
+              les Émirats arabes unis, jusqu&apos;à sa remise au Sénégal.
+            </p>
+            <Button asChild size="lg" className="mt-8">
+              <a href="#demande">Demander une importation</a>
+            </Button>
+          </div>
+          <ImportMap className="lg:-mr-8 lg:w-[calc(100%+2rem)]" />
+        </div>
+      </div>
 
       <Section
-        eyebrow="Comment ça marche"
         title="Importer une voiture, en quatre temps"
         intro="Vous gardez un seul interlocuteur, de la recherche du véhicule jusqu'à la remise des clés au point de vente."
       >
-        <ol className="grid gap-6 md:grid-cols-2">
-          {IMPORT_PHASES.map((phase) => (
-            <li key={phase.title} className="rounded-xl border border-black/10 p-6">
-              <h3 className="font-display text-brand-black text-lg font-bold">{phase.title}</h3>
-              <p className="text-brand-gray-dark mt-2">{phase.text}</p>
-            </li>
-          ))}
-        </ol>
+        <Steps items={IMPORT_PHASES} columns={2} />
       </Section>
 
       <Section
+        id="parcours"
         tone="muted"
-        eyebrow="Le parcours"
         title="13 étapes, de la demande à la clôture"
         intro="Chaque changement d'étape est enregistré avec sa date : vous savez à tout moment où en est votre dossier."
       >
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="gap-x-12 sm:columns-2 lg:columns-3">
           {IMPORT_STEPS.map((step, i) => (
-            <li key={step.status} className="flex items-center gap-4 rounded-xl bg-white p-4">
-              <span className="bg-brand-black text-brand-gold flex size-10 shrink-0 items-center justify-center rounded-full font-bold tabular-nums">
+            <li
+              key={step.status}
+              className="border-brand-black/15 flex break-inside-avoid items-baseline gap-4 border-b py-4"
+            >
+              <span className="font-display text-brand-gold-deep w-8 shrink-0 text-xl font-semibold tabular-nums">
                 {i + 1}
               </span>
-              <span className="text-brand-black font-medium">{step.label}</span>
+              <span className="text-lg font-medium">{step.label}</span>
             </li>
           ))}
         </ol>
       </Section>
 
       <Section
-        eyebrow="Le devis"
+        split
         title="Ce que comprend votre devis"
         intro="Avant tout achat, vous recevez une proposition qui détaille chaque poste. Chaque montant est indiqué dans sa devise d'origine, sans conversion implicite."
       >
@@ -88,7 +93,7 @@ export default function ImportationPage() {
 
       <Section
         tone="muted"
-        eyebrow="Avant de commencer"
+        split
         title="Les documents et informations à prévoir"
         intro="Une demande complète nous permet de lancer la recherche plus vite. La liste exacte des pièces vous est précisée pour votre dossier."
       >
@@ -96,15 +101,15 @@ export default function ImportationPage() {
       </Section>
 
       <Section
-        eyebrow="Les délais"
+        split
         title="De quoi dépend la durée d'une importation"
         intro="Chaque importation est différente : nous ne promettons pas de délai standard. La durée prévue vous est indiquée pour votre dossier, et chaque étape franchie est datée."
       >
         <CheckList items={IMPORT_DELAY_FACTORS} />
       </Section>
 
-      <Section tone="muted" eyebrow="Bon à savoir" title="Règles d'importation">
-        <div className="text-brand-gray-dark max-w-3xl space-y-4">
+      <Section tone="muted" split title="Règles d'importation">
+        <div className="max-w-prose space-y-4 text-lg">
           <p>
             Les règles applicables à l&apos;importation au Sénégal (âge maximal des véhicules,
             documents douaniers, taxes) évoluent. Elles sont vérifiées auprès des autorités
@@ -130,18 +135,16 @@ export default function ImportationPage() {
 
       <Section
         id="demande"
-        eyebrow="Formulaire"
+        split
         title="Envoyez votre demande d'importation"
         intro="Décrivez la voiture souhaitée et votre budget : un conseiller vous recontacte avec une proposition détaillée. Rien n'est acheté sans votre accord."
       >
-        <div className="max-w-3xl rounded-2xl border bg-white p-6">
-          <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
-            <BrokerageFormSection kind="import" />
-          </Suspense>
-        </div>
+        <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
+          <BrokerageFormSection kind="import" />
+        </Suspense>
       </Section>
 
-      <Section tone="muted" eyebrow="Questions fréquentes" title="L'importation en questions">
+      <Section tone="muted" split title="L'importation en questions">
         <Faq items={IMPORT_FAQ} />
       </Section>
 

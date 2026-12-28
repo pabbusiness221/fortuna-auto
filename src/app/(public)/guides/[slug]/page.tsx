@@ -70,7 +70,7 @@ export default function GuidePage({ params }: PageProps<"/guides/[slug]">) {
         /* Hauteur d'écran réservée : le pied de page reste sous la ligne de flottaison pendant
            le chargement (audit BUG-005, FA-264). */
         <div aria-hidden className="min-h-svh">
-          <div className="bg-brand-black h-64 animate-pulse" />
+          <div className="bg-brand-gray-light h-64 animate-pulse" />
         </div>
       }
     >
@@ -93,8 +93,8 @@ async function GuideArticle({ params }: { params: PageProps<"/guides/[slug]">["p
         ]}
       />
       <JsonLd data={articleJsonLd({ ...guide, path }, publicEnv().NEXT_PUBLIC_SITE_URL)} />
-      <PageHero eyebrow="Guide pratique" title={guide.title} intro={guide.description}>
-        <p className="mt-6 text-sm text-white/60">
+      <PageHero title={guide.title} intro={guide.description}>
+        <p className="text-muted-foreground mt-4 text-sm">
           Publié le <time dateTime={guide.date}>{formatDate(guide.date)}</time>
           {guide.updated && guide.updated !== guide.date && (
             <>
@@ -105,13 +105,13 @@ async function GuideArticle({ params }: { params: PageProps<"/guides/[slug]">["p
           {guide.draft && " · brouillon, non publié"}
         </p>
       </PageHero>
-      <article className="container-page py-10 md:py-14">
+      <article className="container-page pt-4 pb-16 md:pb-24">
         <MarkdownContent blocks={parseMarkdown(guide.body)} />
         <nav
           aria-labelledby="aller-plus-loin"
           className="mt-12 max-w-3xl border-t border-black/10 pt-8"
         >
-          <h2 id="aller-plus-loin" className="font-display text-brand-black text-xl font-bold">
+          <h2 id="aller-plus-loin" className="font-display text-brand-black text-xl font-semibold">
             Pour aller plus loin
           </h2>
           <ul className="mt-4 grid gap-2 sm:grid-cols-2">

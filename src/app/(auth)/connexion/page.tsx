@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Connexion" };
 export default function LoginPage({ searchParams }: PageProps<"/connexion">) {
   return (
     <>
-      <h1 className="font-display text-2xl font-bold">Connexion</h1>
+      <h1 className="font-display text-2xl font-semibold">Connexion</h1>
       <p className="text-muted-foreground mt-1 mb-6 text-sm">Accès à votre espace AXIS AUTO.</p>
       <Suspense fallback={null}>
         <GoogleOutcome searchParams={searchParams} />

@@ -7,7 +7,7 @@ export default function Forbidden() {
       <p className="text-brand-gold-deep text-sm font-semibold tracking-widest uppercase">
         Accès refusé
       </p>
-      <h1 className="font-display text-2xl font-bold">
+      <h1 className="font-display text-2xl font-semibold">
         Vous n&apos;avez pas l&apos;autorisation d&apos;ouvrir cette page.
       </h1>
       <p className="text-muted-foreground max-w-md text-sm">

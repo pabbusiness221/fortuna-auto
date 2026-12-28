@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { barPercent, type CurrencyAmount, type MonthlySeries } from "@/features/dashboard/figures";
 import { formatPaymentAmount } from "@/features/payments/format";
+import { formatNumber } from "@/utils/number";
 
 /** Éléments du tableau de bord (section 5). Les montants restent par devise, jamais additionnés. */
 
@@ -31,9 +32,7 @@ export function StatTile({
   const body = (
     <>
       <p className="text-muted-foreground text-sm">{label}</p>
-      <p className="font-display mt-1 text-3xl font-bold tabular-nums">
-        {new Intl.NumberFormat("fr-SN").format(value)}
-      </p>
+      <p className="font-display mt-1 text-3xl font-bold tabular-nums">{formatNumber(value)}</p>
       {hint ? <p className="text-muted-foreground mt-1 text-xs">{hint}</p> : null}
     </>
   );

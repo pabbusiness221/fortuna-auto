@@ -35,7 +35,7 @@ export default function PartReservationPage({
   return (
     <div className="container-page py-10 lg:py-14">
       {/* Hauteur d'écran réservée pendant le chargement (audit BUG-005, FA-264). */}
-      <Suspense fallback={<div className="bg-muted min-h-svh animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-muted min-h-svh animate-pulse rounded-md" />}>
         <ReservationContent params={params} />
       </Suspense>
     </div>
@@ -68,14 +68,14 @@ async function ReservationContent({
       >
         <ArrowLeft aria-hidden className="size-4" /> Retour à la fiche de la pièce
       </Link>
-      <h1 className="font-display text-brand-black text-3xl font-bold tracking-tight sm:text-4xl">
+      <h1 className="font-display text-brand-black text-3xl font-semibold tracking-tight sm:text-4xl">
         Réserver cette pièce
       </h1>
       {/* grid-cols-1 : colonne bornée à la largeur de l'écran sur mobile (audit BUG-004, FA-262). */}
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[2fr_3fr] [&>*]:min-w-0">
         <PartSummary part={part} />
         {part.availability === "out_of_stock" ? (
-          <div className="bg-brand-gray-light self-start rounded-2xl p-6 text-sm leading-relaxed">
+          <div className="bg-brand-gray-light self-start rounded-md p-6 text-sm leading-relaxed">
             <p>Cette pièce est épuisée : elle ne peut pas être réservée en ligne.</p>
             <p className="mt-2">
               Envoyez-nous une demande depuis{" "}
@@ -99,24 +99,25 @@ async function ReservationContent({
 
 function PartSummary({ part }: { part: PublicPart }) {
   return (
-    <aside className="flex flex-col gap-4 self-start rounded-2xl border bg-white p-4">
+    <aside className="flex flex-col gap-5 self-start lg:sticky lg:top-24">
       <Image
         src={partImageUrl(part.cover_image_path)}
         alt={part.cover_image_alt ?? part.name}
         width={640}
         height={480}
-        unoptimized
-        className="bg-muted aspect-4/3 w-full rounded-xl object-cover"
+        sizes="(max-width: 1024px) 100vw, 40vw"
+        loading="eager"
+        className="bg-muted aspect-4/3 w-full rounded-sm object-cover"
       />
       <div>
         <PartAvailabilityBadge availability={part.availability} />
-        <p className="text-brand-black mt-2 text-lg font-bold">{part.name}</p>
+        <p className="font-display text-brand-black mt-3 text-2xl font-semibold">{part.name}</p>
         <p className="text-brand-gray-dark/70 text-sm">
           {part.compatible_brand_name ?? "Toutes marques"} · Réf. {part.reference}
         </p>
       </div>
       {part.price_minor === null ? (
-        <p className="text-brand-black text-xl font-bold">Prix sur demande</p>
+        <p className="font-display text-brand-black text-2xl font-semibold">Prix sur demande</p>
       ) : (
         <Price
           amountMinor={part.price_minor}
@@ -140,14 +141,11 @@ async function ReservationPanel({ part }: { part: PublicPart }) {
 
   return (
     <div className="grid content-start gap-6">
-      <section aria-labelledby="deroulement" className="bg-brand-black rounded-2xl p-6 text-white">
-        <h2
-          id="deroulement"
-          className="text-brand-gold text-sm font-semibold tracking-wide uppercase"
-        >
+      <section aria-labelledby="deroulement" className="bg-brand-black rounded-md p-6 text-white">
+        <h2 id="deroulement" className="font-display text-brand-gold text-xl font-semibold">
           Sans paiement en ligne
         </h2>
-        <p className="mt-3 text-sm text-white/80">
+        <p className="mt-3 text-white/80">
           Un conseiller vérifie votre demande puis vous confirme le prix, les frais de livraison
           s&apos;il y a lieu, et la date limite de retrait ou de livraison. La pièce vous est
           réservée dès cette confirmation.
@@ -156,7 +154,7 @@ async function ReservationPanel({ part }: { part: PublicPart }) {
             : ""}
         </p>
       </section>
-      <div className="rounded-2xl border bg-white p-6">
+      <div>
         <PartReservationForm
           partId={part.id}
           unitPriceMinor={part.price_minor}

@@ -17,7 +17,7 @@ export default function MyConfirmationPage({
   params,
 }: PageProps<"/compte/reservations/[id]/confirmation">) {
   return (
-    <Suspense fallback={<div className="bg-muted h-[60vh] animate-pulse rounded-2xl" />}>
+    <Suspense fallback={<div className="bg-muted h-[60vh] animate-pulse rounded-md" />}>
       <ConfirmationContent params={params} />
     </Suspense>
   );

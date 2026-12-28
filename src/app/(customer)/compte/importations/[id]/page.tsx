@@ -24,7 +24,7 @@ export default function MyImportPage({ params }: PageProps<"/compte/importations
           ← Mon espace
         </Link>
       </p>
-      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-md" />}>
         <ImportContent params={params} />
       </Suspense>
     </div>
@@ -43,7 +43,7 @@ async function ImportContent({ params }: Pick<PageProps<"/compte/importations/[i
     <>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-brand-black text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-brand-black text-2xl font-semibold tracking-tight sm:text-3xl">
             {[file.requested_brand, file.requested_model].filter(Boolean).join(" ") ||
               "Importation"}
           </h1>

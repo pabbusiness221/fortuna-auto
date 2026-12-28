@@ -29,7 +29,7 @@ export function SiteHeader({
   const whatsapp = whatsappLink(phoneE164, `Bonjour ${companyName}, je souhaite des informations.`);
 
   return (
-    <header className="bg-background/90 text-foreground sticky top-0 z-40 border-b backdrop-blur">
+    <header className="bg-background text-foreground sticky top-0 z-40 border-b">
       <div className="container-page relative flex h-16 items-center justify-between gap-4 lg:h-18">
         <Link href="/" aria-label={`${companyName} – accueil`} className="shrink-0">
           <Logo variant="wordmark" />
@@ -47,9 +47,9 @@ export function SiteHeader({
           </Link>
           <a
             href={telLink(phoneE164)}
-            className="bg-gold-gradient shadow-gold text-brand-black hidden items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap sm:inline-flex lg:max-xl:px-2.5"
+            className="border-brand-gold bg-brand-black hover:bg-brand-gray-dark hidden items-center gap-2 rounded-full border-2 px-4 py-1.5 text-sm font-semibold whitespace-nowrap text-white tabular-nums transition-colors sm:inline-flex lg:max-xl:px-2.5"
           >
-            <Phone className="size-4" aria-hidden />
+            <Phone className="text-brand-gold size-4" aria-hidden />
             {/* Entre lg et xl, la navigation occupe la place : l'icône seule reste visible. */}
             <span className="lg:max-xl:sr-only">{formatSenegalDisplay(phoneE164)}</span>
           </a>
@@ -58,13 +58,13 @@ export function SiteHeader({
           {phoneSecondaryE164 ? (
             <a
               href={telLink(phoneSecondaryE164)}
-              className="border-brand-gold/60 text-brand-black hover:bg-brand-gold/10 hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors md:inline-flex lg:hidden 2xl:inline-flex"
+              className="text-brand-black hover:bg-brand-gray-light hidden items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold whitespace-nowrap tabular-nums transition-colors md:inline-flex lg:hidden 2xl:inline-flex"
             >
               <Phone className="size-4" aria-hidden />
               {formatSenegalDisplay(phoneSecondaryE164)}
             </a>
           ) : null}
-          <Button asChild size="sm" className="hidden rounded-full xl:inline-flex">
+          <Button asChild size="sm" variant="gold" className="hidden h-9 xl:inline-flex">
             <a href={whatsapp} target="_blank" rel="noopener">
               <WhatsAppIcon />
               WhatsApp
@@ -72,7 +72,7 @@ export function SiteHeader({
           </Button>
           <MobileNav>
             <div className="flex flex-col gap-3">
-              <Button asChild size="lg">
+              <Button asChild size="lg" variant="gold">
                 <a href={whatsapp} target="_blank" rel="noopener">
                   <WhatsAppIcon />
                   WhatsApp

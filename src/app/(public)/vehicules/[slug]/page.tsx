@@ -10,6 +10,7 @@ import { VehicleGallery } from "@/components/catalogue/vehicle-gallery";
 import { VehicleGrid } from "@/components/catalogue/vehicle-grid";
 import { UnavailableNotice } from "@/components/catalogue/unavailable-notice";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
+import { WhatsAppPresence } from "@/components/site/whatsapp-presence";
 import { Button } from "@/components/ui/button";
 import { CommercialStatusBadge } from "@/components/vehicles/commercial-status-badge";
 import { Price } from "@/components/vehicles/price";
@@ -39,6 +40,7 @@ import { PLACEHOLDER_IMAGE, vehicleImageUrl } from "@/features/vehicles/images";
 import { conditionLabels, fuelLabels, transmissionLabels } from "@/features/vehicles/status";
 import { publicEnv } from "@/lib/env";
 import { formatMoney } from "@/utils/money";
+import { formatNumber } from "@/utils/number";
 import { whatsappLink } from "@/utils/phone";
 
 /** Adresse factice : la compilation exige au moins une fiche, même si le catalogue est vide. */
@@ -146,7 +148,6 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
   );
   const similar = await listSimilarVehicles(vehicle, 3);
 
-  const km = new Intl.NumberFormat("fr-SN");
   const specs: [string, string | null][] = [
     ["Marque", vehicle.brand_name],
     ["Modèle", vehicle.model_name],
@@ -154,13 +155,13 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
     ["Année", String(vehicle.year)],
     ["État", conditionLabels[vehicle.condition]],
     ["Catégorie", vehicle.category_name],
-    ["Kilométrage", vehicle.mileage_km !== null ? `${km.format(vehicle.mileage_km)} km` : null],
+    ["Kilométrage", vehicle.mileage_km !== null ? `${formatNumber(vehicle.mileage_km)} km` : null],
     ["Carburant", fuelLabels[vehicle.fuel]],
     ["Transmission", transmissionLabels[vehicle.transmission]],
     [
       "Cylindrée",
       vehicle.engine_displacement_cc !== null
-        ? `${km.format(vehicle.engine_displacement_cc)} cm³`
+        ? `${formatNumber(vehicle.engine_displacement_cc)} cm³`
         : null,
     ],
     ["Puissance", vehicle.power_hp !== null ? `${vehicle.power_hp} ch` : null],
@@ -191,8 +192,8 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
           ),
         ]}
       />
-      <nav aria-label="Fil d'Ariane" className="bg-brand-gray-light">
-        <ol className="container-page text-brand-gray-dark/70 flex flex-wrap gap-1 py-3 text-sm">
+      <nav aria-label="Fil d'Ariane">
+        <ol className="container-page text-brand-gray-dark/70 flex flex-wrap gap-1 pt-6 text-sm">
           <li>
             <Link href="/" className="hover:text-brand-black">
               Accueil
@@ -211,7 +212,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
         </ol>
       </nav>
 
-      <article className="container-page grid gap-10 py-10 lg:grid-cols-[3fr_2fr] lg:py-14">
+      <article className="container-page grid gap-x-14 gap-y-10 pt-6 pb-16 lg:grid-cols-[3fr_2fr] lg:pb-24">
         <div className="min-w-0">
           <VehicleGallery images={gallery} />
         </div>
@@ -219,7 +220,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
         <div className="flex flex-col gap-6">
           <header>
             <CommercialStatusBadge status={vehicle.commercial_status} />
-            <h1 className="font-display text-brand-black mt-3 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+            <h1 className="font-display text-brand-black mt-4 text-4xl leading-[1.02] font-semibold text-balance xl:text-5xl">
               {vehicle.brand_name} {vehicle.model_name}
             </h1>
             <p className="text-brand-gray-dark/80 mt-1 text-lg">
@@ -241,19 +242,20 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
           <Price
             amountMinor={vehicle.price_minor}
             currency={{ code: vehicle.currency_code, decimals: vehicle.currency_decimals }}
-            className="text-brand-black text-3xl"
+            className="text-brand-black text-3xl font-semibold"
           />
 
           <div className="flex flex-col gap-3">
+            <WhatsAppPresence />
             {vehicle.commercial_status === "available" && (
-              <Button asChild size="lg" className="h-12 text-base">
+              <Button asChild size="lg">
                 <Link href={`/reservation/${vehicleSlug(vehicle)}`}>
                   <CalendarCheck aria-hidden />
                   Réserver ce véhicule
                 </Link>
               </Button>
             )}
-            <Button asChild size="lg" variant="outline" className="h-12 text-base">
+            <Button asChild size="lg" variant="gold">
               <a href={whatsapp} target="_blank" rel="noopener">
                 <WhatsAppIcon />
                 Demander sur WhatsApp
@@ -262,7 +264,6 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
             <CallButtons
               phoneE164={settings.phoneE164}
               phoneSecondaryE164={settings.phoneSecondaryE164}
-              buttonClassName="h-12 text-base"
             />
           </div>
 
@@ -274,38 +275,39 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
           )}
         </div>
 
-        <div className="flex flex-col gap-10 lg:col-span-2 lg:grid lg:grid-cols-[3fr_2fr] lg:gap-10">
+        <div className="flex flex-col gap-10 lg:col-span-2 lg:grid lg:grid-cols-[3fr_2fr] lg:gap-x-14">
           <section aria-labelledby="caracteristiques">
-            <h2 id="caracteristiques" className="font-display text-brand-black text-xl font-bold">
+            <h2
+              id="caracteristiques"
+              className="font-display text-brand-black text-2xl font-semibold"
+            >
               Caractéristiques
             </h2>
-            <dl className="mt-4 grid grid-cols-1 border-t border-black/10 text-sm sm:grid-cols-2 sm:gap-x-8">
+            <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-12">
               {specs
                 .filter((s): s is [string, string] => s[1] !== null)
                 .map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex justify-between gap-4 border-b border-black/10 py-3"
-                  >
+                  <div key={label} className="flex justify-between gap-4 border-b py-3">
                     <dt className="text-brand-gray-dark/70">{label}</dt>
                     <dd className="text-brand-black text-right font-medium">{value}</dd>
                   </div>
                 ))}
             </dl>
-            {vehicle.description && (
-              <>
-                <h2 className="font-display text-brand-black mt-10 text-xl font-bold">
-                  Description
-                </h2>
-                <p className="text-brand-gray-dark mt-4 whitespace-pre-line">
-                  {vehicle.description}
-                </p>
-              </>
-            )}
           </section>
 
-          {(vehicle.video_url || documents.length > 0) && (
-            <aside className="flex flex-col gap-6">
+          {(vehicle.description || vehicle.video_url || documents.length > 0) && (
+            <div className="flex flex-col gap-10">
+              {vehicle.description && (
+                <section aria-labelledby="description">
+                  <h2
+                    id="description"
+                    className="font-display text-brand-black text-2xl font-semibold"
+                  >
+                    Description
+                  </h2>
+                  <p className="mt-4 text-lg whitespace-pre-line">{vehicle.description}</p>
+                </section>
+              )}
               {vehicle.video_url && (
                 <a
                   href={vehicle.video_url}
@@ -319,7 +321,10 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
               )}
               {documents.length > 0 && (
                 <section aria-labelledby="documents">
-                  <h2 id="documents" className="font-display text-brand-black text-xl font-bold">
+                  <h2
+                    id="documents"
+                    className="font-display text-brand-black text-2xl font-semibold"
+                  >
                     Documents disponibles
                   </h2>
                   <ul className="mt-4 flex flex-col gap-2">
@@ -344,7 +349,7 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
                   </ul>
                 </section>
               )}
-            </aside>
+            </div>
           )}
         </div>
       </article>
@@ -352,7 +357,10 @@ async function VehicleDetail({ params }: { params: PageProps<"/vehicules/[slug]"
       {similar.length > 0 && (
         <section aria-labelledby="similaires" className="bg-brand-gray-light section-y">
           <div className="container-page">
-            <h2 id="similaires" className="font-display text-brand-black mb-8 text-2xl font-bold">
+            <h2
+              id="similaires"
+              className="font-display text-brand-black mb-8 text-2xl font-semibold"
+            >
               Véhicules similaires
             </h2>
             <VehicleGrid vehicles={similar} layout="carousel" />
@@ -369,7 +377,7 @@ function DetailSkeleton() {
     // chargement (audit BUG-005, FA-264).
     <div className="min-h-svh">
       <div className="container-page grid gap-10 py-14 lg:grid-cols-[3fr_2fr]" aria-busy="true">
-        <div className="bg-brand-gray-light aspect-4/3 animate-pulse rounded-xl" />
+        <div className="bg-brand-gray-light aspect-4/3 animate-pulse rounded-sm" />
         <div className="flex flex-col gap-4">
           <div className="bg-brand-gray-light h-10 w-3/4 animate-pulse rounded" />
           <div className="bg-brand-gray-light h-6 w-1/2 animate-pulse rounded" />

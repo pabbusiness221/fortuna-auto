@@ -16,14 +16,46 @@ test("la page d'accueil présente la marque, la recherche rapide et les contacts
   await expect(page.getByRole("search", { name: "Trouvez votre véhicule" })).toBeVisible();
 
   // Numéro au format international, construit depuis les paramètres (FA-177).
-  await expect(page.getByRole("link", { name: "Écrire sur WhatsApp" })).toHaveAttribute(
-    "href",
-    /^https:\/\/wa\.me\/221781813043/,
-  );
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "WhatsApp" }).first(),
+  ).toHaveAttribute("href", /^https:\/\/wa\.me\/221781813043/);
   await expect(page.getByRole("link", { name: /Appeler le/ }).first()).toHaveAttribute(
     "href",
     "tel:+221781813043",
   );
+});
+
+// FA-280 : sur téléphone, le bouton flottant recouvrait la recherche pour proposer la même action.
+test("le bouton WhatsApp flottant s'efface quand un autre est à l'écran", async ({ page }) => {
+  await page.goto("/");
+  const floating = page.getByRole("link", { name: "Écrire sur WhatsApp" });
+  await expect(floating).toBeHidden();
+  await page.getByRole("img", { name: /Dakar/ }).scrollIntoViewIfNeeded();
+  await expect(floating).toBeVisible();
+  await expect(floating).toHaveAttribute("href", /^https:\/\/wa\.me\/221781813043/);
+});
+
+test("sur mobile, le titre et les boutons de contact tiennent dans le premier écran", async ({
+  browser,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "tailles fixées par le test");
+  // Partie visible d'un téléphone, barre d'adresse déduite.
+  for (const viewport of [
+    { width: 360, height: 640 },
+    { width: 390, height: 664 },
+    { width: 412, height: 780 },
+  ]) {
+    const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto("/");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+    await expect(main.getByRole("link", { name: "WhatsApp" }).first()).toBeInViewport({ ratio: 1 });
+    await expect(main.getByRole("link", { name: /Appeler le/ }).first()).toBeInViewport({
+      ratio: 1,
+    });
+    await context.close();
+  }
 });
 
 test("la recherche rapide mène au catalogue filtré, avec une adresse propre", async ({ page }) => {
