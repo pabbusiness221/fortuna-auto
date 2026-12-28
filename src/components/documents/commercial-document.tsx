@@ -61,6 +61,9 @@ export interface CommercialDocumentProps {
   heading?: "h1" | "h2";
 }
 
+/** Lieu d'émission : le point de vente (FA-281). Texte fixe, pour qu'un document émis ne change pas. */
+const ISSUE_CITY = "Sébikotane";
+
 const dateFormatter = new Intl.DateTimeFormat("fr-SN", {
   dateStyle: "long",
   timeZone: "Africa/Dakar",
@@ -109,7 +112,9 @@ export function CommercialDocument({
             {documentTitles[kind]}
           </Heading>
           <p className="mt-1 font-semibold">N° {number}</p>
-          <p className="text-brand-gray-dark/70">Dakar, le {dateFormatter.format(issuedAt)}</p>
+          <p className="text-brand-gray-dark/70">
+            {ISSUE_CITY}, le {dateFormatter.format(issuedAt)}
+          </p>
         </div>
       </header>
 
