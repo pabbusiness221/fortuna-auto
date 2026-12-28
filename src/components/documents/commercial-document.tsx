@@ -1,6 +1,5 @@
 import Image from "next/image";
 
-import { businessDefaults } from "@/lib/business-defaults";
 import { cn } from "@/lib/utils";
 import { formatMoney, lineTotalMinor, sumMinor, type CurrencyFormat } from "@/utils/money";
 import { formatSenegalDisplay } from "@/utils/phone";
@@ -11,8 +10,8 @@ import { formatSenegalDisplay } from "@/utils/phone";
  *
  * Chaque document porte le logo, un numéro séquentiel continu (attribué en base, FA-206),
  * les montants dans la devise d'origine et les mentions légales de l'entreprise. Un document
- * émis passe `company` et `taxMention` figés à l'émission ; sans eux (aperçu de la charte,
- * récapitulatif), les valeurs provisoires sont affichées.
+ * émis passe `company` et `taxMention` figés à l'émission ; la confirmation de réservation passe
+ * les paramètres du moment. Une mention absente est omise, jamais remplacée par un texte provisoire.
  */
 export type CommercialDocumentKind =
   "reservation_confirmation" | "payment_receipt" | "sales_invoice";
@@ -32,11 +31,11 @@ export interface CommercialDocumentLine {
 export interface DocumentCompany {
   name: string;
   slogan: string;
-  legalName: string;
+  legalName: string | null;
   legalForm?: string | null;
-  ninea: string;
-  rccm: string;
-  address: string;
+  ninea: string | null;
+  rccm: string | null;
+  address: string | null;
   phoneE164: string;
   /** FA-249 : second numéro, figé à l'émission comme le reste. */
   phoneSecondaryE164?: string | null;
@@ -44,7 +43,8 @@ export interface DocumentCompany {
 
 export interface CommercialDocumentProps {
   kind: CommercialDocumentKind;
-  company?: DocumentCompany;
+  /** Obligatoire (FA-282) : sans lui, le client voyait « PROVISOIRE » à la place de l'adresse. */
+  company: DocumentCompany;
   /** Mention fiscale des factures (FA-207), figée à l'émission. */
   taxMention?: string;
   number: string;
@@ -71,7 +71,7 @@ const dateFormatter = new Intl.DateTimeFormat("fr-SN", {
 
 export function CommercialDocument({
   kind,
-  company: issuer,
+  company,
   taxMention,
   number,
   issuedAt,
@@ -84,9 +84,14 @@ export function CommercialDocument({
   className,
   heading: Heading = "h1",
 }: CommercialDocumentProps) {
-  const company: DocumentCompany = issuer ?? businessDefaults;
   const total = sumMinor(lines.map((l) => lineTotalMinor(l.unitMinor, l.quantity)));
   const paid = paidMinor === undefined ? undefined : BigInt(paidMinor);
+  const legalMentions = [
+    company.name,
+    company.legalName,
+    company.ninea && `NINEA : ${company.ninea}`,
+    company.rccm && `RCCM : ${company.rccm}`,
+  ].filter(Boolean);
   const money = (amount: bigint | number) => formatMoney(amount, currency);
 
   return (
@@ -124,11 +129,13 @@ export function CommercialDocument({
             Émetteur
           </h3>
           <p className="text-brand-black mt-2 font-semibold">{company.name}</p>
-          <p>
-            {company.legalName}
-            {company.legalForm ? ` (${company.legalForm})` : ""}
-          </p>
-          <p>{company.address}</p>
+          {company.legalName && (
+            <p>
+              {company.legalName}
+              {company.legalForm ? ` (${company.legalForm})` : ""}
+            </p>
+          )}
+          {company.address && <p>{company.address}</p>}
           <p>
             Tél. {formatSenegalDisplay(company.phoneE164)}
             {company.phoneSecondaryE164
@@ -197,9 +204,7 @@ export function CommercialDocument({
       )}
 
       <footer className="text-brand-gray-dark/70 mt-10 border-t border-black/10 pt-4 text-xs">
-        <p>
-          {company.name} · {company.legalName} · NINEA : {company.ninea} · RCCM : {company.rccm}
-        </p>
+        <p>{legalMentions.join(" · ")}</p>
         <p className="mt-1">
           Montants exprimés en {currency.code}.
           {kind === "sales_invoice"

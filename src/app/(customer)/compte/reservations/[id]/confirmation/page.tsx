@@ -9,6 +9,7 @@ import { ReservationConfirmation } from "@/components/reservations/reservation-c
 import { getMyCustomer } from "@/features/account/queries";
 import { requireCustomer } from "@/features/auth/session";
 import { getReservation } from "@/features/reservations/queries";
+import { getPublicSettings } from "@/features/site/settings";
 
 export const metadata: Metadata = { title: "Confirmation de réservation" };
 
@@ -29,7 +30,11 @@ async function ConfirmationContent({
   const { id } = await params;
   const user = await requireCustomer(`/compte/reservations/${id}/confirmation`);
   if (!z.uuid().safeParse(id).success) notFound();
-  const [reservation, customer] = await Promise.all([getReservation(id), getMyCustomer(user.id)]);
+  const [reservation, customer, settings] = await Promise.all([
+    getReservation(id),
+    getMyCustomer(user.id),
+    getPublicSettings(),
+  ]);
   if (!reservation || !["confirmed", "completed"].includes(reservation.status)) notFound();
 
   return (
@@ -42,6 +47,7 @@ async function ConfirmationContent({
       </div>
       <ReservationConfirmation
         reservation={reservation}
+        settings={settings}
         customer={{
           name: customer
             ? `${customer.first_name} ${customer.last_name}`

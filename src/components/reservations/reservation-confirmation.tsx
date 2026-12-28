@@ -1,24 +1,39 @@
 import { CommercialDocument } from "@/components/documents/commercial-document";
 import type { ReservationDetail } from "@/features/reservations/queries";
 import { confirmedPaidMinor } from "@/features/reservations/queries";
+import type { PublicSettings } from "@/features/site/settings";
 import { formatDateTime } from "@/utils/dates";
 import { PURCHASE_CURRENCIES } from "@/utils/money";
 
 /**
  * FA-088 : confirmation de réservation, générée à partir des données en base (jamais saisie).
  * Le numéro est la référence de la réservation ; la numérotation continue des documents
- * commerciaux arrive avec la facturation (Sprint 9).
+ * commerciaux arrive avec la facturation (Sprint 9). Les coordonnées de l'entreprise viennent des
+ * paramètres ; une mention légale non remplie est omise (FA-282).
  */
 export function ReservationConfirmation({
   reservation,
   customer,
+  settings,
 }: {
   reservation: ReservationDetail;
   customer: { name: string; phoneE164?: string; email?: string; address?: string };
+  settings: PublicSettings;
 }) {
   return (
     <CommercialDocument
       kind="reservation_confirmation"
+      company={{
+        name: settings.companyName,
+        slogan: settings.slogan,
+        legalName: settings.legalName,
+        legalForm: settings.legalForm,
+        ninea: settings.ninea,
+        rccm: settings.rccm,
+        address: settings.address,
+        phoneE164: settings.phoneE164,
+        phoneSecondaryE164: settings.phoneSecondaryE164,
+      }}
       number={reservation.reference}
       issuedAt={new Date(reservation.confirmed_at ?? reservation.created_at)}
       customer={customer}

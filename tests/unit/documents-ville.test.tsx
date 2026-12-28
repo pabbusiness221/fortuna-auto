@@ -14,6 +14,15 @@ describe("lieu d'émission des documents (FA-281)", () => {
     const text = renderToStaticMarkup(
       <CommercialDocument
         kind={kind}
+        company={{
+          name: "AXIS AUTO",
+          slogan: "Roulez vers un avenir meilleur",
+          legalName: null,
+          ninea: null,
+          rccm: null,
+          address: "Adresse fictive",
+          phoneE164: "+221770000000",
+        }}
         number="TEST-2026-000001"
         issuedAt={new Date("2026-12-28T10:00:00Z")}
         customer={{ name: "Client fictif" }}
