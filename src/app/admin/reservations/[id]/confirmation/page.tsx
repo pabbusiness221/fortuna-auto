@@ -7,6 +7,7 @@ import { PrintButton } from "@/components/documents/print-button";
 import { ReservationConfirmation } from "@/components/reservations/reservation-confirmation";
 import { requirePermission } from "@/features/auth/session";
 import { getReservation } from "@/features/reservations/queries";
+import { getPublicSettings } from "@/features/site/settings";
 
 export const metadata: Metadata = { title: "Confirmation de réservation" };
 
@@ -17,7 +18,7 @@ export default async function ReservationConfirmationPage({
   const { id } = await params;
   await requirePermission(`/admin/reservations/${id}/confirmation`, "reservations", "read");
   if (!z.uuid().safeParse(id).success) notFound();
-  const reservation = await getReservation(id);
+  const [reservation, settings] = await Promise.all([getReservation(id), getPublicSettings()]);
   if (!reservation || !["confirmed", "completed"].includes(reservation.status)) notFound();
   const c = reservation.customer;
 
@@ -31,6 +32,7 @@ export default async function ReservationConfirmationPage({
       </div>
       <ReservationConfirmation
         reservation={reservation}
+        settings={settings}
         customer={{
           name: c ? `${c.first_name} ${c.last_name}` : "Client",
           phoneE164: c?.phone_e164,

@@ -236,6 +236,7 @@ export default function CharteGraphiquePage() {
         <CommercialDocument
           heading="h2"
           kind="reservation_confirmation"
+          company={businessDefaults}
           number="RES-2026-000001"
           issuedAt={new Date("2026-12-04T10:00:00Z")}
           customer={{
