@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800;112,900&family=Manrope:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,400..700;0,112,800;1,112,900&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -15,7 +15,7 @@
    IDEA le guide se comporte comme l'administration elle-même : menu noir, zone de travail claire
    PICTURE la coque de l'administration, chaque bouton du menu ouvre la rubrique correspondante
    COLOUR noir #101010, or #C99A32, champagne #D8B66A, gris clair #F4F4F2
-   TYPE Archivo large 800 pour les titres, Manrope pour le texte
+   TYPE Archivo, la police du site : large 800 pour les titres, normale pour le texte
    LAYOUT bureau : menu à gauche, rubrique à droite ; téléphone : rangée de boutons défilante puis rubrique */
       :root {
         color-scheme: light dark;
@@ -48,7 +48,7 @@
         background: var(--bg);
         color: var(--ink);
         font:
-          16px/1.6 Manrope,
+          16px/1.6 Archivo,
           Arial,
           Helvetica,
           sans-serif;
@@ -59,7 +59,7 @@
       }
       code {
         font:
-          600 0.9em/1 Manrope,
+          600 0.9em/1 Archivo,
           Arial,
           sans-serif;
         background: color-mix(in srgb, var(--gold) 14%, transparent);
@@ -109,7 +109,7 @@
       .search input {
         width: 100%;
         font:
-          16px Manrope,
+          16px Archivo,
           sans-serif;
         padding: 10px 14px;
         border-radius: 10px;
@@ -148,7 +148,7 @@
         background: transparent;
         color: #e8e8e6;
         font:
-          600 15px/1.25 Manrope,
+          600 15px/1.25 Archivo,
           sans-serif;
         text-align: left;
         cursor: pointer;
@@ -339,7 +339,7 @@
         background: var(--panel);
         color: var(--strong);
         font:
-          700 15px Manrope,
+          700 15px Archivo,
           sans-serif;
         cursor: pointer;
       }
@@ -629,8 +629,10 @@
                   <td>Accueil</td>
                   <td><code>/</code></td>
                   <td>
-                    Recherche rapide, véhicules recommandés et derniers arrivés (6 chacun), offre
-                    neuf ou occasion, services, témoignages, coordonnées
+                    Grande photo avec WhatsApp et les deux numéros, recherche rapide (marque, état,
+                    budget), véhicules recommandés et derniers arrivés (6 au plus chacun, sans
+                    doublon), occasion et neuf avec leur nombre, importation avec la carte vue de
+                    Dakar, courtage, pièces détachées, témoignages, coordonnées
                   </td>
                 </tr>
                 <tr>
@@ -662,6 +664,19 @@
                   <td>Formulaire de critères : marque, modèle, année, budget, carburant</td>
                 </tr>
                 <tr>
+                  <td>Pièces détachées</td>
+                  <td><code>/pieces-detachees</code></td>
+                  <td>Catalogue des pièces, réservation et demande d'une pièce introuvable</td>
+                </tr>
+                <tr>
+                  <td>Guides</td>
+                  <td><code>/guides</code></td>
+                  <td>
+                    Trois articles de conseil : importer, courtage, neuf ou occasion. Ils ne se
+                    modifient pas dans l'administration
+                  </td>
+                </tr>
+                <tr>
                   <td>Services, À propos</td>
                   <td><code>/services</code>, <code>/a-propos</code></td>
                   <td>Présentation de l'offre et de l'entreprise</td>
@@ -682,6 +697,10 @@
               </tbody>
             </table>
           </div>
+          <div class="note">
+            Un bouton WhatsApp rond suit le visiteur en bas à droite de chaque page. Il s'efface
+            quand un autre bouton WhatsApp est déjà à l'écran, puis revient au défilement.
+          </div>
           <h2>Le catalogue</h2>
           <p>Filtres :</p>
           <div class="chips">
@@ -696,6 +715,10 @@
             Tri : recommandés, nouveautés, prix croissant, prix décroissant, année. Seuls les
             véhicules <strong>publiés</strong> apparaissent. Un véhicule réservé ou vendu reste
             visible avec son badge, sans bouton Réserver.
+          </p>
+          <p>
+            Sur l'accueil et les pages de marque, un ou deux véhicules s'affichent en grand, sur
+            toute la largeur. À partir de trois, ils passent en grille.
           </p>
           <h2>Le catalogue des pièces détachées</h2>
           <p>
@@ -873,7 +896,8 @@
           <p>
             <strong>Exporter ventes</strong>, <strong>Exporter dépenses</strong> et
             <strong>Exporter paiements</strong> téléchargent un fichier CSV de la période affichée,
-            prêt pour Excel en français (séparateur <code>;</code>, virgule décimale).
+            prêt pour Excel en français (séparateur <code>;</code>, virgule décimale). Son nom donne
+            le contenu et la période : <code>axis-auto-ventes-2026-12-01-2026-12-31.csv</code>.
           </p>
         </section>
 
@@ -1217,7 +1241,25 @@
             </div>
             <div class="card"><b>Facture</b><small>Depuis une vente finalisée</small></div>
           </div>
-          <p>Le client retrouve ses documents dans son espace.</p>
+          <p>
+            Le client retrouve ses documents dans son espace. Tous sont datés de Sébikotane, le
+            point de vente.
+          </p>
+          <h2>Récapitulatif ou confirmation numérotée ?</h2>
+          <p>Une réservation confirmée donne deux documents différents dans l'administration.</p>
+          <ul>
+            <li>
+              <strong>Récapitulatif imprimable</strong> : toujours disponible, il porte la référence
+              <code>RES-…</code>. Le client le voit aussi, avec « Voir la confirmation de
+              réservation ». Il reprend l'adresse et les deux numéros des paramètres. Une mention
+              légale encore vide est masquée.
+            </li>
+            <li>
+              <strong>Confirmation numérotée</strong> <code>CNF-…</code> : comme le reçu et la
+              facture, elle est figée à l'émission. Elle est refusée tant que la raison sociale, le
+              NINEA, le RCCM et l'adresse ne sont pas remplis.
+            </li>
+          </ul>
           <h2>Témoignages</h2>
           <p>Des avis réels, publiés avec l'accord du client : ne jamais en inventer.</p>
           <ol class="steps">
@@ -1378,7 +1420,15 @@
                 </tr>
                 <tr>
                   <td>Facture impossible</td>
-                  <td>Mention fiscale manquante, ou vente non finalisée.</td>
+                  <td>
+                    Mention fiscale manquante, vente non finalisée, ou mentions légales incomplètes.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Reçu ou confirmation numérotée refusés</td>
+                  <td>
+                    Raison sociale, NINEA, RCCM ou adresse à remplir dans Ventes → Paramètres.
+                  </td>
                 </tr>
                 <tr>
                   <td>Lien d'invitation ou de mot de passe refusé</td>
