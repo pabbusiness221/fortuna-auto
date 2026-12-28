@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -24,13 +25,14 @@ export default function BrandsPage() {
     <>
       <BreadcrumbJsonLd items={[{ name: "Marques", path: "/marques" }]} />
       <PageHero
-        eyebrow="Marques"
         title="Nos voitures par marque"
         intro="Choisissez une marque pour voir ses voitures neuves et d'occasion publiées au catalogue."
       />
-      <div className="bg-brand-gray-light">
-        <div className="container-page py-10 md:py-14">
-          <Suspense fallback={<div className="h-40 animate-pulse rounded-xl bg-white" />}>
+      <div>
+        <div className="container-page pb-16 md:pb-24">
+          <Suspense
+            fallback={<div className="bg-brand-gray-light h-40 animate-pulse rounded-md" />}
+          >
             <BrandList />
           </Suspense>
         </div>
@@ -50,7 +52,7 @@ async function BrandList() {
     );
   if (brands.data.length === 0) {
     return (
-      <div role="status" className="rounded-xl bg-white p-8 text-center shadow-xs">
+      <div role="status" className="bg-brand-gray-light rounded-md p-8 text-center">
         <p className="text-brand-black font-semibold">
           Aucun véhicule n&apos;est publié pour le moment.
         </p>
@@ -61,17 +63,20 @@ async function BrandList() {
     );
   }
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="divide-y border-t">
       {brands.data.map((b) => (
         <li key={b.slug}>
-          <Link
-            href={brandPath(b.slug)}
-            className="hover:ring-brand-gold flex items-center justify-between rounded-xl bg-white p-5 shadow-xs ring-1 ring-black/5 transition"
-          >
-            <span className="font-display text-brand-black text-lg font-bold">{b.name}</span>
-            <span className="text-brand-gray-dark/70 text-sm">
+          <Link href={brandPath(b.slug)} className="group flex items-center gap-6 py-6 md:py-8">
+            <span className="font-display text-2xl leading-tight font-semibold sm:text-4xl">
+              {b.name}
+            </span>
+            <span className="text-muted-foreground ml-auto text-lg">
               {b.vehicleCount} voiture{b.vehicleCount > 1 ? "s" : ""}
             </span>
+            <ArrowRight
+              aria-hidden
+              className="text-brand-gold-deep size-7 shrink-0 transition-transform duration-300 group-hover:translate-x-2 motion-reduce:group-hover:translate-x-0"
+            />
           </Link>
         </li>
       ))}

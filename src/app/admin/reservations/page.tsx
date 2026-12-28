@@ -29,7 +29,7 @@ export default async function ReservationsPage({ searchParams }: PageProps<"/adm
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader
           title="Réservations"
           description={`${total} réservation${total > 1 ? "s" : ""}`}

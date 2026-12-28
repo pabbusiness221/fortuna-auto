@@ -1,5 +1,6 @@
 import { CallButtons } from "@/components/layout/call-buttons";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
+import { WhatsAppPresence } from "@/components/site/whatsapp-presence";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/utils/phone";
@@ -34,7 +35,8 @@ export function ContactButtons({
   const item = stack ? undefined : "sm:flex-1";
   return (
     <div className={cn("flex flex-col gap-3", !stack && "sm:flex-row", className)}>
-      <Button asChild size="lg" className={item}>
+      <WhatsAppPresence />
+      <Button asChild size="lg" variant="gold" className={item}>
         <a href={whatsappLink(phoneE164, whatsappMessage)} target="_blank" rel="noopener">
           <WhatsAppIcon />
           WhatsApp

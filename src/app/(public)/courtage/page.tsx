@@ -1,4 +1,3 @@
-import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -9,6 +8,7 @@ import { CheckList } from "@/components/site/check-list";
 import { ContactCta } from "@/components/site/contact-cta";
 import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
+import { Steps } from "@/components/site/steps";
 import { BrokerageFormSection } from "@/components/brokerage/brokerage-form-section";
 import { Button } from "@/components/ui/button";
 import { pageMetadata } from "@/features/seo/metadata";
@@ -35,51 +35,43 @@ export default function CourtagePage() {
     <>
       <BreadcrumbJsonLd items={[{ name: "Courtage", path: "/courtage" }]} />
       <PageHero
-        eyebrow="Courtage"
         title="Nous trouvons la voiture qui vous correspond"
         intro="Vous ne trouvez pas votre véhicule dans notre catalogue ? Donnez-nous vos critères : nous le recherchons pour vous."
       >
-        <Button asChild size="lg" className="mt-8 h-12 text-base">
+        <Button asChild size="lg" className="mt-6">
           <a href="#demande">Demander une recherche</a>
         </Button>
       </PageHero>
 
       <Section
-        eyebrow="Votre demande"
+        split
         title="Les critères que vous nous confiez"
         intro="Plus votre demande est précise, plus notre recherche est rapide."
       >
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {BROKERAGE_CRITERIA.map((c) => (
-            <li key={c} className="bg-brand-gray-light flex items-start gap-3 rounded-xl p-4">
-              <Check className="text-brand-gold-deep mt-0.5 size-5 shrink-0" aria-hidden />
-              <span className="text-brand-black">{c}</span>
-            </li>
-          ))}
-        </ul>
+        <CheckList items={BROKERAGE_CRITERIA} />
       </Section>
 
-      <Section tone="muted" eyebrow="Ensuite" title="Comment se déroule le courtage">
-        <ol className="text-brand-gray-dark grid gap-6 md:grid-cols-3">
-          {[
-            ["Votre demande", "Vous nous transmettez vos critères et votre budget."],
-            ["Notre recherche", "Nous recherchons les véhicules qui y répondent."],
-            [
-              "Notre proposition",
-              "Nous vous présentons le véhicule retenu ; vous décidez de donner suite.",
-            ],
-          ].map(([title, text], i) => (
-            <li key={title} className="rounded-xl bg-white p-6 shadow-xs">
-              <p className="text-brand-gold-deep text-sm font-bold">Étape {i + 1}</p>
-              <h3 className="font-display text-brand-black mt-2 text-lg font-bold">{title}</h3>
-              <p className="mt-2">{text}</p>
-            </li>
-          ))}
-        </ol>
+      <Section tone="muted" title="Comment se déroule le courtage">
+        <Steps
+          items={[
+            {
+              title: "Votre demande",
+              text: "Vous nous transmettez vos critères et votre budget.",
+            },
+            {
+              title: "Notre recherche",
+              text: "Nous recherchons les véhicules qui y répondent.",
+            },
+            {
+              title: "Notre proposition",
+              text: "Nous vous présentons le véhicule retenu. Vous décidez de donner suite.",
+            },
+          ]}
+        />
       </Section>
 
       <Section
-        eyebrow="La proposition"
+        split
         title="Ce que comprend notre proposition"
         intro="Pour chaque véhicule retenu, vous savez exactement ce qui vous est proposé avant de décider."
       >
@@ -88,12 +80,12 @@ export default function CourtagePage() {
 
       <Section
         tone="muted"
-        eyebrow="La durée"
+        split
         title="De quoi dépend la durée de la recherche"
         intro="Nous ne promettons pas de délai standard : il dépend surtout de votre demande et du marché."
       >
         <CheckList items={BROKERAGE_DELAY_FACTORS} />
-        <p className="text-brand-gray-dark mt-8 max-w-3xl">
+        <p className="mt-8 max-w-prose">
           La voiture idéale est peut-être déjà disponible :{" "}
           <Link href="/vehicules" className="text-brand-gold-deep font-semibold underline">
             parcourez le catalogue
@@ -108,18 +100,16 @@ export default function CourtagePage() {
 
       <Section
         id="demande"
-        eyebrow="Formulaire"
+        split
         title="Envoyez votre demande de courtage"
         intro="Indiquez vos critères et votre budget : un conseiller vous recontacte avec une proposition. Vous décidez ensuite d'y donner suite."
       >
-        <div className="max-w-3xl rounded-2xl border bg-white p-6">
-          <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
-            <BrokerageFormSection kind="search" />
-          </Suspense>
-        </div>
+        <Suspense fallback={<p className="text-sm">Chargement du formulaire…</p>}>
+          <BrokerageFormSection kind="search" />
+        </Suspense>
       </Section>
 
-      <Section tone="muted" eyebrow="Questions fréquentes" title="Le courtage en questions">
+      <Section tone="muted" split title="Le courtage en questions">
         <Faq items={BROKERAGE_FAQ} />
       </Section>
 

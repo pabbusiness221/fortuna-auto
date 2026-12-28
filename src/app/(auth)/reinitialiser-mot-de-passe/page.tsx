@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Nouveau mot de passe" };
 export default function ResetPasswordPage() {
   return (
     <>
-      <h1 className="font-display text-2xl font-bold">Nouveau mot de passe</h1>
+      <h1 className="font-display text-2xl font-semibold">Nouveau mot de passe</h1>
       <p className="text-muted-foreground mt-1 mb-6 text-sm">
         Choisissez un mot de passe que vous n&apos;utilisez sur aucun autre site.
       </p>

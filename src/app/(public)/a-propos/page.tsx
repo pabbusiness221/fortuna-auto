@@ -30,10 +30,10 @@ export default async function AProposPage() {
   return (
     <>
       <BreadcrumbJsonLd items={[{ name: "À propos", path: "/a-propos" }]} />
-      <PageHero eyebrow="À propos" title={settings.companyName} intro={settings.slogan} />
+      <PageHero title={settings.companyName} intro={settings.slogan} />
 
-      <Section eyebrow="Qui sommes-nous" title="Vente, courtage et importation automobile">
-        <div className="text-brand-gray-dark max-w-3xl space-y-4 text-lg">
+      <Section split title="Vente, courtage et importation automobile">
+        <div className="max-w-prose space-y-4 text-lg">
           <p>
             {settings.companyName} accompagne ses clients au Sénégal dans l&apos;achat de véhicules
             neufs et d&apos;occasion : vente de véhicules disponibles, recherche sur mesure
@@ -47,14 +47,10 @@ export default async function AProposPage() {
         </div>
       </Section>
 
-      <Section
-        tone="muted"
-        eyebrow="Notre façon de travailler"
-        title="Ce sur quoi vous pouvez compter"
-      >
-        <ul className="text-brand-gray-dark grid max-w-4xl gap-6 md:grid-cols-3">
-          <li className="rounded-xl bg-white p-6 shadow-xs">
-            <h3 className="font-display text-brand-black text-lg font-bold">Des fiches claires</h3>
+      <Section tone="muted" title="Ce sur quoi vous pouvez compter">
+        <ul className="text-muted-foreground grid gap-x-12 gap-y-10 md:grid-cols-3">
+          <li>
+            <h3 className="text-foreground text-xl font-semibold">Des fiches claires</h3>
             <p className="mt-2">
               Chaque voiture du{" "}
               <Link href="/vehicules" className="text-brand-gold-deep font-semibold underline">
@@ -63,8 +59,8 @@ export default async function AProposPage() {
               a sa référence, ses caractéristiques, son prix dans sa devise et sa disponibilité.
             </p>
           </li>
-          <li className="rounded-xl bg-white p-6 shadow-xs">
-            <h3 className="font-display text-brand-black text-lg font-bold">Un suivi daté</h3>
+          <li>
+            <h3 className="text-foreground text-xl font-semibold">Un suivi daté</h3>
             <p className="mt-2">
               Réservations,{" "}
               <Link href="/courtage" className="text-brand-gold-deep font-semibold underline">
@@ -77,8 +73,8 @@ export default async function AProposPage() {
               ont un statut suivi, consultable dans votre espace client.
             </p>
           </li>
-          <li className="rounded-xl bg-white p-6 shadow-xs">
-            <h3 className="font-display text-brand-black text-lg font-bold">Un contact direct</h3>
+          <li>
+            <h3 className="text-foreground text-xl font-semibold">Un contact direct</h3>
             <p className="mt-2">
               WhatsApp, téléphone ou formulaire : un interlocuteur vous répond, et votre voiture
               vous est remise au point de vente.
@@ -87,7 +83,7 @@ export default async function AProposPage() {
         </ul>
       </Section>
 
-      <Section eyebrow="Questions fréquentes" title="AXIS AUTO en questions">
+      <Section split title="AXIS AUTO en questions">
         <Faq items={ABOUT_FAQ} />
       </Section>
 

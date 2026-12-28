@@ -7,6 +7,7 @@ import {
   SALE_CURRENCIES,
   sumMinor,
 } from "@/utils/money";
+import { formatNumber } from "@/utils/number";
 
 // Espaces insécables produites par Intl : normalisées pour la lisibilité des assertions.
 const plain = (s: string) => s.replace(/[  ]/g, " ");
@@ -45,6 +46,14 @@ describe("formatMoney", () => {
     expect(plain(formatMoney(9_007_199_254_740_993n, SALE_CURRENCIES.XOF))).toBe(
       "9 007 199 254 740 993 F CFA",
     );
+  });
+});
+
+describe("lisibilité des nombres (FA-280)", () => {
+  it("sépare les milliers par une espace que la police affiche", () => {
+    expect(formatMoney(4_500_000, SALE_CURRENCIES.XOF)).not.toMatch(/\u202f/);
+    expect(formatMoney(4_500_000, SALE_CURRENCIES.XOF)).toMatch(/^4\u00a0500\u00a0000/);
+    expect(formatNumber(79_000)).toBe("79\u00a0000");
   });
 });
 

@@ -18,6 +18,7 @@ import { getPartsStock } from "@/features/dashboard/parts-stock-queries";
 import { getDashboardFigures, getMarginReport } from "@/features/dashboard/queries";
 import { formatPaymentAmount } from "@/features/payments/format";
 import { formatDate, todayInDakar } from "@/utils/dates";
+import { formatNumber } from "@/utils/number";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
@@ -25,9 +26,7 @@ export const metadata: Metadata = { title: "Tableau de bord" };
 const plural = (n: number, word: string) => `${n} ${word}${n > 1 ? "s" : ""}`;
 
 const percent = (bp: number | null) =>
-  bp === null
-    ? "—"
-    : `${new Intl.NumberFormat("fr-SN", { maximumFractionDigits: 1 }).format(bp / 100)} %`;
+  bp === null ? "—" : `${formatNumber(bp / 100, { maximumFractionDigits: 1 })} %`;
 
 /**
  * Tableau de bord (section 5, FA-125 à FA-132). Chaque bloc n'apparaît qu'avec la permission
@@ -234,7 +233,12 @@ export default async function DashboardPage({ searchParams }: PageProps<"/admin/
                   Aucune vente finalisée sur la période.
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border bg-white">
+                <div
+                  className="overflow-x-auto rounded-xl border bg-white"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Tableau des marges estimées"
+                >
                   <table className="w-full text-left text-sm tabular-nums">
                     <thead>
                       <tr className="border-b">

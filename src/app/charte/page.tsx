@@ -5,6 +5,7 @@ import { CommercialDocument } from "@/components/documents/commercial-document";
 import { ContactButtons } from "@/components/layout/contact-buttons";
 import { Logo } from "@/components/layout/logo";
 import { Section } from "@/components/layout/section";
+import { ImportMap } from "@/components/site/import-map";
 import { Button } from "@/components/ui/button";
 import { CommercialStatusBadge } from "@/components/vehicles/commercial-status-badge";
 import { VehicleCard, type VehicleCardData } from "@/components/vehicles/vehicle-card";
@@ -24,17 +25,22 @@ export const metadata: Metadata = {
 };
 
 const swatches = [
-  { name: "Noir profond", hex: brandColors.black, usage: "Fonds, navigation", text: "text-white" },
+  {
+    name: "Noir profond",
+    hex: brandColors.black,
+    usage: "Texte, actions, pied de page",
+    text: "text-white",
+  },
   {
     name: "Or principal",
     hex: brandColors.gold,
-    usage: "Accents de marque",
+    usage: "Or du logo : WhatsApp, routes, filets",
     text: "text-brand-black",
   },
   {
     name: "Or champagne",
     hex: brandColors.champagne,
-    usage: "Boutons, détails",
+    usage: "Statut « Disponible »",
     text: "text-brand-black",
   },
   {
@@ -113,50 +119,27 @@ export default function CharteGraphiquePage() {
         Page interne de validation – Sprint 1 · Données fictives · Non publiée en production
       </div>
 
-      {/* Maquette : en-tête + bannière d'accueil (FA-020, FA-022 au Sprint 5) */}
-      <div className="dark bg-brand-black text-white">
-        <header className="container-page flex items-center justify-between py-5">
-          <Logo variant="wordmark" tone="light" />
-          <nav
-            className="hidden items-center gap-8 text-sm text-white/80 lg:flex"
-            aria-label="Maquette"
-          >
-            <span>Véhicules</span>
-            <span>Importation</span>
-            <span>Courtage</span>
-            <span>Contact</span>
-          </nav>
-          <Button size="sm">WhatsApp</Button>
-        </header>
-        <div className="container-page grid items-center gap-10 pt-6 pb-16 md:pt-12 md:pb-24 lg:grid-cols-2">
+      {/* La plaque du logo et la carte vue de Dakar : les deux signes propres à AXIS AUTO (FA-280). */}
+      <div className="dark bg-brand-black overflow-hidden text-white">
+        <div className="container-page grid items-center gap-10 py-12 lg:grid-cols-2">
           <div>
-            <p className="text-brand-gold text-xs font-bold tracking-[0.3em] uppercase">
-              Vente · Courtage · Importation · Pièces détachées
-            </p>
-            <h1 className="font-display mt-4 text-4xl leading-[1.05] font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Le véhicule qui vous ressemble,{" "}
-              <span className="text-brand-champagne">sans compromis.</span>
+            <Logo variant="wordmark" tone="light" />
+            <h1 className="font-display mt-8 text-4xl leading-[1.04] font-semibold text-balance sm:text-5xl">
+              Charte graphique
             </h1>
-            <p className="font-script text-brand-champagne mt-4 text-3xl sm:text-4xl">{slogan}</p>
-            <p className="mt-6 max-w-lg text-white/75">
-              Véhicules neufs et d&apos;occasion, sélectionnés et importés d&apos;Europe,
-              d&apos;Asie, d&apos;Amérique et des Émirats, disponibles au Sénégal.
-            </p>
+            <p className="mt-4 text-lg text-white/75">{slogan}</p>
             <ContactButtons phoneE164={phoneE164} className="mt-8 max-w-md" />
           </div>
-          <div className="ring-brand-gold/30 overflow-hidden rounded-2xl bg-white p-4 shadow-2xl ring-1">
-            <Logo variant="full" preload />
-          </div>
+          <ImportMap />
         </div>
       </div>
 
       <Section
         tone="muted"
-        eyebrow="Notre sélection"
         title="Véhicules disponibles"
-        intro="Maquette des cartes du catalogue (FA-068) : la photo occupe la place centrale, l'or reste un accent."
+        intro="Présentation du catalogue (FA-068) : la photo d'abord, sans cadre ni ombre."
       >
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {demoVehicles.map((v) => (
             <VehicleCard key={v.reference} vehicle={v} />
           ))}
@@ -164,13 +147,12 @@ export default function CharteGraphiquePage() {
       </Section>
 
       <Section
-        eyebrow="FA-013"
         title="Couleurs"
         intro="L'or est un accent, jamais la couleur dominante. Or principal en texte : uniquement sur fond noir."
       >
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
           {swatches.map((s) => (
-            <li key={s.hex} className="overflow-hidden rounded-xl border border-black/10">
+            <li key={s.hex} className="overflow-hidden rounded-md border">
               <div
                 className={`flex h-24 items-end p-3 font-mono text-xs ${s.text}`}
                 style={{ backgroundColor: s.hex }}
@@ -179,46 +161,52 @@ export default function CharteGraphiquePage() {
               </div>
               <div className="p-3">
                 <p className="text-brand-black text-sm font-semibold">{s.name}</p>
-                <p className="text-brand-gray-dark/70 text-xs">{s.usage}</p>
+                <p className="text-muted-foreground text-xs">{s.usage}</p>
               </div>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section tone="muted" eyebrow="FA-014" title="Typographies">
-        <div className="grid gap-8 md:grid-cols-3">
+      <Section
+        tone="muted"
+        title="Typographies"
+        intro="Archivo est la police du logotype. Une seule police pour tout le site : la largeur fait la différence."
+      >
+        <div className="grid gap-10 md:grid-cols-3">
           <div>
-            <p className="text-brand-gray-dark/70 text-xs">Titres – Archivo élargi</p>
-            <p className="font-display text-brand-black mt-2 text-3xl font-bold tracking-tight">
-              Importation premium
+            <p className="text-muted-foreground text-sm">Titres : Archivo élargi (120 %)</p>
+            <p className="font-display mt-2 text-3xl leading-tight font-semibold">
+              Votre voiture importée
             </p>
           </div>
           <div>
-            <p className="text-brand-gray-dark/70 text-xs">Texte courant – Manrope</p>
-            <p className="mt-2 text-base">
-              Chaque véhicule est inspecté, documenté et présenté avec son historique avant
-              d&apos;être proposé à nos clients.
+            <p className="text-muted-foreground text-sm">Textes : Archivo, largeur normale</p>
+            <p className="mt-2 text-lg">
+              Vous nous décrivez la voiture souhaitée et votre budget. Rien n&apos;est acheté sans
+              votre validation.
             </p>
           </div>
           <div>
-            <p className="text-brand-gray-dark/70 text-xs">Slogan uniquement – Great Vibes</p>
+            <p className="text-muted-foreground text-sm">
+              Slogan des documents commerciaux : Great Vibes
+            </p>
             <p className="font-script text-brand-gold-deep mt-2 text-4xl">{slogan}</p>
           </div>
         </div>
       </Section>
 
-      <Section eyebrow="FA-012, FA-016" title="Logos et composants">
+      <Section title="Logos et composants">
         <div className="grid gap-10 lg:grid-cols-2">
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center gap-8 rounded-xl border border-black/10 p-6">
+            <div className="flex flex-wrap items-center gap-8 rounded-md border p-6">
               <Logo variant="wordmark" tagline />
               <Logo variant="icon" size={56} />
             </div>
-            <div className="bg-brand-black flex flex-wrap items-center gap-8 rounded-xl p-6">
+            <div className="bg-brand-black flex flex-wrap items-center gap-8 rounded-md p-6">
               <Logo variant="wordmark" tone="light" tagline />
             </div>
-            <p className="text-brand-gray-dark/70 text-xs">
+            <p className="text-muted-foreground text-xs">
               Logotype et icône provisoires : à redessiner à partir du fichier original de {name}.
             </p>
           </div>
@@ -226,6 +214,8 @@ export default function CharteGraphiquePage() {
             <div className="flex flex-wrap gap-3">
               <Button>Réserver ce véhicule</Button>
               <Button variant="secondary">Demander une importation</Button>
+              <Button variant="gold">Écrire sur WhatsApp</Button>
+              <Button variant="plaque">Appeler</Button>
               <Button variant="outline">Voir le catalogue</Button>
               <Button variant="link">En savoir plus</Button>
             </div>
@@ -240,11 +230,11 @@ export default function CharteGraphiquePage() {
 
       <Section
         tone="dark"
-        eyebrow="FA-019"
         title="Documents commerciaux"
         intro="Modèle commun : confirmation de réservation, reçu de paiement et facture. Imprimable au format A4."
       >
         <CommercialDocument
+          heading="h2"
           kind="reservation_confirmation"
           number="RES-2026-000001"
           issuedAt={new Date("2026-12-04T10:00:00Z")}

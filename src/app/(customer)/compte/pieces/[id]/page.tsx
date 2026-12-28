@@ -26,7 +26,7 @@ export default function MyPartReservationPage({ params }: PageProps<"/compte/pie
           ← Mes réservations de pièces
         </Link>
       </p>
-      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-md" />}>
         <PartReservationContent params={params} />
       </Suspense>
     </div>
@@ -51,7 +51,7 @@ async function PartReservationContent({
     <>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-brand-black text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-brand-black text-2xl font-semibold tracking-tight sm:text-3xl">
             {r.part_label}
           </h1>
           <p className="text-brand-gray-dark/70 mt-1 text-sm">

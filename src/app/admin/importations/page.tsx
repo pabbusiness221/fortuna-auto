@@ -30,7 +30,7 @@ export default async function ImportsPage({ searchParams }: PageProps<"/admin/im
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader title="Importations" description={`${total} dossier${total > 1 ? "s" : ""}`} />
         <div className="flex flex-wrap gap-2">
           {canSuppliers ? (

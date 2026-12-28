@@ -19,7 +19,7 @@ export function LegalPage({
 }) {
   return (
     <>
-      <PageHero eyebrow="Informations légales" title={title} intro={intro} />
+      <PageHero title={title} intro={intro} />
       <div className="container-page py-12 md:py-16">
         {provisional && (
           <p
@@ -30,7 +30,7 @@ export function LegalPage({
             en service définitive du site.
           </p>
         )}
-        <div className="text-brand-gray-dark [&_h2]:font-display [&_h2]:text-brand-black max-w-3xl space-y-10 [&_h2]:text-xl [&_h2]:font-bold [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:space-y-1">
+        <div className="text-brand-gray-dark [&_h2]:font-display [&_h2]:text-brand-black max-w-3xl space-y-10 [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:space-y-1">
           {children}
         </div>
       </div>

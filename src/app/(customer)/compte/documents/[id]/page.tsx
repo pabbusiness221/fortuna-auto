@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Mon document" };
 /** FA-200 : confirmation, reçu ou facture du client, imprimable ou enregistrable en PDF. */
 export default function MyDocumentPage({ params }: PageProps<"/compte/documents/[id]">) {
   return (
-    <Suspense fallback={<div className="bg-muted h-[60vh] animate-pulse rounded-2xl" />}>
+    <Suspense fallback={<div className="bg-muted h-[60vh] animate-pulse rounded-md" />}>
       <DocumentContent params={params} />
     </Suspense>
   );

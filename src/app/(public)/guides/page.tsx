@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { listPublishedGuides } from "@/features/guides/queries";
 import { GUIDES_DESCRIPTION, pageMetadata, restrictedRobots } from "@/features/seo/metadata";
 import { formatDate } from "@/utils/dates";
+import { frenchSpaces } from "@/utils/typography";
 
 export async function generateMetadata(): Promise<Metadata> {
   const guides = await listPublishedGuides();
@@ -34,14 +35,13 @@ export default async function GuidesPage() {
     <>
       <BreadcrumbJsonLd items={[{ name: "Guides", path: "/guides" }]} />
       <PageHero
-        eyebrow="Guides"
         title="Guides pratiques pour votre voiture"
         intro="Des repères simples pour acheter, faire rechercher ou importer une voiture au Sénégal."
       />
-      <div className="bg-brand-gray-light">
-        <div className="container-page py-10 md:py-14">
+      <div>
+        <div className="container-page pb-16 md:pb-24">
           {guides.length === 0 ? (
-            <div role="status" className="rounded-xl bg-white p-8 text-center shadow-xs">
+            <div role="status" className="bg-brand-gray-light rounded-md p-8 text-center">
               <p className="text-brand-black font-semibold">
                 Nos premiers guides sont en préparation.
               </p>
@@ -53,29 +53,35 @@ export default async function GuidesPage() {
               </Button>
             </div>
           ) : (
-            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="divide-y border-t">
               {guides.map((guide) => (
                 <li key={guide.slug}>
                   <Link
                     href={`/guides/${guide.slug}`}
-                    className="group hover:ring-brand-gold flex h-full flex-col rounded-2xl bg-white p-6 shadow-xs ring-1 ring-black/5 transition"
+                    className="group grid gap-x-12 gap-y-3 py-8 lg:grid-cols-[7fr_5fr] lg:py-10"
                   >
-                    <p className="text-brand-gray-dark/70 text-sm">
-                      <time dateTime={guide.updated ?? guide.date}>
-                        {formatDate(guide.updated ?? guide.date)}
-                      </time>
-                    </p>
-                    <h2 className="font-display text-brand-black mt-2 text-xl font-bold">
-                      {guide.title}
-                    </h2>
-                    <p className="text-brand-gray-dark/80 mt-3 flex-1">{guide.description}</p>
-                    <p className="text-brand-gold-deep mt-5 inline-flex items-center gap-2 font-semibold">
-                      Lire le guide
-                      <ArrowRight
-                        className="size-4 transition-transform group-hover:translate-x-1"
-                        aria-hidden
-                      />
-                    </p>
+                    <div>
+                      <h2 className="font-display text-2xl leading-tight font-semibold text-balance sm:text-3xl">
+                        {frenchSpaces(guide.title)}
+                      </h2>
+                      <p className="text-muted-foreground mt-3 text-sm">
+                        <time dateTime={guide.updated ?? guide.date}>
+                          {formatDate(guide.updated ?? guide.date)}
+                        </time>
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground text-lg">
+                        {frenchSpaces(guide.description)}
+                      </p>
+                      <p className="decoration-brand-gold mt-4 inline-flex items-center gap-2 font-semibold underline decoration-2 underline-offset-4">
+                        Lire le guide
+                        <ArrowRight
+                          className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:group-hover:translate-x-0"
+                          aria-hidden
+                        />
+                      </p>
+                    </div>
                   </Link>
                 </li>
               ))}

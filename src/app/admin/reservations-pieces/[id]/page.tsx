@@ -45,7 +45,7 @@ export default async function PartReservationPage({
           ← Réservations de pièces
         </Link>
       </p>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader
           title={`${r.reference} · ${r.part?.name ?? "Pièce"}`}
           description={`Demandée le ${formatDateTime(r.created_at)}`}

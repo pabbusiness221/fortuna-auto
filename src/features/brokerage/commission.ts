@@ -1,4 +1,5 @@
 import { formatMoney, type CurrencyFormat } from "@/utils/money";
+import { formatNumber } from "@/utils/number";
 
 /** Commission de courtage (FA-093) : montant fixe ou pourcentage en points de base. */
 export type Commission =
@@ -7,7 +8,7 @@ export type Commission =
 
 /** « 3,5 % » à partir de 350 points de base. */
 export function formatPercentBp(bp: number): string {
-  return `${new Intl.NumberFormat("fr-SN", { maximumFractionDigits: 2 }).format(bp / 100)} %`;
+  return `${formatNumber(bp / 100, { maximumFractionDigits: 2 })} %`;
 }
 
 /** Convertit une saisie « 3,5 » (pourcentage) en points de base ; null si invalide. */

@@ -26,7 +26,7 @@ export default function MyReservationPage({ params }: PageProps<"/compte/reserva
           ← Mes réservations
         </Link>
       </p>
-      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-2xl" />}>
+      <Suspense fallback={<div className="bg-muted h-96 animate-pulse rounded-md" />}>
         <ReservationContent params={params} />
       </Suspense>
     </div>
@@ -52,7 +52,7 @@ async function ReservationContent({
     <>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-display text-brand-black text-2xl font-bold tracking-tight sm:text-3xl">
+          <h1 className="font-display text-brand-black text-2xl font-semibold tracking-tight sm:text-3xl">
             {reservation.vehicle_label ?? "Véhicule"}
           </h1>
           <p className="text-brand-gray-dark/70 mt-1 text-sm">

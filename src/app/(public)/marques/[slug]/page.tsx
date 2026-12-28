@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { UnavailableNotice } from "@/components/catalogue/unavailable-notice";
-import { VehicleGrid } from "@/components/catalogue/vehicle-grid";
+import { VehicleShowcase } from "@/components/catalogue/vehicle-showcase";
 import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { JsonLd } from "@/components/seo/json-ld";
 import { PageHero } from "@/components/site/page-hero";
@@ -58,7 +58,7 @@ export default function BrandPage({ params }: PageProps<"/marques/[slug]">) {
         /* Hauteur d'écran réservée : le pied de page reste sous la ligne de flottaison pendant
            le chargement (audit BUG-005, FA-264). */
         <div aria-hidden className="min-h-svh">
-          <div className="bg-brand-black h-64 animate-pulse" />
+          <div className="bg-brand-gray-light h-64 animate-pulse" />
         </div>
       }
     >
@@ -102,26 +102,26 @@ async function BrandContent({ params }: { params: PageProps<"/marques/[slug]">["
       />
       {list && <JsonLd data={list} />}
       <PageHero
-        eyebrow="Marque"
         title={brandHeading(name)}
         intro={`Retrouvez les voitures ${name} publiées au catalogue ${settings.companyName}, avec leur fiche détaillée, leur prix et leur disponibilité. Vous ne trouvez pas le modèle recherché ? Nous pouvons le rechercher ou l'importer pour vous.`}
       />
-      <div className="bg-brand-gray-light">
-        <div className="container-page py-10 md:py-14">
-          <h2 className="font-display text-brand-black mb-6 text-2xl font-bold">
+      <div className="overflow-hidden pb-16 md:pb-24">
+        <div className="container-page">
+          <h2 className="font-display text-brand-black mb-6 text-2xl font-semibold">
             {total > 0
               ? `${total} voiture${total > 1 ? "s" : ""} ${name} au catalogue`
               : `Aucune voiture ${name} publiée pour le moment`}
           </h2>
-          {!results.ok ? (
+          {!results.ok && (
             <UnavailableNotice
               phoneE164={settings.phoneE164}
               phoneSecondaryE164={settings.phoneSecondaryE164}
             />
-          ) : (
-            vehicles.length > 0 && <VehicleGrid vehicles={vehicles} eagerFirst />
           )}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        </div>
+        {vehicles.length > 0 && <VehicleShowcase vehicles={vehicles} eagerFirst />}
+        <div className="container-page">
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             {total > 0 && (
               <Button asChild>
                 <Link href={filtered}>

@@ -49,7 +49,7 @@ export default async function ReservationPage({ params }: PageProps<"/admin/rese
           ← Réservations
         </Link>
       </p>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader
           title={`${reservation.reference} · ${reservation.vehicle_label ?? "Véhicule"}`}
           description={`Demandée le ${formatDateTime(reservation.created_at)}`}

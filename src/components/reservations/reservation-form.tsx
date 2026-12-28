@@ -94,7 +94,7 @@ export function ReservationForm({
     return (
       <div
         role="status"
-        className="grid gap-4 rounded-xl border border-emerald-700/30 bg-emerald-50 p-6"
+        className="grid gap-4 rounded-md border border-emerald-700/30 bg-emerald-50 p-6"
       >
         <p className="flex items-center gap-2 text-lg font-bold text-emerald-950">
           <CheckCircle2 aria-hidden className="size-6" /> Demande enregistrée

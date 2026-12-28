@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Great_Vibes, Inter, Playfair_Display } from "next/font/google";
+import { Archivo, Great_Vibes } from "next/font/google";
 
 import { brandColors } from "@/lib/brand";
 import { businessDefaults } from "@/lib/business-defaults";
@@ -15,24 +15,17 @@ import { siteUrlFromEnv } from "@/lib/env";
 import "./globals.css";
 
 /*
- * Typographies (FA-014, FA-235) – voir docs/charte-graphique.md.
- * - Playfair Display : titres (`font-display`), graisses 600 et 700, et mots mis en avant.
- * - Inter : textes courants, lisible sur mobile.
- * - Great Vibes : slogan seulement, en écho au slogan manuscrit du logo officiel. Non
- *   préchargée : le navigateur ne la télécharge que sur les pages qui affichent le slogan.
- * Playfair Display et Inter s'affichent dès le premier écran sur toutes les pages : elles sont
- * préchargées. Seul le sous-ensemble latin est chargé.
+ * Typographies (FA-014, FA-280) – voir docs/charte-graphique.md.
+ * - Archivo : tout le site. C'est la police du logotype ; l'axe de largeur (`wdth`) donne les
+ *   titres élargis du logo et les textes en largeur normale avec un seul fichier, préchargé.
+ * - Great Vibes : slogan des documents commerciaux seulement, en écho au slogan manuscrit du logo
+ *   officiel. Non préchargée : le navigateur ne la télécharge que sur les pages qui l'affichent.
+ * Seul le sous-ensemble latin est chargé.
  */
-const display = Playfair_Display({
-  variable: "--font-playfair",
+const sans = Archivo({
+  variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["600", "700"],
-  style: "normal",
-});
-
-const sans = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 const script = Great_Vibes({
@@ -72,10 +65,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="fr"
-      className={`${display.variable} ${sans.variable} ${script.variable} h-full antialiased`}
-    >
+    <html lang="fr" className={`${sans.variable} ${script.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

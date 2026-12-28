@@ -36,7 +36,7 @@ export function AdminShell({ sidebar, children }: { sidebar: ReactNode; children
   return (
     <div
       className={cn(
-        "bg-brand-gray-light min-h-dvh lg:grid",
+        "admin bg-brand-gray-light min-h-dvh lg:grid",
         hidden ? "lg:grid-cols-1" : "lg:grid-cols-[16rem_1fr]",
       )}
     >

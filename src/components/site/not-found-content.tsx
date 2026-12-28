@@ -6,10 +6,7 @@ import { Button } from "@/components/ui/button";
 export function NotFoundContent() {
   return (
     <div className="container-page flex flex-col items-center py-24 text-center">
-      <p className="text-brand-gold-deep text-xs font-bold tracking-[0.3em] uppercase">
-        Erreur 404
-      </p>
-      <h1 className="font-display text-brand-black mt-3 text-3xl font-bold sm:text-4xl">
+      <h1 className="font-display text-brand-black text-3xl font-semibold sm:text-5xl">
         Page introuvable
       </h1>
       <p className="text-brand-gray-dark/80 mt-4 max-w-md">

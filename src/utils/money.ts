@@ -6,6 +6,8 @@
  * La conversion en texte se fait sur des chaînes, sans passer par un nombre flottant.
  */
 
+import { widenSpaces } from "./number";
+
 export interface CurrencyFormat {
   /** Code ISO 4217 (XOF, EUR, USD, AED...). */
   code: string;
@@ -57,8 +59,10 @@ export function formatMoney(amountMinor: bigint | number, currency: CurrencyForm
     maximumFractionDigits: currency.decimals,
   });
   // Intl accepte une chaîne décimale exacte : aucune perte de précision.
-  return formatter.format(
-    minorToDecimalString(amountMinor, currency.decimals) as Intl.StringNumericLiteral,
+  return widenSpaces(
+    formatter.format(
+      minorToDecimalString(amountMinor, currency.decimals) as Intl.StringNumericLiteral,
+    ),
   );
 }
 

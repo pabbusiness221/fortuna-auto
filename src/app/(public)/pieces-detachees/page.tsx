@@ -9,6 +9,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/breadcrumb-json-ld";
 import { ContactCta } from "@/components/site/contact-cta";
 import { Faq } from "@/components/site/faq";
 import { PageHero } from "@/components/site/page-hero";
+import { Steps } from "@/components/site/steps";
 import { PartsRequestForm } from "@/components/site/parts-request-form";
 import { Button } from "@/components/ui/button";
 import { activePartFilterCount } from "@/features/parts/catalogue-filters";
@@ -43,26 +44,20 @@ export default function PiecesDetacheesPage({ searchParams }: PageProps<"/pieces
     <>
       <BreadcrumbJsonLd items={[{ name: "Pièces détachées", path: "/pieces-detachees" }]} />
       <PageHero
-        eyebrow="Pièces détachées"
         title="La bonne pièce pour votre véhicule"
         intro="Consultez nos pièces en stock ou sur commande. Une pièce introuvable ? Indiquez-la avec votre véhicule : nous la recherchons et vous proposons un prix et un délai."
       >
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild size="lg" className="h-12 text-base">
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild size="lg">
             <a href="#catalogue">Voir le catalogue</a>
           </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="h-12 border-white/40 bg-transparent text-base text-white hover:bg-white/10 hover:text-white"
-          >
+          <Button asChild size="lg" variant="outline">
             <a href="#demande">Demander une pièce</a>
           </Button>
         </div>
       </PageHero>
 
-      <Section id="catalogue" eyebrow="Catalogue" title="Nos pièces détachées">
+      <Section id="catalogue" title="Nos pièces détachées">
         <Suspense fallback={<CatalogueSkeleton />}>
           <CatalogueFromParams searchParams={searchParams} />
         </Suspense>
@@ -71,18 +66,17 @@ export default function PiecesDetacheesPage({ searchParams }: PageProps<"/pieces
       <Section
         id="demande"
         tone="muted"
-        eyebrow="Pièce introuvable ?"
         title="Envoyez votre demande de pièce"
         intro="Un conseiller vous recontacte avec une proposition. Vous décidez ensuite d'y donner suite."
       >
         <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
-          <div className="rounded-2xl border bg-white p-6">
+          <div className="rounded-md bg-white p-5 sm:p-8">
             <PartsRequestForm
               turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined}
             />
           </div>
           <aside aria-labelledby="infos-utiles">
-            <h3 id="infos-utiles" className="font-display text-brand-black text-lg font-bold">
+            <h3 id="infos-utiles" className="font-display text-brand-black text-lg font-semibold">
               Les informations qui nous aident
             </h3>
             <ul className="mt-4 grid gap-3">
@@ -97,30 +91,24 @@ export default function PiecesDetacheesPage({ searchParams }: PageProps<"/pieces
         </div>
       </Section>
 
-      <Section eyebrow="Ensuite" title="Comment se déroule votre demande">
-        <ol className="text-brand-gray-dark grid gap-6 md:grid-cols-3">
-          {[
-            [
-              "Votre demande",
-              "Vous choisissez une pièce du catalogue ou décrivez celle qu'il vous faut.",
-            ],
-            [
-              "Notre vérification",
-              "Nous vérifions la pièce et sa compatibilité avec votre véhicule.",
-            ],
-            [
-              "Notre proposition",
-              "Un conseiller vous recontacte avec le prix et le délai ; vous décidez de donner suite.",
-            ],
-          ].map(([title, text], i) => (
-            <li key={title} className="bg-brand-gray-light rounded-xl p-6">
-              <p className="text-brand-gold-deep text-sm font-bold">Étape {i + 1}</p>
-              <h3 className="font-display text-brand-black mt-2 text-lg font-bold">{title}</h3>
-              <p className="mt-2">{text}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="text-brand-gray-dark mt-8 max-w-3xl">
+      <Section title="Comment se déroule votre demande">
+        <Steps
+          items={[
+            {
+              title: "Votre demande",
+              text: "Vous choisissez une pièce du catalogue ou décrivez celle qu'il vous faut.",
+            },
+            {
+              title: "Notre vérification",
+              text: "Nous vérifions la pièce et sa compatibilité avec votre véhicule.",
+            },
+            {
+              title: "Notre proposition",
+              text: "Un conseiller vous recontacte avec le prix et le délai. Vous décidez de donner suite.",
+            },
+          ]}
+        />
+        <p className="mt-12 max-w-prose">
           Vous cherchez plutôt un véhicule ?{" "}
           <Link href="/vehicules" className="text-brand-gold-deep font-semibold underline">
             Parcourez le catalogue
@@ -133,11 +121,7 @@ export default function PiecesDetacheesPage({ searchParams }: PageProps<"/pieces
         </p>
       </Section>
 
-      <Section
-        tone="muted"
-        eyebrow="Questions fréquentes"
-        title="Les pièces détachées en questions"
-      >
+      <Section tone="muted" split title="Les pièces détachées en questions">
         <Faq items={PARTS_FAQ} />
       </Section>
 
@@ -162,7 +146,7 @@ function CatalogueSkeleton() {
   return (
     <div aria-hidden className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="bg-brand-gray-light aspect-[3/4] animate-pulse rounded-xl" />
+        <div key={i} className="bg-brand-gray-light aspect-[3/4] animate-pulse rounded-md" />
       ))}
     </div>
   );

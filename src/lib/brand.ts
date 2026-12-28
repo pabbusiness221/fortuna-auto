@@ -5,12 +5,12 @@
  */
 export const brandColors = {
   black: "#111111",
-  gold: "#D3AC41",
-  champagne: "#E3C566",
+  gold: "#C99A32",
+  champagne: "#D8B66A",
   white: "#FFFFFF",
-  grayLight: "#F4F3F0",
+  grayLight: "#F0F2F3",
   grayDark: "#292929",
-  goldDeep: "#8A6000",
+  goldDeep: "#7D5F1C",
 } as const;
 
 export type BrandColor = keyof typeof brandColors;

@@ -40,7 +40,7 @@ export async function PartCatalogue({ search }: { search: PartCatalogueSearch })
 
   if (facets.data.total === 0) {
     return (
-      <p className="bg-brand-gray-light text-brand-gray-dark rounded-xl p-6">
+      <p className="bg-brand-gray-light text-brand-gray-dark rounded-md p-6">
         Notre catalogue de pièces arrive bientôt. En attendant, indiquez-nous la pièce recherchée
         dans le formulaire ci-dessous : nous vous répondons avec une proposition.
       </p>
@@ -73,7 +73,7 @@ export async function PartCatalogue({ search }: { search: PartCatalogueSearch })
         </div>
 
         {rows.length === 0 ? (
-          <p className="bg-brand-gray-light text-brand-gray-dark rounded-xl p-6">
+          <p className="bg-brand-gray-light text-brand-gray-dark rounded-md p-6">
             Aucune pièce ne correspond à cette recherche. Décrivez-nous la pièce dans le formulaire
             ci-dessous : nous la recherchons pour vous.
           </p>

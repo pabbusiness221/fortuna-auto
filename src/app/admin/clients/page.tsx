@@ -24,7 +24,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader title="Clients" description={`${total} fiche${total > 1 ? "s" : ""}`} />
         {can(user.role, "customers", "full") ? (
           <Button asChild>

@@ -13,7 +13,7 @@ export function VehicleGallery({ images }: { images: { url: string; alt: string 
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="bg-brand-black relative aspect-4/3 overflow-hidden rounded-xl">
+      <div className="bg-brand-gray-light relative aspect-4/3 overflow-hidden rounded-sm">
         <Image
           key={current.url}
           src={current.url}
@@ -40,7 +40,7 @@ export function VehicleGallery({ images }: { images: { url: string; alt: string 
                 aria-label={`Afficher la photo ${i + 1}`}
                 aria-current={i === index ? "true" : undefined}
                 className={cn(
-                  "focus-visible:ring-brand-gold relative block aspect-4/3 w-full overflow-hidden rounded-md ring-offset-2 focus-visible:ring-2 focus-visible:outline-none",
+                  "focus-visible:ring-brand-gold relative block aspect-4/3 w-full overflow-hidden rounded-sm ring-offset-2 focus-visible:ring-2 focus-visible:outline-none",
                   i === index ? "ring-brand-gold ring-2" : "opacity-80 hover:opacity-100",
                 )}
               >

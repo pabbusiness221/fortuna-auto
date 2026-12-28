@@ -26,7 +26,7 @@ export default function CustomerLayout({ children }: LayoutProps<"/compte">) {
             <Link href="/" aria-label="AXIS AUTO – retour au site" className="shrink-0">
               <Logo variant="wordmark" />
             </Link>
-            <span className="text-brand-gold-deep hidden text-xs font-bold tracking-[0.2em] uppercase sm:inline">
+            <span className="text-brand-gold-deep hidden text-sm font-semibold sm:inline">
               Espace client
             </span>
           </div>

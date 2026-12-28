@@ -82,9 +82,9 @@ async function CatalogueResults({
   return (
     <>
       <BreadcrumbJsonLd items={seo.breadcrumb} />
-      <PageHero eyebrow="Notre catalogue" title={seo.heading} intro={seo.intro} />
-      <div className="bg-brand-gray-light">
-        <div className="container-page py-10 md:py-14">
+      <PageHero title={seo.heading} intro={seo.intro} />
+      <div>
+        <div className="container-page pb-16 md:pb-24">
           <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
             <aside>
               <FilterPanel activeCount={active}>
@@ -101,7 +101,7 @@ async function CatalogueResults({
                   phoneSecondaryE164={settings.phoneSecondaryE164}
                 />
               ) : results.data.total === 0 ? (
-                <div role="status" className="rounded-xl bg-white p-8 text-center shadow-xs">
+                <div role="status" className="bg-brand-gray-light rounded-md p-8 text-center">
                   <p className="text-brand-black font-semibold">
                     Aucun véhicule ne correspond à votre recherche.
                   </p>
@@ -131,7 +131,7 @@ async function CatalogueResults({
                     name={`${seo.heading} – ${settings.companyName}`}
                     offset={(search.page - 1) * CATALOGUE_PAGE_SIZE}
                   />
-                  <VehicleGrid vehicles={results.data.rows} eagerFirst />
+                  <VehicleGrid vehicles={results.data.rows} eagerFirst besideFilters />
                   <Pagination search={search} total={results.data.total} />
                 </>
               )}
@@ -164,15 +164,13 @@ function VehicleListJsonLd({
 function CatalogueSkeleton() {
   return (
     <div aria-busy="true">
-      <div className="bg-brand-black h-56 md:h-64" />
-      <div className="bg-brand-gray-light">
-        <div className="container-page grid gap-8 py-10 md:py-14 lg:grid-cols-[18rem_1fr]">
-          <div className="h-14 animate-pulse rounded-xl bg-white" />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="aspect-3/4 animate-pulse rounded-xl bg-white" />
-            ))}
-          </div>
+      <div className="container-page grid gap-8 pt-10 pb-16 md:pt-16 lg:grid-cols-[18rem_1fr]">
+        <div className="bg-brand-gray-light h-40 animate-pulse rounded-md lg:col-span-2" />
+        <div className="bg-brand-gray-light h-14 animate-pulse rounded-md" />
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="bg-brand-gray-light aspect-3/4 animate-pulse rounded-sm" />
+          ))}
         </div>
       </div>
     </div>

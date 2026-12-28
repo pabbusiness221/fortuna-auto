@@ -31,7 +31,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader title="Paiements" description={`${total} paiement${total > 1 ? "s" : ""}`} />
         <Button asChild>
           <Link href="/admin/paiements/nouveau">
