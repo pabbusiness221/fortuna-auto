@@ -36,7 +36,7 @@ export function ImportTimeline({
               className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${
                 done
                   ? "border-brand-gold bg-brand-gold text-brand-black"
-                  : "border-zinc-300 bg-white text-zinc-400"
+                  : "border-zinc-300 bg-white text-zinc-600"
               }`}
             >
               {done ? <Check className="size-3" /> : i + 1}

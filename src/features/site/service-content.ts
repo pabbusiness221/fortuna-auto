@@ -14,7 +14,10 @@ export interface FaqItem {
   answer: string;
 }
 
-const regions = `${IMPORT_REGIONS.slice(0, -1).join(", ")} et les ${IMPORT_REGIONS.at(-1)}`;
+/** Après « depuis » : « l'Europe, l'Asie, l'Amérique et les Émirats arabes unis ». */
+const regions = `${IMPORT_REGIONS.slice(0, -1)
+  .map((r) => `l'${r}`)
+  .join(", ")} et les ${IMPORT_REGIONS.at(-1)}`;
 const step = (status: (typeof IMPORT_STEPS)[number]["status"]) =>
   IMPORT_STEPS.find((s) => s.status === status)!.label.toLowerCase();
 

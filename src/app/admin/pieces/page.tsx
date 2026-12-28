@@ -40,7 +40,7 @@ export default async function SparePartsPage({ searchParams }: PageProps<"/admin
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader
           title="Pièces détachées"
           description={`${total} pièce${total > 1 ? "s" : ""}`}

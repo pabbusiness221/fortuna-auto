@@ -105,7 +105,7 @@ export default async function ImportDetailPage({ params }: PageProps<"/admin/imp
           ← Importations
         </Link>
       </p>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader
           title={`Dossier ${file.reference}`}
           description={`Ouvert le ${formatDate(file.created_at)}${file.brokerage ? ` · issu de la demande ${file.brokerage.reference}` : ""}`}

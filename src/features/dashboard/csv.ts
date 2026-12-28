@@ -56,5 +56,5 @@ export function csvAmount(amountMinor: number | string | bigint | null, currency
 }
 
 export function exportFilename(type: ExportType, from: string, to: string): string {
-  return `fortuna-auto-${type}-${from}-${to}.csv`;
+  return `axis-auto-${type}-${from}-${to}.csv`;
 }

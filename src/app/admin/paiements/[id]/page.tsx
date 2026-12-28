@@ -43,7 +43,7 @@ export default async function PaymentPage({ params }: PageProps<"/admin/paiement
           ← Paiements
         </Link>
       </p>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader
           title={`${payment.reference} · ${amount(payment.amount_minor)}`}
           description={`${paymentMethodLabels[payment.method]} · payé le ${formatDate(payment.paid_at)}`}

@@ -21,7 +21,7 @@ Nous importons depuis l'Europe, l'Asie, l'Amérique et les Émirats arabes unis.
 
 ## Les 13 étapes d'une importation
 
-Chez FORTUNA AUTO, un dossier d'importation suit treize étapes, chacune enregistrée avec sa date. Elles se regroupent en quatre temps.
+Chez AXIS AUTO, un dossier d'importation suit treize étapes, chacune enregistrée avec sa date. Elles se regroupent en quatre temps.
 
 ### La recherche et la proposition
 

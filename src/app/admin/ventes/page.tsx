@@ -33,7 +33,7 @@ export default async function SalesPage({ searchParams }: PageProps<"/admin/vent
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader title="Ventes" description={`${total} vente${total > 1 ? "s" : ""}`} />
         <div className="flex flex-wrap gap-2">
           {can(user.role, "administration", "full") ? (

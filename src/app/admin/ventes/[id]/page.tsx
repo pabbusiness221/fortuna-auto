@@ -59,7 +59,7 @@ export default async function SalePage({ params }: PageProps<"/admin/ventes/[id]
           ← Ventes
         </Link>
       </p>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader
           title={`${sale.reference} · ${amount(sale.sale_price_minor)}`}
           description={`${sale.vehicle_label ?? "Véhicule"} · vendu le ${formatDate(sale.sale_date)}`}

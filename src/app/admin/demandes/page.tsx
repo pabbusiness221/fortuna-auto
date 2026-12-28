@@ -38,7 +38,7 @@ export default async function InboxPage({ searchParams }: PageProps<"/admin/dema
     <>
       <PageHeader
         title="Demandes du site"
-        description={`${total} demande${total > 1 ? "s" : ""}${partsOnly ? " de pièce" : ""} ${handled ? "traitée" : "à traiter"}${total > 1 ? "s" : ""}`}
+        description={`${total} demande${total > 1 ? "s" : ""}${partsOnly ? " de pièce" : ""} ${handled ? `traitée${total > 1 ? "s" : ""}` : "à traiter"}`}
       />
       <nav aria-label="Filtrer les demandes" className="mb-6 flex gap-4 text-sm">
         <Link

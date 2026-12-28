@@ -70,7 +70,7 @@ export default async function BrokerageDetailPage({ params }: PageProps<"/admin/
           ← Courtage
         </Link>
       </p>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader
           title={`Demande ${r.reference}`}
           description={`${brokerageKindLabels[r.kind]} · reçue le ${formatDate(r.created_at)} · responsable : ${r.assigneeName ?? "non attribuée"}`}

@@ -36,7 +36,7 @@ export default async function BrokeragePage({ searchParams }: PageProps<"/admin/
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4 [&>header]:mb-0">
         <PageHeader title="Courtage" description={`${total} demande${total > 1 ? "s" : ""}`} />
         {can(user.role, "brokerage", "full") ? (
           <Button asChild>
