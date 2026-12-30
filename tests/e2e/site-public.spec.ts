@@ -185,6 +185,15 @@ test.describe("catalogue des pièces détachées (FA-255)", () => {
   });
 });
 
+test("le menu mobile n'est envoyé qu'une fois : ouvert tôt, il ne se referme pas (FA-284)", async ({
+  request,
+}) => {
+  for (const path of ["/", "/vehicules", "/contact"]) {
+    const html = await (await request.get(path)).text();
+    expect(html.split('aria-label="Menu"').length - 1, path).toBe(1);
+  }
+});
+
 test("le menu mobile ouvre la navigation principale", async ({ page, isMobile }) => {
   test.skip(!isMobile, "menu réservé aux petits écrans");
   await page.goto("/");
