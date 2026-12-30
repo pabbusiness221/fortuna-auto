@@ -5,14 +5,12 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { CancelReservationForm } from "@/components/account/cancel-reservation-form";
+import { ReservationDeposit } from "@/components/account/reservation-deposit";
 import { ReservationStatusBadge } from "@/components/reservations/reservation-status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireCustomer } from "@/features/auth/session";
-import { formatPaymentAmount } from "@/features/payments/format";
-import { paymentMethodLabels, paymentStatusLabels } from "@/features/payments/labels";
 import { customerCanCancel, reservationStatusLabels } from "@/features/reservations/labels";
-import { confirmedPaidMinor, getReservation } from "@/features/reservations/queries";
-import { depositRemainingMinor } from "@/features/reservations/rules";
+import { getReservation } from "@/features/reservations/queries";
 import { formatDate, formatDateTime } from "@/utils/dates";
 
 export const metadata: Metadata = { title: "Ma réservation" };
@@ -43,9 +41,6 @@ async function ReservationContent({
   const reservation = await getReservation(id);
   if (!reservation) notFound();
 
-  const amount = (minor: number | bigint) => formatPaymentAmount(minor, reservation.currency_code);
-  const paid = confirmedPaidMinor(reservation.payments);
-  const left = depositRemainingMinor(reservation.deposit_amount_minor, paid);
   const hasConfirmation = reservation.status === "confirmed" || reservation.status === "completed";
 
   return (
@@ -68,39 +63,7 @@ async function ReservationContent({
             <CardTitle>Acompte</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3 text-sm">
-            <dl className="grid gap-2 sm:grid-cols-[auto_1fr] sm:gap-x-6">
-              <dt className="text-brand-gray-dark/70">Montant</dt>
-              <dd className="font-semibold">{amount(reservation.deposit_amount_minor)}</dd>
-              <dt className="text-brand-gray-dark/70">Reçu et confirmé</dt>
-              <dd>{amount(paid)}</dd>
-              <dt className="text-brand-gray-dark/70">Reste à verser</dt>
-              <dd>{amount(left)}</dd>
-              {reservation.status === "awaiting_payment" && reservation.payment_due_at ? (
-                <>
-                  <dt className="text-brand-gray-dark/70">À verser avant le</dt>
-                  <dd>{formatDateTime(reservation.payment_due_at)}</dd>
-                </>
-              ) : null}
-              {reservation.status === "confirmed" && reservation.expires_at ? (
-                <>
-                  <dt className="text-brand-gray-dark/70">Véhicule réservé jusqu&apos;au</dt>
-                  <dd>{formatDateTime(reservation.expires_at)}</dd>
-                </>
-              ) : null}
-            </dl>
-            {reservation.payments.length > 0 ? (
-              <ul className="divide-y border-t">
-                {reservation.payments.map((p) => (
-                  <li key={p.id} className="flex flex-wrap justify-between gap-2 py-2">
-                    <span>
-                      {amount(p.amount_minor)} · {paymentMethodLabels[p.method]} ·{" "}
-                      {formatDate(p.paid_at)}
-                    </span>
-                    <span className="text-brand-gray-dark/70">{paymentStatusLabels[p.status]}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <ReservationDeposit reservation={reservation} />
             <p className="text-brand-gray-dark/70 text-xs">
               Le paiement se fait auprès de notre équipe : aucun paiement n&apos;est demandé en
               ligne. Un versement apparaît ici dès qu&apos;il est enregistré, puis confirmé après

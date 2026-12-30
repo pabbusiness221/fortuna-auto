@@ -89,7 +89,8 @@ Pour chaque demande :
    disponible.
 7. Une annulation exige un motif. Le remboursement de l'acompte est réservé au Comptable : il
    est plafonné au montant payé et se fait dans la même devise. Le paiement reste « Confirmé »,
-   avec la mention « Remboursé » ou « Remboursé en partie ».
+   avec la mention « Remboursé » ou « Remboursé en partie ». Dans son espace, le client voit le
+   montant et la date du remboursement, jamais le motif ni l'auteur.
 
 ### Vente (Commercial, puis Comptable)
 

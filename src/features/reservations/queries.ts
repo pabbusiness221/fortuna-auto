@@ -101,8 +101,7 @@ export type ReservationPayment = {
   method: PaymentMethod;
   status: PaymentStatus;
   paid_at: string;
-  /** Lisibles par le personnel seulement (RLS) : liste vide dans l'espace client. */
-  refunds: { amount_minor: number }[];
+  refunds: { amount_minor: number; refunded_at: string }[];
 };
 
 export type ReservationHistoryEntry = {
@@ -123,7 +122,7 @@ export type ReservationDetail = ReservationRow & {
 };
 
 const PAYMENT_COLUMNS =
-  "id, reference, amount_minor, currency_code, converted_amount_minor, method, status, paid_at, refunds(amount_minor)";
+  "id, reference, amount_minor, currency_code, converted_amount_minor, method, status, paid_at, refunds(amount_minor, refunded_at)";
 const HISTORY_COLUMNS = "id, old_status, new_status, comment, changed_by, changed_at";
 
 /**
@@ -142,13 +141,18 @@ export async function getReservation(
     .maybeSingle<Omit<ReservationDetail, "payments" | "history">>();
   if (!reservation) return null;
 
-  const [payments, history] = await Promise.all([
+  const [payments, refunds, history] = await Promise.all([
     supabase
       .from("payments")
       .select(PAYMENT_COLUMNS)
       .eq("reservation_id", id)
       .order("paid_at", { ascending: false })
       .returns<ReservationPayment[]>(),
+    // FA-285 : la table des remboursements est réservée au personnel (motif, auteur). La fonction
+    // donne au client le montant et la date des siens.
+    supabase
+      .rpc("reservation_refunds", { target_reservation: id })
+      .returns<{ payment_id: string; amount_minor: number; refunded_at: string }[]>(),
     supabase
       .from("reservation_history")
       .select(HISTORY_COLUMNS)
@@ -157,6 +161,9 @@ export async function getReservation(
       .order("id")
       .returns<ReservationHistoryEntry[]>(),
   ]);
+
+  if (refunds.error) console.error("Remboursements de la réservation :", refunds.error.message);
+  const refundRows = Array.isArray(refunds.data) ? refunds.data : null;
 
   // Auteurs des changements : noms du personnel (lisibles par le personnel seulement).
   const authorIds = [
@@ -174,7 +181,10 @@ export async function getReservation(
 
   return {
     ...reservation,
-    payments: payments.data ?? [],
+    payments: (payments.data ?? []).map((p) => ({
+      ...p,
+      refunds: refundRows ? refundRows.filter((r) => r.payment_id === p.id) : p.refunds,
+    })),
     history: (history.data ?? []).map((h) => ({
       ...h,
       author: h.changed_by ? (names.get(h.changed_by) ?? null) : null,
@@ -187,13 +197,16 @@ export async function getReservation(
  * réservation (contre-valeur au taux figé pour un paiement en devise étrangère). Le contrôle
  * définitif est fait par la base.
  */
-export function confirmedPaidMinor(
-  payments: Pick<
-    ReservationPayment,
-    "amount_minor" | "converted_amount_minor" | "status" | "refunds"
-  >[],
-) {
+export function confirmedPaidMinor(payments: Parameters<typeof netPaidMinor>[0][]) {
   return payments.reduce((sum, p) => sum + netPaidMinor(p), 0n);
+}
+
+/** Part remboursée des paiements confirmés, dans la devise de la réservation (FA-285). */
+export function confirmedRefundedMinor(payments: Parameters<typeof confirmedPaidMinor>[0]) {
+  const received = payments
+    .filter((p) => p.status === "confirmed")
+    .reduce((sum, p) => sum + BigInt(p.converted_amount_minor ?? p.amount_minor), 0n);
+  return received - confirmedPaidMinor(payments);
 }
 
 export interface ReservationSettings {

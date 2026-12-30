@@ -54,6 +54,10 @@ export interface CommercialDocumentProps {
   lines: CommercialDocumentLine[];
   /** Montant déjà réglé (acomptes confirmés), dans la même devise. */
   paidMinor?: bigint | number;
+  /** Part de `paidMinor` rendue au client (FA-285) ; la ligne n'apparaît que s'il y en a une. */
+  refundedMinor?: bigint;
+  /** Faux pour une réservation close : le document ne réclame plus rien. */
+  showRemaining?: boolean;
   paymentMethod?: string;
   notes?: string;
   className?: string;
@@ -79,6 +83,8 @@ export function CommercialDocument({
   currency,
   lines,
   paidMinor,
+  refundedMinor = 0n,
+  showRemaining = true,
   paymentMethod,
   notes,
   className,
@@ -190,8 +196,18 @@ export function CommercialDocument({
           <>
             <dt>Déjà réglé</dt>
             <dd className="text-right">{money(paid)}</dd>
-            <dt className="font-semibold">Reste à payer</dt>
-            <dd className="text-right font-semibold">{money(total - paid)}</dd>
+            {refundedMinor > 0n && (
+              <>
+                <dt>Remboursé</dt>
+                <dd className="text-right">{money(refundedMinor)}</dd>
+              </>
+            )}
+            {showRemaining && (
+              <>
+                <dt className="font-semibold">Reste à payer</dt>
+                <dd className="text-right font-semibold">{money(total - paid + refundedMinor)}</dd>
+              </>
+            )}
           </>
         )}
       </dl>
