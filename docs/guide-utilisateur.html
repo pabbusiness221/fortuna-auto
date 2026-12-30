@@ -899,6 +899,11 @@
             prêt pour Excel en français (séparateur <code>;</code>, virgule décimale). Son nom donne
             le contenu et la période : <code>axis-auto-ventes-2026-12-01-2026-12-31.csv</code>.
           </p>
+          <p>
+            Dans l'export des paiements, la colonne <strong>Remboursé</strong> donne ce qui a été
+            rendu au client : à retirer de la colonne <strong>Montant</strong> pour obtenir la somme
+            réellement gardée.
+          </p>
         </section>
 
         <section class="panel" id="vehicules" data-t="Véhicules" data-i="car">
@@ -1103,6 +1108,8 @@
             réservation <code>RES-…</code> ou une vente <code>VTE-…</code>. Un paiement dans une
             autre devise exige un taux de change figé. Le <strong>remboursement</strong> (Comptable
             seulement) exige un motif, est plafonné au montant payé et se fait dans la même devise.
+            Un paiement remboursé garde son statut « Confirmé », suivi de la mention « Remboursé »
+            ou « Remboursé en partie ».
           </p>
           <h2>Paramètres des réservations</h2>
           <p>

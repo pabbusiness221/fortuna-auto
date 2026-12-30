@@ -148,7 +148,7 @@ export default async function ReservationPage({ params }: PageProps<"/admin/rese
                         {p.reference} · {amount(p.amount_minor)} · {paymentMethodLabels[p.method]} ·{" "}
                         {formatDate(p.paid_at)}
                       </Link>
-                      <PaymentStatusBadge status={p.status} />
+                      <PaymentStatusBadge payment={p} />
                     </li>
                   ))}
                 </ul>

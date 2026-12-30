@@ -120,6 +120,7 @@ export type CustomerPayment = {
   method: PaymentMethod;
   status: PaymentStatus;
   paid_at: string;
+  refunds: { amount_minor: number }[];
 };
 export type CustomerMessage = {
   id: string;
@@ -226,7 +227,9 @@ export async function getCustomerFile(id: string): Promise<CustomerFile | null> 
   const payments = operations.length
     ? await supabase
         .from("payments")
-        .select("id, reference, amount_minor, currency_code, method, status, paid_at")
+        .select(
+          "id, reference, amount_minor, currency_code, method, status, paid_at, refunds(amount_minor)",
+        )
         .or(operations.join(","))
         .order("paid_at", { ascending: false })
         .returns<CustomerPayment[]>()

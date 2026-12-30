@@ -48,7 +48,7 @@ export default async function PaymentPage({ params }: PageProps<"/admin/paiement
           title={`${payment.reference} · ${amount(payment.amount_minor)}`}
           description={`${paymentMethodLabels[payment.method]} · payé le ${formatDate(payment.paid_at)}`}
         />
-        <PaymentStatusBadge status={payment.status} />
+        <PaymentStatusBadge payment={payment} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -111,18 +111,12 @@ export default async function PaymentPage({ params }: PageProps<"/admin/paiement
         </Card>
 
         <div className="grid content-start gap-6">
-          {canReview && payment.status === "pending" ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>Vérification</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <PaymentReview
-                  paymentId={payment.id}
-                  hasProof={payment.proof_path !== null || payment.external_reference !== null}
-                />
-              </CardContent>
-            </Card>
+          {canReview ? (
+            <PaymentReview
+              paymentId={payment.id}
+              open={payment.status === "pending"}
+              hasProof={payment.proof_path !== null || payment.external_reference !== null}
+            />
           ) : null}
 
           {payment.status === "confirmed" && (receipt || canReview) ? (
@@ -169,10 +163,10 @@ export default async function PaymentPage({ params }: PageProps<"/admin/paiement
                     ))}
                   </ul>
                 )}
-                {canReview && left > 0n ? (
+                {canReview ? (
                   <RefundForm
                     paymentId={payment.id}
-                    maxLabel={amount(left)}
+                    maxLabel={left > 0n ? amount(left) : null}
                     defaultMethod={payment.method}
                   />
                 ) : null}

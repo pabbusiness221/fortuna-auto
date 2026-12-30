@@ -97,7 +97,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
                       {` · ${paymentMethodLabels[p.method]} · ${formatDate(p.paid_at)}`}
                     </p>
                   </div>
-                  <PaymentStatusBadge status={p.status} />
+                  <PaymentStatusBadge payment={p} />
                 </Link>
               </li>
             );

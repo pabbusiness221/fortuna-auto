@@ -172,7 +172,7 @@ export default async function SalePage({ params }: PageProps<"/admin/ventes/[id]
                         : ""}{" "}
                       · {paymentMethodLabels[p.method]} · {formatDate(p.paid_at)}
                     </Link>
-                    <PaymentStatusBadge status={p.status} />
+                    <PaymentStatusBadge payment={p} />
                   </li>
                 ))}
               </ul>

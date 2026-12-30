@@ -30,6 +30,7 @@ export type PaymentRow = {
   external_reference: string | null;
   reservation: Operation | null;
   sale: Operation | null;
+  refunds: { amount_minor: number }[];
 };
 
 const OPERATION =
@@ -40,7 +41,9 @@ export async function listPayments(
   filters: PaymentListFilters,
 ): Promise<{ rows: PaymentRow[]; total: number }> {
   const supabase = await createSupabaseServerClient();
-  let query = supabase.from("payments").select(LIST_COLUMNS, { count: "exact" });
+  let query = supabase
+    .from("payments")
+    .select(`${LIST_COLUMNS}, refunds(amount_minor)`, { count: "exact" });
   if (filters.statut) query = query.eq("status", filters.statut);
   if (filters.q) query = query.ilike("reference", `%${filters.q}%`);
   const from = (filters.page - 1) * PAYMENTS_PAGE_SIZE;
@@ -63,7 +66,7 @@ export type RefundRow = {
   validator: { full_name: string | null } | null;
 };
 
-export type PaymentDetail = PaymentRow & {
+export type PaymentDetail = Omit<PaymentRow, "refunds"> & {
   proof_path: string | null;
   notes: string | null;
   rejected_reason: string | null;
