@@ -1,5 +1,10 @@
 import { Badge } from "@/components/ui/badge";
-import { paymentStatusLabels, type PaymentStatus } from "@/features/payments/labels";
+import { refundState, type RefundablePayment } from "@/features/payments/format";
+import {
+  paymentStatusLabels,
+  refundStateLabels,
+  type PaymentStatus,
+} from "@/features/payments/labels";
 
 const styles: Record<PaymentStatus, string> = {
   pending: "border-amber-600/40 bg-amber-50 text-amber-900",
@@ -7,10 +12,23 @@ const styles: Record<PaymentStatus, string> = {
   rejected: "border-red-700/40 bg-red-50 text-red-900",
 };
 
-export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
+/** Statut du paiement, suivi de la mention « Remboursé » ou « Remboursé en partie » (FA-283). */
+export function PaymentStatusBadge({
+  payment,
+}: {
+  payment: RefundablePayment & { status: PaymentStatus };
+}) {
+  const refund = refundState(payment);
   return (
-    <Badge variant="outline" className={styles[status]}>
-      {paymentStatusLabels[status]}
-    </Badge>
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <Badge variant="outline" className={styles[payment.status]}>
+        {paymentStatusLabels[payment.status]}
+      </Badge>
+      {refund ? (
+        <Badge variant="outline" className="border-slate-600/40 bg-slate-100 text-slate-900">
+          {refundStateLabels[refund]}
+        </Badge>
+      ) : null}
+    </span>
   );
 }

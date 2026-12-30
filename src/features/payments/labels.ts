@@ -19,6 +19,8 @@ export const paymentStatusLabels: Record<PaymentStatus, string> = {
   rejected: "Rejeté",
 };
 
+export const refundStateLabels = { partial: "Remboursé en partie", full: "Remboursé" } as const;
+
 export function isPaymentMethod(value: unknown): value is PaymentMethod {
   return typeof value === "string" && (PAYMENT_METHODS as readonly string[]).includes(value);
 }

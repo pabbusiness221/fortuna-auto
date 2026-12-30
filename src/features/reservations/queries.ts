@@ -1,5 +1,6 @@
 import "server-only";
 
+import { netPaidMinor } from "@/features/payments/format";
 import type { PaymentMethod, PaymentStatus } from "@/features/payments/labels";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -100,6 +101,8 @@ export type ReservationPayment = {
   method: PaymentMethod;
   status: PaymentStatus;
   paid_at: string;
+  /** Lisibles par le personnel seulement (RLS) : liste vide dans l'espace client. */
+  refunds: { amount_minor: number }[];
 };
 
 export type ReservationHistoryEntry = {
@@ -120,7 +123,7 @@ export type ReservationDetail = ReservationRow & {
 };
 
 const PAYMENT_COLUMNS =
-  "id, reference, amount_minor, currency_code, converted_amount_minor, method, status, paid_at";
+  "id, reference, amount_minor, currency_code, converted_amount_minor, method, status, paid_at, refunds(amount_minor)";
 const HISTORY_COLUMNS = "id, old_status, new_status, comment, changed_by, changed_at";
 
 /**
@@ -180,16 +183,17 @@ export async function getReservation(
 }
 
 /**
- * Acompte encaissé : paiements confirmés, dans la devise de la réservation (contre-valeur au
- * taux figé pour un paiement en devise étrangère). Le contrôle définitif, remboursements
- * déduits, est fait par la base.
+ * Acompte encaissé : paiements confirmés, nets des remboursements, dans la devise de la
+ * réservation (contre-valeur au taux figé pour un paiement en devise étrangère). Le contrôle
+ * définitif est fait par la base.
  */
 export function confirmedPaidMinor(
-  payments: Pick<ReservationPayment, "amount_minor" | "converted_amount_minor" | "status">[],
+  payments: Pick<
+    ReservationPayment,
+    "amount_minor" | "converted_amount_minor" | "status" | "refunds"
+  >[],
 ) {
-  return payments
-    .filter((p) => p.status === "confirmed")
-    .reduce((sum, p) => sum + BigInt(p.converted_amount_minor ?? p.amount_minor), 0n);
+  return payments.reduce((sum, p) => sum + netPaidMinor(p), 0n);
 }
 
 export interface ReservationSettings {

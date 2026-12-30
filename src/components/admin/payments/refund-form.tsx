@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ClosedPanel } from "@/components/forms/closed-panel";
 import { FormField, FormMessage, fieldAria } from "@/components/forms/form-field";
 import { useActionFeedback } from "@/components/forms/use-action-feedback";
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,8 @@ export function RefundForm({
   defaultMethod,
 }: {
   paymentId: string;
-  maxLabel: string;
+  /** Montant encore remboursable ; `null` une fois le paiement entièrement remboursé. */
+  maxLabel: string | null;
   defaultMethod: PaymentMethod;
 }) {
   const { feedback, pending, run } = useActionFeedback();
@@ -29,6 +31,9 @@ export function RefundForm({
   const [method, setMethod] = useState<string>(defaultMethod);
   const [reason, setReason] = useState("");
 
+  if (maxLabel === null) {
+    return <ClosedPanel feedback={feedback}>Paiement entièrement remboursé.</ClosedPanel>;
+  }
   return (
     <form
       className="grid gap-4"

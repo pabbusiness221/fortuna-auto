@@ -88,7 +88,8 @@ Pour chaque demande :
 6. Sans suite à l'échéance, la réservation **expire** automatiquement et le véhicule redevient
    disponible.
 7. Une annulation exige un motif. Le remboursement de l'acompte est réservé au Comptable : il
-   est plafonné au montant payé et se fait dans la même devise.
+   est plafonné au montant payé et se fait dans la même devise. Le paiement reste « Confirmé »,
+   avec la mention « Remboursé » ou « Remboursé en partie ».
 
 ### Vente (Commercial, puis Comptable)
 
@@ -119,7 +120,8 @@ Le Gestionnaire consulte les ventes sans les modifier.
 - **Tableau de bord** : choisir la période. On y trouve le chiffre d'affaires par devise, les
   acomptes, les paiements en attente, les dépenses et les marges (pour les rôles autorisés).
 - **Exports** (ventes, dépenses, paiements) : fichiers CSV pour Excel, en français (`;` et
-  virgule décimale).
+  virgule décimale). Dans l'export des paiements, retirer la colonne « Remboursé » de la colonne
+  « Montant » pour obtenir la somme gardée.
 - **Taux de change** : saisis par le Comptable, datés.
 
 ## Super administrateur

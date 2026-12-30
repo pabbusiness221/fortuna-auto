@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { ClosedPanel } from "@/components/forms/closed-panel";
 import { FormField, FormMessage } from "@/components/forms/form-field";
 import { useActionFeedback } from "@/components/forms/use-action-feedback";
 import { Button } from "@/components/ui/button";
@@ -47,7 +48,7 @@ export function PartReservationActions({
   const [cancelling, setCancelling] = useState(false);
 
   if (status !== "pending" && status !== "confirmed") {
-    return <p className="text-muted-foreground text-sm">Aucune action : réservation close.</p>;
+    return <ClosedPanel feedback={feedback}>Aucune action : réservation close.</ClosedPanel>;
   }
 
   return (

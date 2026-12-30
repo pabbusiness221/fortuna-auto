@@ -140,7 +140,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/clients
                 href={`/admin/paiements/${p.id}`}
                 title={`${p.reference} · ${money(p.amount_minor, p.currency_code)}`}
                 detail={`${paymentMethodLabels[p.method]} · ${formatDate(p.paid_at)}`}
-                aside={<PaymentStatusBadge status={p.status} />}
+                aside={<PaymentStatusBadge payment={p} />}
               />
             ))}
           </Section>

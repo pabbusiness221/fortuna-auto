@@ -14,27 +14,12 @@ import { CUSTOMER_AREA, isMainNavActive, MAIN_NAV } from "./navigation";
  * Il se referme après le choix d'une page.
  *
  * FA-271 : `usePathname()` sous `<Suspense>`, comme la navigation sur grand écran ; le rendu
- * d'attente est le même menu, sans page signalée.
+ * d'attente est la même liste, sans page signalée.
+ *
+ * FA-284 : seule la liste est sous `<Suspense>`, jamais le `<details>`. Sinon la version finale
+ * remplace le menu entier et le referme si le visiteur vient de l'ouvrir.
  */
 export function MobileNav({ children }: { children?: React.ReactNode }) {
-  return (
-    <Suspense fallback={<MobileNavMenu pathname={null}>{children}</MobileNavMenu>}>
-      <CurrentMobileNav>{children}</CurrentMobileNav>
-    </Suspense>
-  );
-}
-
-function CurrentMobileNav({ children }: { children?: React.ReactNode }) {
-  return <MobileNavMenu pathname={usePathname()}>{children}</MobileNavMenu>;
-}
-
-function MobileNavMenu({
-  pathname,
-  children,
-}: {
-  pathname: string | null;
-  children?: React.ReactNode;
-}) {
   const ref = useRef<HTMLDetailsElement>(null);
   const close = () => ref.current?.removeAttribute("open");
 
@@ -51,39 +36,57 @@ function MobileNavMenu({
         aria-label="Navigation principale"
         className="bg-background absolute inset-x-0 top-full z-40 border-y shadow-xl"
       >
-        <ul className="container-page flex flex-col py-3">
-          {MAIN_NAV.map((item) => {
-            const active = isMainNavActive(pathname, item.href);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={close}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "text-muted-foreground hover:bg-muted hover:text-foreground block rounded-md px-3 py-3 text-base font-medium",
-                    active &&
-                      "text-foreground decoration-brand-gold underline decoration-2 underline-offset-8",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            );
-          })}
-          <li className="mt-2 border-t pt-2">
-            <Link
-              href={CUSTOMER_AREA.href}
-              onClick={close}
-              className="text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2 rounded-md px-3 py-3 text-base font-medium"
-            >
-              <UserRound className="size-5" aria-hidden />
-              {CUSTOMER_AREA.label}
-            </Link>
-          </li>
-        </ul>
+        <Suspense fallback={<MobileNavLinks pathname={null} onNavigate={close} />}>
+          <CurrentMobileNavLinks onNavigate={close} />
+        </Suspense>
         {children && <div className="container-page border-t py-4">{children}</div>}
       </nav>
     </details>
+  );
+}
+
+function CurrentMobileNavLinks({ onNavigate }: { onNavigate: () => void }) {
+  return <MobileNavLinks pathname={usePathname()} onNavigate={onNavigate} />;
+}
+
+function MobileNavLinks({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string | null;
+  onNavigate: () => void;
+}) {
+  return (
+    <ul className="container-page flex flex-col py-3">
+      {MAIN_NAV.map((item) => {
+        const active = isMainNavActive(pathname, item.href);
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "text-muted-foreground hover:bg-muted hover:text-foreground block rounded-md px-3 py-3 text-base font-medium",
+                active &&
+                  "text-foreground decoration-brand-gold underline decoration-2 underline-offset-8",
+              )}
+            >
+              {item.label}
+            </Link>
+          </li>
+        );
+      })}
+      <li className="mt-2 border-t pt-2">
+        <Link
+          href={CUSTOMER_AREA.href}
+          onClick={onNavigate}
+          className="text-muted-foreground hover:bg-muted hover:text-foreground flex items-center gap-2 rounded-md px-3 py-3 text-base font-medium"
+        >
+          <UserRound className="size-5" aria-hidden />
+          {CUSTOMER_AREA.label}
+        </Link>
+      </li>
+    </ul>
   );
 }

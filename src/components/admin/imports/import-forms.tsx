@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { RateSelect, type RateOption } from "@/components/admin/rate-select";
 import { TEXTAREA } from "@/components/brokerage/criteria-fields";
+import { ClosedPanel } from "@/components/forms/closed-panel";
 import { FormField, FormMessage, fieldAria } from "@/components/forms/form-field";
 import { useActionFeedback } from "@/components/forms/use-action-feedback";
 import { Button } from "@/components/ui/button";
@@ -214,7 +215,7 @@ export function ImportStatusPanel({
   const [target, setTarget] = useState<ImportStatus | "">("");
   const [comment, setComment] = useState("");
   if (options.length === 0) {
-    return <p className="text-muted-foreground text-sm">Aucune action : dossier terminé.</p>;
+    return <ClosedPanel feedback={feedback}>Aucune action : dossier terminé.</ClosedPanel>;
   }
   const cancelling = target === "cancelled";
   return (

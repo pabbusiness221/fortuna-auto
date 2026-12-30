@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CriteriaFields, TEXTAREA, criteriaFromForm } from "@/components/brokerage/criteria-fields";
+import { ClosedPanel } from "@/components/forms/closed-panel";
 import { FormField, FormMessage, fieldAria } from "@/components/forms/form-field";
 import { useActionFeedback } from "@/components/forms/use-action-feedback";
 import { Button } from "@/components/ui/button";
@@ -99,7 +100,7 @@ export function BrokerageStatusPanel({
   const [comment, setComment] = useState("");
   const options = manualBrokerageStatuses(status);
   if (options.length === 0) {
-    return <p className="text-muted-foreground text-sm">Aucune action : statut final.</p>;
+    return <ClosedPanel feedback={feedback}>Aucune action : statut final.</ClosedPanel>;
   }
   const needsReason = target !== null && NEEDS_REASON.includes(target);
   return (

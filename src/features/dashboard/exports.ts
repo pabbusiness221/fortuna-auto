@@ -1,5 +1,6 @@
 import "server-only";
 
+import { refundedMinor } from "@/features/payments/format";
 import { paymentMethodLabels, paymentStatusLabels } from "@/features/payments/labels";
 import { saleStatusLabels } from "@/features/sales/labels";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -149,7 +150,7 @@ async function paymentsTable(period: Period): Promise<ExportTable> {
   const { data } = await supabase
     .from("payments")
     .select(
-      `reference, paid_at, status, method, amount_minor, currency_code, converted_amount_minor, external_reference, reservation:reservations(${operation}), sale:sales(${operation})`,
+      `reference, paid_at, status, method, amount_minor, currency_code, converted_amount_minor, external_reference, refunds(amount_minor), reservation:reservations(${operation}), sale:sales(${operation})`,
     )
     .gte("paid_at", `${period.from}T00:00:00Z`)
     .lte("paid_at", `${period.to}T23:59:59.999Z`)
@@ -165,6 +166,7 @@ async function paymentsTable(period: Period): Promise<ExportTable> {
         currency_code: string;
         converted_amount_minor: number | string | null;
         external_reference: string | null;
+        refunds: { amount_minor: number | string }[];
         reservation: Operation;
         sale: Operation;
       }[]
@@ -177,6 +179,7 @@ async function paymentsTable(period: Period): Promise<ExportTable> {
       "Statut",
       "Moyen",
       "Montant",
+      "Remboursé",
       "Devise",
       "Opération",
       "Contre-valeur",
@@ -192,6 +195,7 @@ async function paymentsTable(period: Period): Promise<ExportTable> {
         paymentStatusLabels[p.status],
         paymentMethodLabels[p.method],
         csvAmount(p.amount_minor, p.currency_code),
+        csvAmount(refundedMinor(p), p.currency_code),
         p.currency_code,
         op?.reference,
         op && p.converted_amount_minor !== null
