@@ -1,6 +1,8 @@
 import { MIN_FILL_MS } from "@/schemas/contact";
 import type { ReservationRequestOutput } from "@/schemas/reservation";
 
+import { isActiveReservation, type ReservationStatus } from "./labels";
+
 /** Règles pures des réservations, testées unitairement. */
 
 /** Envoi trop rapide ou champ piège rempli : comportement de robot (FA-188). */
@@ -23,4 +25,12 @@ export function formatHours(hours: number): string {
 export function depositRemainingMinor(depositMinor: number | bigint, paidMinor: bigint): bigint {
   const left = BigInt(depositMinor) - paidMinor;
   return left > 0n ? left : 0n;
+}
+
+/**
+ * FA-285 : une réservation close ne réclame plus rien. Sans cela, un acompte remboursé
+ * redevenait « à verser ».
+ */
+export function showsDepositRemaining(status: ReservationStatus, leftMinor: bigint): boolean {
+  return isActiveReservation(status) || leftMinor === 0n;
 }

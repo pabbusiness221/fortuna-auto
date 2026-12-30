@@ -1,6 +1,7 @@
 import { CommercialDocument } from "@/components/documents/commercial-document";
 import type { ReservationDetail } from "@/features/reservations/queries";
-import { confirmedPaidMinor } from "@/features/reservations/queries";
+import { confirmedPaidMinor, confirmedRefundedMinor } from "@/features/reservations/queries";
+import { depositRemainingMinor, showsDepositRemaining } from "@/features/reservations/rules";
 import type { PublicSettings } from "@/features/site/settings";
 import { formatDateTime } from "@/utils/dates";
 import { PURCHASE_CURRENCIES } from "@/utils/money";
@@ -20,6 +21,10 @@ export function ReservationConfirmation({
   customer: { name: string; phoneE164?: string; email?: string; address?: string };
   settings: PublicSettings;
 }) {
+  const paid = confirmedPaidMinor(reservation.payments);
+  const refunded = confirmedRefundedMinor(reservation.payments);
+  const left = depositRemainingMinor(reservation.deposit_amount_minor, paid);
+
   return (
     <CommercialDocument
       kind="reservation_confirmation"
@@ -50,7 +55,9 @@ export function ReservationConfirmation({
           unitMinor: reservation.deposit_amount_minor,
         },
       ]}
-      paidMinor={confirmedPaidMinor(reservation.payments)}
+      paidMinor={paid + refunded}
+      refundedMinor={refunded}
+      showRemaining={showsDepositRemaining(reservation.status, left)}
       notes={
         reservation.expires_at
           ? `Véhicule réservé jusqu'au ${formatDateTime(reservation.expires_at)}.`
